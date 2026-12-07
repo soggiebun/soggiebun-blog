@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<style>
+  :root{
+    --bg:#fff; --fg:oklch(0.12 0 0); --muted:oklch(0.40 0 0); --sec:oklch(0.96 0 0);
+    --brand:oklch(0.55 0.22 30); --rule:oklch(0.12 0 0 / .15); --rule-strong:oklch(0.12 0 0 / .30);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'SUIT Variable',system-ui,sans-serif;background:#ececec;color:var(--fg);padding:32px;word-break:keep-all}
+  .q{max-width:1240px;margin:0 auto 24px}
+  .q h1{font-size:22px;font-weight:800}
+  .q p{color:var(--muted);margin-top:6px;font-size:14px}
+  .opt{max-width:1240px;margin:0 auto 40px;background:var(--bg);border:2px solid transparent;cursor:pointer}
+  .opt.selected{border-color:var(--brand)}
+  .tag{display:flex;justify-content:space-between;align-items:center;background:var(--fg);color:#fff;padding:10px 16px;font-size:13px;font-weight:700;letter-spacing:.04em}
+  .tag span:last-child{font-weight:400;opacity:.7}
+  .page{padding:0 32px 32px}
+  header{height:52px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule-strong)}
+  .logo{font-weight:800;letter-spacing:-.02em}
+  .logo b{color:var(--brand)}
+  nav{display:flex;gap:18px;font-size:13px;color:var(--muted)}
+  .meta{display:flex;gap:22px;font-size:11px;letter-spacing:.14em;font-weight:600;text-transform:uppercase;border-bottom:1px solid var(--rule-strong);padding:28px 0 10px}
+  .meta .b{color:var(--brand);font-weight:800}
+  .meta .r{margin-left:auto}
+  .hero{font-size:84px;font-weight:900;letter-spacing:-.045em;line-height:1;margin:28px 0 16px}
+  .hero b{color:var(--brand)}
+  .lede{font-size:15px;color:var(--muted);margin-bottom:32px}
+  .grid{display:grid;grid-template-columns:180px 1fr;gap:32px}
+  .side h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px 10px}
+  .side div{display:flex;justify-content:space-between;padding:7px 10px;font-size:13px;color:var(--muted);position:relative}
+  .side div.on{background:var(--sec);color:var(--fg);font-weight:700}
+  .side div.on:before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--brand)}
+  .side small{font-size:11px;font-variant-numeric:tabular-nums}
+  .thead,.row{display:grid;grid-template-columns:40px 96px 1fr 70px 70px;gap:14px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--rule-strong)}
+  .thead{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--fg);border-bottom-color:var(--fg)}
+  .row .n,.row .d{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .row .d,.thead .d{text-align:right}
+  .row .t{font-size:14px;font-weight:700;letter-spacing:-.01em}
+  .row .s{font-size:13px;color:var(--muted);margin-top:3px;font-weight:400}
+  .cat{font-size:11px;border:1px solid var(--rule);padding:2px 6px;justify-self:start;color:var(--muted)}
+  .cat.tr{color:var(--brand);border-color:var(--brand)}
+  .badge{background:var(--brand);color:#fff;font-size:9px;font-weight:800;letter-spacing:.12em;padding:3px 5px}
+  .row.b2{grid-template-columns:40px 96px 1fr 70px 70px;padding:16px}
+  .feat{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--fg);border-bottom:1px solid var(--rule-strong);margin-bottom:28px}
+  .feat .l{padding:24px 24px 24px 0;border-right:1px solid var(--rule-strong)}
+  .feat .r{padding:24px 0 24px 24px}
+  .kick{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);font-weight:800}
+  .feat h2{font-size:34px;font-weight:900;letter-spacing:-.035em;line-height:1.15;margin:10px 0}
+  .feat p{color:var(--muted);font-size:14px;line-height:1.6}
+  .mini{padding:10px 0;border-bottom:1px solid var(--rule)}
+  .mini:last-child{border:0}
+  .mini .t{font-weight:700;font-size:14px}
+  .mini .x{font-size:11px;color:var(--muted);margin-top:3px}
+  .chips{display:flex;gap:8px;margin-bottom:16px}
+  .chips span{font-size:12px;border:1px solid var(--rule);padding:6px 12px;color:var(--muted)}
+  .chips span.on{background:var(--fg);color:#fff;border-color:var(--fg);font-weight:700}
+</style>
+</head>
+<body>
+<div class="q">
+  <h1>블로그 첫 화면은 어떤 모습이 좋을까요?</h1>
+  <p>세 시안 모두 getdesign.kr의 스타일(흰 배경, 주홍 포인트, SUIT 폰트, 모서리 없는 얇은 선)을 그대로 썼어요. 다른 건 글 목록을 보여 주는 방식이에요. 마음에 드는 시안을 클릭하세요.</p>
+</div>
+
+<!-- A -->
+<div class="opt" data-choice="a" onclick="toggleSelect(this)">
+  <div class="tag"><span>A · 카탈로그 그대로</span><span>왼쪽 분류 + 한 줄짜리 번호 표</span></div>
+  <div class="page">
+    <header><span class="logo">soggiebun<b>/</b>log</span><nav><span>글</span><span>소개</span><span>GitHub</span></nav></header>
+    <div class="meta"><span>DEV LOG</span><span>STUDY · TRANSLATION · ESSAY</span><span class="b">- SOGGIEBUN</span><span class="r">NO. 042 / 2026.12</span></div>
+    <div class="hero">soggiebun<b>/</b>log</div>
+    <p class="lede">공부한 것, 만든 것, 옮긴 것, 생각한 것을 적어 두는 곳.</p>
+    <div class="grid">
+      <div class="side"><h4>Categories</h4>
+        <div class="on"><span>전체</span><small>42</small></div>
+        <div><span>공부 기록</span><small>18</small></div>
+        <div><span>개발기</span><small>9</small></div>
+        <div><span>번역</span><small>8</small></div>
+        <div><span>생각</span><small>7</small></div>
+      </div>
+      <div>
+        <div class="thead"><span>No.</span><span>분류</span><span>제목</span><span></span><span class="d">날짜</span></div>
+        <div class="row"><span class="n">42</span><span class="cat tr">번역</span><span class="t">React 공식 문서: You Might Not Need an Effect</span><span><span class="badge">NEW</span></span><span class="d">26/12/05</span></div>
+        <div class="row"><span class="n">41</span><span class="cat">개발기</span><span class="t">블로그를 직접 만들면서 내린 결정들</span><span></span><span class="d">26/12/01</span></div>
+        <div class="row"><span class="n">40</span><span class="cat">공부 기록</span><span class="t">TCP 3-way handshake를 그림으로 정리</span><span></span><span class="d">26/11/27</span></div>
+        <div class="row"><span class="n">39</span><span class="cat">생각</span><span class="t">주니어 1년 차, 코드 리뷰가 무서웠던 이유</span><span></span><span class="d">26/11/20</span></div>
+        <div class="row"><span class="n">38</span><span class="cat">공부 기록</span><span class="t">TypeScript 제네릭 제약 조건 이해하기</span><span></span><span class="d">26/11/14</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- B -->
+<div class="opt" data-choice="b" onclick="toggleSelect(this)">
+  <div class="tag"><span>B · 표 + 요약</span><span>제목 아래 한 줄 요약, 행 높이가 조금 큼</span></div>
+  <div class="page">
+    <header><span class="logo">soggiebun<b>/</b>log</span><nav><span>글</span><span>소개</span><span>GitHub</span></nav></header>
+    <div class="meta"><span>DEV LOG</span><span>STUDY · TRANSLATION · ESSAY</span><span class="b">- SOGGIEBUN</span><span class="r">NO. 042 / 2026.12</span></div>
+    <div class="hero">soggiebun<b>/</b>log</div>
+    <p class="lede">공부한 것, 만든 것, 옮긴 것, 생각한 것을 적어 두는 곳.</p>
+    <div class="chips"><span class="on">전체 42</span><span>공부 기록 18</span><span>개발기 9</span><span>번역 8</span><span>생각 7</span></div>
+    <div class="thead"><span>No.</span><span>분류</span><span>제목</span><span class="d">읽기</span><span class="d">날짜</span></div>
+    <div class="row b2"><span class="n">42</span><span class="cat tr">번역</span><span><div class="t">React 공식 문서: You Might Not Need an Effect</div><div class="s">Effect 없이 해결할 수 있는 흔한 경우들과 그 대안</div></span><span class="d">12분</span><span class="d">26/12/05</span></div>
+    <div class="row b2"><span class="n">41</span><span class="cat">개발기</span><span><div class="t">블로그를 직접 만들면서 내린 결정들</div><div class="s">정적 사이트, MDX, 그리고 표 형태 목록을 고른 이유</div></span><span class="d">7분</span><span class="d">26/12/01</span></div>
+    <div class="row b2"><span class="n">40</span><span class="cat">공부 기록</span><span><div class="t">TCP 3-way handshake를 그림으로 정리</div><div class="s">SYN, SYN-ACK, ACK가 각각 무엇을 확인하는지</div></span><span class="d">5분</span><span class="d">26/11/27</span></div>
+    <div class="row b2"><span class="n">39</span><span class="cat">생각</span><span><div class="t">주니어 1년 차, 코드 리뷰가 무서웠던 이유</div><div class="s">지적이 아니라 대화라는 걸 알기까지</div></span><span class="d">4분</span><span class="d">26/11/20</span></div>
+  </div>
+</div>
+
+<!-- C -->
+<div class="opt" data-choice="c" onclick="toggleSelect(this)">
+  <div class="tag"><span>C · 매거진형</span><span>최신 글 하나를 크게 보여 주고, 아래에 표</span></div>
+  <div class="page">
+    <header><span class="logo">soggiebun<b>/</b>log</span><nav><span>글</span><span>소개</span><span>GitHub</span></nav></header>
+    <div class="meta"><span>DEV LOG</span><span>STUDY · TRANSLATION · ESSAY</span><span class="b">- SOGGIEBUN</span><span class="r">NO. 042 / 2026.12</span></div>
+    <div style="height:24px"></div>
+    <div class="feat">
+      <div class="l"><span class="kick">Latest · 번역</span><h2>React 공식 문서:<br>You Might Not Need an Effect</h2><p>Effect 없이 해결할 수 있는 흔한 경우들과 그 대안. 원문을 옮기며 덧붙인 역자 메모 포함.</p><p style="margin-top:14px;font-size:12px">26/12/05 · 12분</p></div>
+      <div class="r"><span class="kick" style="color:var(--fg)">Recent</span>
+        <div class="mini"><div class="t">블로그를 직접 만들면서 내린 결정들</div><div class="x">개발기 · 26/12/01</div></div>
+        <div class="mini"><div class="t">TCP 3-way handshake를 그림으로 정리</div><div class="x">공부 기록 · 26/11/27</div></div>
+        <div class="mini"><div class="t">주니어 1년 차, 코드 리뷰가 무서웠던 이유</div><div class="x">생각 · 26/11/20</div></div>
+      </div>
+    </div>
+    <div class="chips"><span class="on">전체 42</span><span>공부 기록 18</span><span>개발기 9</span><span>번역 8</span><span>생각 7</span></div>
+    <div class="thead"><span>No.</span><span>분류</span><span>제목</span><span></span><span class="d">날짜</span></div>
+    <div class="row"><span class="n">38</span><span class="cat">공부 기록</span><span class="t">TypeScript 제네릭 제약 조건 이해하기</span><span></span><span class="d">26/11/14</span></div>
+    <div class="row"><span class="n">37</span><span class="cat tr">번역</span><span class="t">Node.js 문서: Event Loop, Timers, and process.nextTick()</span><span></span><span class="d">26/11/08</span></div>
+  </div>
+</div>
+</body>
+</html>

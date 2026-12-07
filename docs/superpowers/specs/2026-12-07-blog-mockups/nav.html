@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,700;7..72,800&family=DM+Mono:wght@300;400;500&display=swap">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--paper:#fff7f4;--ink:#121212;
+    --serif:'Literata','SUIT Variable',serif;--sans:'SUIT Variable',sans-serif;--mono:'DM Mono','SUIT Variable',monospace;
+    --study:#2f3a8f;--study-alt:#dcdff4;--devlog:#d9381e;--devlog-alt:#fbe3dc;
+    --trans:#0f3d30;--trans-alt:#cfe3dc;--essay:#f2cf6b;--essay-alt:#4a3808}
+  body{background:var(--paper);font-family:var(--sans);color:var(--ink);word-break:keep-all}
+  .q{background:#121212;color:#fff;padding:14px 40px;font-size:13px;line-height:1.6}
+  .q b{color:#f2cf6b}
+  .mono{font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+  .masthead{height:85px;display:flex;align-items:center;justify-content:space-between}
+  .word{font-family:var(--serif);font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:.95}
+  .word small{display:block;font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.06em;margin-top:4px}
+  .burger{width:37px;height:20px;position:relative}
+  .burger span{position:absolute;right:0;height:2px;background:var(--ink)}
+  .burger span:nth-child(1){top:0;width:100%}.burger span:nth-child(2){top:9px;width:28px}.burger span:nth-child(3){top:18px;width:100%}
+  .links{border-top:1px solid #000;border-bottom:1px solid #000;height:32px}
+  .links .wrap{display:flex;justify-content:space-between;align-items:center;height:100%}
+  .toc{display:flex;align-items:center;height:100%;position:relative}
+  .toc .cur{cursor:pointer;display:flex;gap:10px;align-items:center}
+  .toc .cur b{font-weight:500}
+  .toc .cur i{width:8px;height:8px;display:inline-block;background:var(--ink)}
+  .dd{position:absolute;top:31px;left:-1px;background:var(--paper);border:1px solid var(--ink);border-top:0;min-width:280px;padding:12px 0;display:none;z-index:5}
+  .toc.show .dd{display:block}
+  .dd a{display:flex;align-items:center;gap:10px;padding:7px 22px;cursor:pointer}
+  .dd a i{width:8px;height:8px;display:inline-block}
+  .dd a span{margin-left:auto;opacity:.5}
+  .dd a.s:hover{background:var(--study-alt)}.dd a.d:hover{background:var(--devlog-alt)}.dd a.tr:hover{background:var(--trans-alt)}.dd a.e:hover{background:var(--essay)}.dd a.all:hover{background:#eee6e2}
+  .dd a.on{font-weight:500}
+  .dd hr{border:0;border-top:1px solid rgba(18,18,18,.2);margin:8px 0}
+  .menu{display:flex;height:100%;list-style:none}
+  .menu li{border-left:1px solid #000;height:100%}
+  .menu a{display:flex;align-items:center;height:100%;padding:0 14px;cursor:pointer}
+  .menu a:hover{background:var(--essay)}
+  .cta{background:#000;color:var(--paper);border-right:1px solid #000}
+  .menu a.cta:hover{background:var(--essay);color:#000}
+  .bar{height:220px;margin-top:28px;display:flex;align-items:center;justify-content:center;color:var(--paper);font-family:var(--serif);font-size:56px;font-weight:800;letter-spacing:-.03em;transition:background .2s}
+</style>
+</head>
+<body>
+<div class="q">확정한 내비게이션: <b>왼쪽 "주제 ▾"</b>를 눌러 카테고리를 고르면 아래 색 띠가 바뀌어요(실제로는 그 주제 글 목록으로 이동). <b>오른쪽</b>은 글 · 시리즈 · 소개 · 검색 · SNS예요.</div>
+<header>
+  <div class="wrap masthead"><span class="word">soggiebun<small>DEV NOTES · SINCE 2026</small></span><div class="burger"><span></span><span></span><span></span></div></div>
+  <div class="links mono"><div class="wrap">
+    <div class="toc" id="toc">
+      <span class="cur" onclick="toc.classList.toggle('show')"><i id="ci"></i><b id="cn">주제: 전체</b><span id="cc">42편</span><span>▾</span></span>
+      <div class="dd">
+        <a class="all on" onclick="pick(this,'전체','42','#121212')"><i style="background:#121212"></i>전체<span>42</span></a>
+        <hr>
+        <a class="s" onclick="pick(this,'공부 기록','18','#2f3a8f')"><i style="background:var(--study)"></i>공부 기록<span>18</span></a>
+        <a class="d" onclick="pick(this,'개발기','9','#d9381e')"><i style="background:var(--devlog)"></i>개발기<span>9</span></a>
+        <a class="tr" onclick="pick(this,'번역','8','#0f3d30')"><i style="background:var(--trans)"></i>번역<span>8</span></a>
+        <a class="e" onclick="pick(this,'생각','7','#4a3808')"><i style="background:var(--essay-alt)"></i>생각<span>7</span></a>
+      </div>
+    </div>
+    <ul class="menu">
+      <li><a>글</a></li><li><a>시리즈</a></li><li><a>소개</a></li><li><a>⌕ 검색</a></li><li><a class="cta">SNS ↗</a></li>
+    </ul>
+  </div></div>
+</header>
+<div class="wrap"><div class="bar" id="bar" style="background:#121212">전체 · 42편</div></div>
+<script>
+  const toc=document.getElementById('toc');
+  function pick(el,n,c,col){document.querySelectorAll('.dd a').forEach(a=>a.classList.remove('on'));el.classList.add('on');
+    cn.textContent='주제: '+n;cc.textContent=c+'편';ci.style.background=col;bar.style.background=col;bar.textContent=n+' · '+c+'편';toc.classList.remove('show');}
+</script>
+</body>
+</html>

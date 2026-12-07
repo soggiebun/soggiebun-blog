@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,700;7..72,800&family=DM+Mono:wght@300;400;500&display=swap">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--paper:#fff7f4;--ink:#121212;--rule:rgba(18,18,18,.2);
+    --serif:'Literata','SUIT Variable',serif;--sans:'SUIT Variable',sans-serif;--mono:'DM Mono','SUIT Variable',monospace;
+    --study:#2f3a8f;--study-alt:#dcdff4;--devlog:#d9381e;--devlog-alt:#fbe3dc;
+    --trans:#0f3d30;--trans-alt:#cfe3dc;--essay:#f2cf6b;--essay-alt:#4a3808}
+  body{background:var(--paper);font-family:var(--sans);color:var(--ink);word-break:keep-all}
+  .q{background:#121212;color:#fff;padding:14px 40px;font-size:13px;line-height:1.6}
+  .q b{color:#f2cf6b}
+  .mono{font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+  /* header */
+  .masthead{height:85px;display:flex;align-items:center}
+  .word{font-family:var(--serif);font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:.95}
+  .word small{display:block;font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.06em;margin-top:4px}
+  .links{border-top:1px solid #000;border-bottom:1px solid #000;height:32px}
+  .links .wrap{display:flex;justify-content:space-between;align-items:center;height:100%}
+  .links .l{display:flex;gap:10px}.links .l b{font-weight:500}.links .l span{opacity:.55}
+  .menu{display:flex;height:100%;list-style:none}
+  .menu li{border-left:1px solid #000;height:100%}
+  .menu a{display:flex;align-items:center;height:100%;padding:0 14px}
+  .menu a.on{background:var(--essay)}
+  .cta{background:#000;color:var(--paper);border-right:1px solid #000}
+  /* article head */
+  .head{display:grid;grid-template-columns:1fr 1.15fr;border-bottom:1px solid var(--ink);margin-top:28px}
+  .cover{background:var(--trans);color:var(--trans-alt);padding:28px;min-height:380px;display:flex;flex-direction:column;justify-content:space-between}
+  .cover .big{font-family:var(--serif);font-size:110px;font-weight:800;line-height:.92;letter-spacing:-.04em}
+  .ht{padding:26px 0 30px 36px;display:flex;flex-direction:column}
+  .pill{display:inline-block;padding:4px 9px;background:var(--trans-alt);color:var(--trans);align-self:flex-start}
+  .ht h1{font-family:var(--serif);font-size:44px;font-weight:800;line-height:1.18;letter-spacing:-.03em;margin:16px 0 14px}
+  .ht .dek{font-size:18px;line-height:1.65;color:#333}
+  .ht .meta{margin-top:auto;padding-top:22px;display:flex;gap:18px;color:#555}
+  .src{margin-top:18px;border:1px solid var(--trans);background:var(--trans-alt);color:var(--trans);padding:12px 14px;font-size:13px;line-height:1.6}
+  .src b{font-family:var(--mono);font-weight:500}
+  /* body */
+  .body{display:grid;grid-template-columns:220px 680px 1fr;gap:48px;padding-top:44px}
+  .toc{position:sticky;top:20px;align-self:start}
+  .toc h6{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.1em;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+  .toc a{display:block;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px;color:#444}
+  .toc a.on{color:var(--ink);font-weight:700;border-left:3px solid var(--trans);padding-left:8px}
+  .series-mini{margin-top:28px}
+  .series-mini a{font-size:12px}
+  article{font-size:17px;line-height:1.85;color:#1d1d1d}
+  article h2{font-family:var(--serif);font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.3;margin:44px 0 14px}
+  article p{margin:0 0 20px}
+  article code{font-family:var(--mono);font-size:.88em;background:#f1e7e2;padding:1px 5px}
+  pre{background:#121212;color:#f3ece8;font-family:var(--mono);font-size:14px;line-height:1.7;padding:20px 22px;margin:8px 0 24px;position:relative;overflow:auto}
+  pre .fn{position:absolute;top:0;right:0;background:#2a2a2a;color:#bbb;font-size:11px;padding:4px 10px}
+  pre .k{color:#f2cf6b}pre .c{color:#8a8a8a}pre .s{color:#9ed3c3}
+  .tn{border-left:3px solid var(--trans);background:var(--trans-alt);padding:14px 18px;margin:8px 0 24px;font-size:15px;line-height:1.7}
+  .tn b{display:block;font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.1em;color:var(--trans);margin-bottom:4px}
+  /* end */
+  .end{border-top:1px solid var(--ink);margin-top:56px;display:grid;grid-template-columns:1fr 1fr}
+  .end a{padding:22px 24px 28px 0}
+  .end a+a{border-left:1px solid var(--rule);padding-left:24px;text-align:right}
+  .end .t{font-family:var(--serif);font-size:20px;font-weight:800;margin-top:8px;letter-spacing:-.02em}
+  .talk{border-top:1px solid var(--rule);border-bottom:1px solid var(--ink);padding:18px 0;display:flex;justify-content:space-between;align-items:center}
+  .talk span:last-child{background:#000;color:var(--paper);padding:8px 14px}
+  .side{color:#777;font-size:12px;line-height:1.6;padding-top:6px}
+</style>
+</head>
+<body>
+<div class="q">글 읽는 화면 시안 (번역 글 예시). <b>햄버거는 빼고</b>, 왼쪽은 <b>Topics ▾ 42</b>, 오른쪽 끝은 <b>Threads ↗</b>예요. 아래로 스크롤하면 목차, 역자 주, 코드 블록, 시리즈 이동이 보여요.</div>
+<header>
+  <div class="wrap masthead"><span class="word">soggiebun<small>DEV NOTES · SINCE 2026</small></span></div>
+  <div class="links mono"><div class="wrap">
+    <div class="l"><b>Topics ▾</b><span>42</span></div>
+    <ul class="menu"><li><a class="on">글</a></li><li><a>시리즈</a></li><li><a>소개</a></li><li><a>⌕ 검색</a></li><li><a class="cta">Threads ↗</a></li></ul>
+  </div></div>
+</header>
+
+<div class="wrap">
+  <div class="head">
+    <div class="cover"><span class="mono">번역 · Translation</span><span class="big">Effect<br>없이.</span></div>
+    <div class="ht">
+      <span class="mono pill">번역</span>
+      <h1>React 공식 문서: You Might Not Need an Effect</h1>
+      <p class="dek">Effect 없이 해결할 수 있는 흔한 경우들과 그 대안.</p>
+      <div class="src"><b>원문</b> react.dev · “You Might Not Need an Effect” ↗<br>2026.11 기준 원문을 옮겼어요. 원문이 바뀌었을 수 있어요.</div>
+      <div class="meta mono"><span>2026.12.05</span><span>12 min read</span><span>시리즈: React 공식 문서 번역 3/5</span></div>
+    </div>
+  </div>
+
+  <div class="body">
+    <aside class="toc">
+      <h6>목차</h6>
+      <a class="on">Effect가 필요 없는 경우</a>
+      <a>props나 state로 값 계산하기</a>
+      <a>비싼 계산 캐싱하기</a>
+      <a>props가 바뀔 때 state 초기화</a>
+      <a>정리</a>
+      <div class="series-mini"><h6>시리즈 · 3/5</h6>
+        <a class="mono" style="display:block;padding:6px 0;color:#777">1. Thinking in React</a>
+        <a class="mono" style="display:block;padding:6px 0;color:#777">2. Escape Hatches 개요</a>
+        <a class="mono" style="display:block;padding:6px 0;font-weight:500">3. You Might Not Need an Effect</a>
+      </div>
+    </aside>
+    <article>
+      <h2>Effect가 필요 없는 경우</h2>
+      <p>Effect는 React 패러다임에서 벗어나는 탈출구예요. 외부 시스템과 동기화할 때 쓰는 것이죠. 외부 시스템이 관여하지 않는다면, 예를 들어 props나 state가 바뀔 때 컴포넌트의 state를 갱신하고 싶을 뿐이라면 Effect는 필요 없어요.</p>
+      <pre><span class="fn">Form.jsx</span><span class="k">function</span> Form() {
+  <span class="k">const</span> [firstName, setFirstName] = useState(<span class="s">'Taylor'</span>);
+  <span class="k">const</span> [lastName, setLastName] = useState(<span class="s">'Swift'</span>);
+  <span class="c">// ✅ 렌더링 중에 계산하기</span>
+  <span class="k">const</span> fullName = firstName + <span class="s">' '</span> + lastName;
+}</pre>
+      <div class="tn"><b>역자 주</b>원문의 “escape hatch”는 ‘탈출구’로 옮겼어요. React 한국어 문서에서도 같은 표현을 써요.</div>
+      <p>불필요한 Effect를 없애면 코드가 더 읽기 쉬워지고, 실행이 빨라지고, 오류가 줄어들어요.</p>
+    </article>
+    <div class="side mono"></div>
+  </div>
+
+  <div class="end">
+    <a><span class="mono" style="color:#777">← 이전 · 2/5</span><div class="t">Escape Hatches 개요</div></a>
+    <a><span class="mono" style="color:#777">다음 · 4/5 →</span><div class="t">Lifecycle of Reactive Effects</div></a>
+  </div>
+  <div class="talk"><span class="mono">이 글에 대한 이야기는 Threads에서 나눠요.</span><span class="mono">@capt.soggiebun ↗</span></div>
+  <div style="height:60px"></div>
+</div>
+</body>
+</html>
