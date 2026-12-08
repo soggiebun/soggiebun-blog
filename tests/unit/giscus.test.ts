@@ -12,6 +12,11 @@ describe('Giscus', () => {
     expect(html).toContain('data-mapping="pathname"');
     expect(html).toContain('data-lang="ko"');
     expect(html).toContain('data-repo="me/blog"');
+    expect(html).toContain('data-repo-id="R_1"');
+    expect(html).toContain('data-category="Announcements"');
+    expect(html).toContain('data-category-id="DIC_1"');
+    expect(html).toContain('data-reactions-enabled="1"');
+    expect(html).toContain('data-input-position="top"');
     expect(html).toContain('data-theme="https://soggiebun.dev/giscus-theme.css"');
     expect(html).toContain('loading="lazy"');
   });
