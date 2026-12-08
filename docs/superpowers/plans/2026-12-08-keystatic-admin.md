@@ -213,12 +213,12 @@ test('series.yaml 항목을 title/id 선택지로 바꾼다', () => {
 - Modify: `src/content/posts/*.mdx` (7편)
 - Modify: `tests/unit/content-format.test.ts`
 
-- [ ] **Step 1: 기준 빌드 보관** — `npm run build` 후 `dist/**/*.html`을 스크래치 폴더로 복사.
-- [ ] **Step 2: 왕복 저장** — `npm run dev`를 띄우고 7편을 편집기에서 하나씩 열어 저장한다. 내용 변경 없이 저장 버튼이 켜지지 않으면, 요약 끝에 글자를 붙여 저장한 뒤 다시 지우고 저장한다. 자동화(Playwright 스크립트)는 스크래치 폴더에 두고 커밋하지 않는다. 결과 파일이 LF 줄바꿈이어도 그대로 둔다(git이 처리).
-- [ ] **Step 3: 같은지 확인** — 다시 `npm run build`, Step 1의 HTML과 비교. 차이는 없어야 한다. 차이가 있으면 원인을 찾아 보고하고 다음으로 넘어가지 않는다.
-- [ ] **Step 4: 형식 검사 추가** — `content-format.test.ts`에: 번역 아닌 글에는 `source`가 없거나 `{}`이고, 모든 글 frontmatter 뒤 본문 첫 제목이 `## `로 시작한다(기존 README 규칙 유지 확인).
-- [ ] **Step 5: 테스트** — `npm test` PASS.
-- [ ] **Step 6: 커밋** — `chore: 기존 글을 편집기 저장 형식으로 정리`
+- [x] **Step 1: 기준 빌드 보관** — `npm run build` 후 `dist/**/*.html`을 스크래치 폴더로 복사.
+- [x] **Step 2: 왕복 저장** — `npm run dev`를 띄우고 7편을 편집기에서 하나씩 열어 저장한다. 내용 변경 없이 저장 버튼이 켜지지 않으면, 요약 끝에 글자를 붙여 저장한 뒤 다시 지우고 저장한다. 자동화(Playwright 스크립트)는 스크래치 폴더에 두고 커밋하지 않는다. 결과 파일이 LF 줄바꿈이어도 그대로 둔다(git이 처리).
+- [x] **Step 3: 같은지 확인** — 다시 `npm run build`, Step 1의 HTML과 비교. 차이는 없어야 한다. 차이가 있으면 원인을 찾아 보고하고 다음으로 넘어가지 않는다.
+- [x] **Step 4: 형식 검사 추가** — `content-format.test.ts`에: 번역 아닌 글에는 `source`가 없거나 `{}`이고, 모든 글 frontmatter 뒤 본문 첫 제목이 `## `로 시작한다(기존 README 규칙 유지 확인).
+- [x] **Step 5: 테스트** — `npm test` PASS.
+- [x] **Step 6: 커밋** — `chore: 기존 글을 편집기 저장 형식으로 정리`
 
 ---
 
