@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { SITE } from '../../src/site.config';
-import { HOME_TITLE } from '../../src/lib/seo';
+import { HOME_TITLE, isPlaceholderUrl } from '../../src/lib/seo';
 
 test('첫 화면 head에 SEO 메타가 나온다', async ({ page }) => {
   await page.goto('/');
@@ -10,10 +10,34 @@ test('첫 화면 head에 SEO 메타가 나온다', async ({ page }) => {
   expect(new URL(canonical!).pathname).toBe('/');
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ko_KR');
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
-  // SITE.url이 자리표시자이므로 noindex
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
-  // verification 값이 null이므로 메타가 없다
-  await expect(page.locator('meta[name="naver-site-verification"]')).toHaveCount(0);
-  await expect(page.locator('meta[name="google-site-verification"]')).toHaveCount(0);
   await expect(page.locator('title')).toHaveCount(1);
+});
+
+test('robots 메타: SITE.url이 자리표시자면 noindex, follow, 실제 주소면 없다', async ({ page }) => {
+  await page.goto('/');
+  const robots = page.locator('meta[name="robots"]');
+  if (isPlaceholderUrl(SITE.url)) await expect(robots).toHaveAttribute('content', 'noindex, follow');
+  else await expect(robots).toHaveCount(0);
+});
+
+test('검색엔진 확인 메타: SITE.verification 값이 있을 때만 나온다', async ({ page }) => {
+  await page.goto('/');
+  const cases = [
+    ['google-site-verification', SITE.verification.google],
+    ['naver-site-verification', SITE.verification.naver],
+  ] as const;
+  for (const [name, value] of cases) {
+    const meta = page.locator(`meta[name="${name}"]`);
+    if (value) await expect(meta).toHaveAttribute('content', value);
+    else await expect(meta).toHaveCount(0);
+  }
+});
+
+test('파비콘 link가 SVG를 가리키고 파일이 받아진다', async ({ page, request }) => {
+  await page.goto('/');
+  const icon = page.locator('link[rel="icon"][type="image/svg+xml"]');
+  await expect(icon).toHaveAttribute('href', '/favicon.svg');
+  const res = await request.get('/favicon.svg');
+  expect(res.status()).toBe(200);
+  expect(await res.text()).toContain('#fff7f4');
 });

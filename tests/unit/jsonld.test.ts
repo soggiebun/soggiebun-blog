@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { websiteJsonLd, blogPostingJsonLd, breadcrumbJsonLd } from '../../src/lib/seo';
+import { websiteJsonLd, blogPostingJsonLd, breadcrumbJsonLd, authorSameAs } from '../../src/lib/seo';
 import { SITE } from '../../src/site.config';
 import { make } from './helpers';
 
@@ -33,10 +33,14 @@ test('시리즈 글엔 isPartOf.name = 시리즈 이름', () => {
   expect(blogPostingJsonLd(make())).not.toHaveProperty('isPartOf');
 });
 
-test('github이 null이면 sameAs에 Threads만', () => {
-  expect(SITE.github).toBeNull();
+test('authorSameAs: github이 null이면 Threads만, 있으면 둘 다', () => {
+  expect(authorSameAs('https://t/x', null)).toEqual(['https://t/x']);
+  expect(authorSameAs('https://t/x', 'https://github.com/x')).toEqual(['https://t/x', 'https://github.com/x']);
+});
+
+test('글 JSON-LD의 sameAs는 SITE 값(threads, github)을 따른다', () => {
   const j: any = blogPostingJsonLd(make());
-  expect(j.author.sameAs).toEqual([SITE.threads]);
+  expect(j.author.sameAs).toEqual([SITE.threads, SITE.github].filter(Boolean));
 });
 
 test('breadcrumbJsonLd: position 1..n, 절대 주소', () => {

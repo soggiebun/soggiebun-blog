@@ -1,7 +1,7 @@
 import { SITE } from '../site.config';
 import { getTopic, type TopicId } from './topics';
 import type { PostMeta, SeriesMeta } from './posts';
-import { absoluteUrl, postPath, seriesPath, ogImagePath } from './urls';
+import { absoluteUrl, aboutPath, postPath, seriesPath, ogImagePath } from './urls';
 import { toKstIso } from './format';
 
 export const HOME_TITLE = 'soggiebun | 개발 공부 기록·개발기·번역';
@@ -55,6 +55,10 @@ export function websiteJsonLd(): Record<string, unknown> {
   };
 }
 
+export function authorSameAs(threads: string, github: string | null): string[] {
+  return [threads, github].filter((u): u is string => Boolean(u));
+}
+
 export function blogPostingJsonLd(
   post: PostMeta,
   opts: { series?: SeriesMeta } = {},
@@ -74,8 +78,8 @@ export function blogPostingJsonLd(
     author: {
       '@type': 'Person',
       name: SITE.title,
-      url: absoluteUrl('/about/'),
-      sameAs: [SITE.threads, SITE.github].filter(Boolean),
+      url: absoluteUrl(aboutPath()),
+      sameAs: authorSameAs(SITE.threads, SITE.github),
     },
   };
   if (post.source) json.isBasedOn = post.source.url;
