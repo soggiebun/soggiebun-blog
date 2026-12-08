@@ -33,9 +33,26 @@ test('글 파일을 읽는다', () => {
   expect(posts().length).toBeGreaterThan(0);
 });
 
+/** TranslatorNote 여는/닫는 태그가 (앞뒤 공백 말고) 다른 내용과 같은 줄에 있는 줄들. */
+function badTranslatorNoteLines(src: string): string[] {
+  return src
+    .split(/\r?\n/)
+    .filter((line) => /<\/?TranslatorNote>/.test(line))
+    .filter((line) => !/^\s*<\/?TranslatorNote>\s*$/.test(line));
+}
+
+test.each([
+  ['<TranslatorNote>\n역자 주\n</TranslatorNote>', 0],
+  ['  <TranslatorNote>  \n역자 주\n  </TranslatorNote>\t', 0],
+  ['<TranslatorNote>역자 주</TranslatorNote>', 1],
+  ['<TranslatorNote>역자 주\n</TranslatorNote>', 1],
+  ['<TranslatorNote>\n역자 주</TranslatorNote>', 1],
+  ['앞 문장 <TranslatorNote>\n역자 주\n</TranslatorNote> 뒤 문장', 2],
+])('badTranslatorNoteLines(%j) = %i줄', (src, n) => expect(badTranslatorNoteLines(src)).toHaveLength(n));
+
 // Keystatic 편집기는 한 줄 <TranslatorNote>…</TranslatorNote>가 있는 글을 열지 못한다.
 test('TranslatorNote는 여닫는 태그가 각자 한 줄에 있다', () => {
-  const bad = posts().filter(([, src]) => /<TranslatorNote>[^\r\n]/.test(src)).map(([f]) => f);
+  const bad = posts().filter(([, src]) => badTranslatorNoteLines(src).length > 0).map(([f]) => f);
   expect(bad).toEqual([]);
 });
 
