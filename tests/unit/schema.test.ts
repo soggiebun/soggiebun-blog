@@ -52,3 +52,16 @@ test('번역 글의 빈 source({})는 source 없음 오류', () => {
 test('source를 일부만 채우면 실패한다', () => {
   expect(schema.safeParse({ ...base, topic: 'translation', source: { title: 'T' } }).success).toBe(false);
 });
+
+test('빈 series(\'\')는 없는 것으로 본다 (편집기에서 "없음"을 고르면 series: \'\'로 저장된다)', () => {
+  // reference('series')처럼 빈 id를 받지 않는 참조 스키마로 확인한다.
+  const strict = postSchemaFor(z.string().min(1));
+  const r = strict.safeParse({ ...base, series: '' });
+  expect(r.success).toBe(true);
+  if (r.success) expect(r.data.series).toBeUndefined();
+});
+
+test('series 값이 있으면 그대로 둔다', () => {
+  const r = schema.safeParse({ ...base, series: 'react-docs' });
+  expect(r.success && r.data.series).toBe('react-docs');
+});

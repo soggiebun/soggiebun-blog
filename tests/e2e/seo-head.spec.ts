@@ -13,6 +13,13 @@ test('첫 화면 head에 SEO 메타가 나온다', async ({ page }) => {
   await expect(page.locator('title')).toHaveCount(1);
 });
 
+test('슬래시 없는 글 주소로 들어와도 canonical은 /로 끝난다 (trailingSlash: ignore)', async ({ page }) => {
+  const res = await page.goto('/posts/git-rebase-basics');
+  expect(res?.ok()).toBe(true);
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+  expect(new URL(canonical!).pathname).toBe('/posts/git-rebase-basics/');
+});
+
 test('robots 메타: SITE.url이 자리표시자면 noindex, follow, 실제 주소면 없다', async ({ page }) => {
   await page.goto('/');
   const robots = page.locator('meta[name="robots"]');

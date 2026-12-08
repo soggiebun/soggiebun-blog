@@ -12,7 +12,8 @@ export function postSchemaFor<S extends z.ZodTypeAny>(seriesRef: S) {
       topic: z.enum(['study', 'devlog', 'translation', 'essay']),
       date: z.coerce.date(),
       cover: z.string().optional(),
-      series: seriesRef.optional(),
+      // 편집기에서 시리즈 "없음"을 고르면 `series: ''`로 저장된다. 빈 문자열은 "없음"으로 본다.
+      series: z.preprocess((v) => (v === '' ? undefined : v), seriesRef.optional()),
       seriesOrder: z.number().int().positive().optional(),
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),

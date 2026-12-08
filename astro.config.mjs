@@ -1,6 +1,8 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import react from '@astrojs/react';
+import keystatic from '@keystatic/astro';
 import sitemap from '@astrojs/sitemap';
 import { SITE } from './src/site.config.ts';
 import { isPlaceholderUrl } from './src/lib/seo.ts';
@@ -28,10 +30,26 @@ const filenameTransformer = {
   },
 };
 
+/**
+ * Keystatic은 서버 경로(/keystatic, /api/keystatic)를 넣는데, 어댑터가 없으면 빌드가 NoAdapterInstalled로 멈춘다.
+ * 어댑터(Task 6)를 붙이기 전까지는 `astro dev`에서만 켠다.
+ * @param {import('astro').AstroIntegration} integration
+ * @returns {import('astro').AstroIntegration}
+ */
+const devOnly = (integration) => ({
+  name: integration.name,
+  hooks: {
+    'astro:config:setup': (options) => {
+      if (options.command === 'dev') return integration.hooks['astro:config:setup']?.(options);
+    },
+  },
+});
+
 export default defineConfig({
   site: SITE.url,
-  trailingSlash: 'always',
+  // Keystatic 경로(/keystatic, /api/keystatic/*)가 슬래시 없는 주소를 쓴다. 정적 페이지 주소는 build.format으로 계속 /로 끝난다.
+  trailingSlash: 'ignore',
   build: { format: 'directory' },
   markdown: { shikiConfig: { theme: 'github-dark', transformers: [filenameTransformer] } },
-  integrations: [mdx(), sitemap({ filter: (page) => !/^\/404\/?$/.test(new URL(page).pathname) })],
+  integrations: [react(), devOnly(keystatic()), mdx(), sitemap({ filter: (page) => !/^\/404\/?$/.test(new URL(page).pathname) })],
 });

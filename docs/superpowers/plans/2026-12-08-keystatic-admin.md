@@ -182,8 +182,8 @@ describe('Figure', () => {
 - Produces: `seriesOptions(yamlText: string): { label: string; value: string }[]` — `series.yaml`의 각 항목을 `{ label: title, value: id }`로, 파일 순서 그대로. 빈 선택지("시리즈 없음", 값 `''`)는 넣지 않는다(설정 쪽에서 처리).
 - Produces: `keystatic.config.tsx`의 기본 export. Task 7이 `storage`만 바꾼다.
 
-- [ ] **Step 1: 의존성 설치** — `npm install @keystatic/core @keystatic/astro @astrojs/react react react-dom`(+ 필요한 `@types/react`, `@types/react-dom` dev). 설치 후 `npm test` PASS 유지.
-- [ ] **Step 2: `seriesOptions` 실패하는 테스트**
+- [x] **Step 1: 의존성 설치** — `npm install @keystatic/core @keystatic/astro @astrojs/react react react-dom`(+ 필요한 `@types/react`, `@types/react-dom` dev). 설치 후 `npm test` PASS 유지.
+- [x] **Step 2: `seriesOptions` 실패하는 테스트**
 
 ```ts
 test('series.yaml 항목을 title/id 선택지로 바꾼다', () => {
@@ -191,17 +191,19 @@ test('series.yaml 항목을 title/id 선택지로 바꾼다', () => {
   expect(seriesOptions(yaml)).toEqual([{ label: '에이', value: 'a' }, { label: '비', value: 'b' }]);
 });
 ```
-- [ ] **Step 3: 실패 확인 후 구현** — YAML 파서는 이미 의존성에 있는 것을 쓰고, 없으면 `yaml` 패키지를 추가한다. 설정 파일에서는 `src/content/series.yaml?raw`로 읽어 넘긴다(브라우저 번들에서도 동작해야 하므로 `node:fs` 금지).
-- [ ] **Step 4: `keystatic.config.tsx` 작성** — 스펙 5.2 표와 5.3 그대로:
+- [x] **Step 3: 실패 확인 후 구현** — YAML 파서는 이미 의존성에 있는 것을 쓰고, 없으면 `yaml` 패키지를 추가한다. 설정 파일에서는 `src/content/series.yaml?raw`로 읽어 넘긴다(브라우저 번들에서도 동작해야 하므로 `node:fs` 금지).
+- [x] **Step 4: `keystatic.config.tsx` 작성** — 스펙 5.2 표와 5.3 그대로:
   - `storage: { kind: 'local' }`, `ui.brand.name: 'soggiebun 글쓰기'`
   - 컬렉션 `posts`: `path: 'src/content/posts/*'`, `format: { contentField: 'body' }`, `slugField: 'title'`, `entryLayout: 'content'`
   - 필드: `title`(`fields.slug`, 라벨 "제목"/"파일 이름(주소)", 파일 이름 설명 "영어 소문자·숫자·하이픈"), `description`(여러 줄, 길이 1~160), `topic`(select 4개), `date`(필수), `cover`(여러 줄), `series`(select: 맨 앞 `{ label: '없음', value: '' }` + `seriesOptions`, 빈 값이면 frontmatter에 안 쓰이는지 확인 — 쓰이면 Task 1처럼 스키마에서 `''`를 없음으로 처리하는 테스트·구현을 이 Task에 추가), `seriesOrder`(integer), `featured`(checkbox), `draft`(checkbox, 기본 `true`), `source`(object 4개 텍스트)
   - 본문 `fields.mdx`: 툴바 이미지 옵션은 Global Constraints의 경로 규칙; 컴포넌트 `TranslatorNote`(`wrapper`, 라벨 "역자 주"), `Figure`(`block`, 라벨 "이미지 (크기·위치)", 필드 `src`(image, 필수, 같은 경로 규칙), `alt`(필수), `width`, `align`, `caption`, `ContentView`로 폭·정렬 미리보기)
-- [ ] **Step 5: `astro.config.mjs`** — `react()`, `keystatic()`를 `mdx()` 앞에 추가. `trailingSlash: 'ignore'`로 변경(이유 주석 한 줄: Keystatic 경로가 슬래시 없는 주소를 쓴다).
-- [ ] **Step 6: E2E 추가** — `tests/e2e/seo-head.spec.ts`에: `/posts/git-rebase-basics`(슬래시 없음)로 들어가도 canonical이 `/posts/git-rebase-basics/`로 끝난다. 내부 링크가 모두 `/`로 끝나는 것은 기존 `seo-crawl`이 검사하는지 확인하고, 아니면 같은 파일에 추가.
-- [ ] **Step 7: 수동 확인** — `npm run dev` → `/keystatic`가 열리고 글 목록에 7편이 보인다. `/api/keystatic/tree`가 404가 아니다. 새 글을 만들어 `Figure` 하나를 넣고 저장 → `src/content/posts/<새 파일>.mdx`와 `public/images/posts/<새 파일>/`이 생기고, `/posts/<새 파일>/`에서 이미지가 보인다. 확인 후 그 글과 이미지는 지운다.
-- [ ] **Step 8: 테스트** — `npm test`, `npm run test:e2e` PASS.
-- [ ] **Step 9: 커밋** — `feat: Keystatic 편집기 추가 (로컬 저장)`
+- [x] **Step 5: `astro.config.mjs`** — `react()`, `keystatic()`를 `mdx()` 앞에 추가. `trailingSlash: 'ignore'`로 변경(이유 주석 한 줄: Keystatic 경로가 슬래시 없는 주소를 쓴다).
+  - **실제(2026-12-08):** 어댑터 없이는 Keystatic 서버 경로 때문에 `astro build`가 `NoAdapterInstalled`로 멈춘다. 그래서 Task 6 전까지 `astro.config.mjs`의 `devOnly()`로 `astro dev`에서만 Keystatic을 켠다. **Task 6에서 어댑터를 붙일 때 `devOnly`를 걷어낸다.**
+  - **실제:** 시리즈 "없음"은 `series: ''`로 저장돼서, `schema.ts`에서 `''`를 없음으로 처리하고 `schema.test.ts`에 테스트를 추가했다.
+- [x] **Step 6: E2E 추가** — `tests/e2e/seo-head.spec.ts`에: `/posts/git-rebase-basics`(슬래시 없음)로 들어가도 canonical이 `/posts/git-rebase-basics/`로 끝난다. 내부 링크가 모두 `/`로 끝나는 것은 기존 `seo-crawl`이 검사하는지 확인하고, 아니면 같은 파일에 추가.
+- [x] **Step 7: 수동 확인** — `npm run dev` → `/keystatic`가 열리고 글 목록에 7편이 보인다. `/api/keystatic/tree`가 404가 아니다. 새 글을 만들어 `Figure` 하나를 넣고 저장 → `src/content/posts/<새 파일>.mdx`와 `public/images/posts/<새 파일>/`이 생기고, `/posts/<새 파일>/`에서 이미지가 보인다. 확인 후 그 글과 이미지는 지운다.
+- [x] **Step 8: 테스트** — `npm test`, `npm run test:e2e` PASS.
+- [x] **Step 9: 커밋** — `feat: Keystatic 편집기 추가 (로컬 저장)`
 
 ---
 

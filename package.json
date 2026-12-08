@@ -16,18 +16,26 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
+    "@astrojs/react": "^7.1.9",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource/dm-mono": "^5.3.1",
     "@fontsource/literata": "^5.3.1",
+    "@keystatic/astro": "^6.0.0",
+    "@keystatic/core": "^0.6.10",
     "@resvg/resvg-js": "^2.6.2",
     "@sun-typeface/suit": "^2.0.5",
     "astro": "^7.4.14",
     "pagefind": "^1.6.0",
-    "satori": "^0.64.3"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "satori": "^0.64.3",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "vitest": "^5.1.2"
   }
 }
