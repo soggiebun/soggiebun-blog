@@ -40,6 +40,13 @@ const filenameTransformer = {
  */
 const useAdapter = process.argv.some((a) => a === 'build' || a === 'preview');
 
+/**
+ * 편집기 GitHub App의 공개 이름(github.com/apps/<slug>). 비밀값이 아니라 코드에 둔다.
+ * Keystatic 화면이 빌드 때 import.meta.env로 읽으므로, Cloudflare 빌드 변수 없이도 들어가게 define으로 넣는다.
+ * 빌드 변수 PUBLIC_KEYSTATIC_GITHUB_APP_SLUG가 있으면 그 값이 우선한다.
+ */
+const githubAppSlug = process.env.PUBLIC_KEYSTATIC_GITHUB_APP_SLUG || 'soggiebun-keystatic';
+
 export default defineConfig({
   site: SITE.url,
   // prerender는 Node에서: OG 이미지가 빌드 때 @resvg/resvg-js와 node:fs를 쓴다.
@@ -50,6 +57,9 @@ export default defineConfig({
   // Keystatic 경로(/keystatic, /api/keystatic/*)가 슬래시 없는 주소를 쓴다. 정적 페이지 주소는 build.format으로 계속 /로 끝난다.
   trailingSlash: 'ignore',
   build: { format: 'directory' },
+  vite: {
+    define: { 'import.meta.env.PUBLIC_KEYSTATIC_GITHUB_APP_SLUG': JSON.stringify(githubAppSlug) },
+  },
   markdown: { shikiConfig: { theme: 'github-dark', transformers: [filenameTransformer] } },
   integrations: [
     react(),

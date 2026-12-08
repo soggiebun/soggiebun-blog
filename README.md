@@ -1,4 +1,4 @@
-# soggiebun 블로그
+﻿# soggiebun 블로그
 
 Astro로 만든 개발 블로그예요. 글은 MDX 파일 하나가 글 하나이고, 웹 편집기(Keystatic)로 쓰거나 파일을 직접 고칠 수 있어요. 글 페이지·목록·피드·OG 이미지는 빌드 때 정적 파일로 만들어지고, 서버로 도는 곳은 편집기(`/keystatic`, `/api/keystatic`)뿐이에요.
 
@@ -158,7 +158,7 @@ GitHub 저장소를 Cloudflare Workers에 연결(Workers Builds)하면 `main`에
    - 프로젝트(Worker) 이름: `soggiebun-blog` (빌드가 만드는 설정의 `name`이 `package.json`의 `name`이라 같아야 해요)
    - 빌드 명령: `npm run build`
    - 배포 명령: `npx wrangler deploy`
-   - 빌드 변수: `NODE_VERSION=24` (편집기 로그인을 설정한 뒤에는 `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`도)
+   - 빌드 변수는 따로 넣지 않아도 돼요. Node 버전은 저장소의 `.node-version`(24)을 따르고, 편집기 GitHub App 이름은 `astro.config.mjs`에 들어 있어요.
 3. 저장하고 첫 배포를 기다려요. `https://soggiebun-blog.<계정>.workers.dev`에서 사이트가 보이면 됩니다.
 
 알아 둘 것:
@@ -194,7 +194,7 @@ Keystatic의 "Create GitHub App" 자동 흐름은 개발 모드에서만 동작�
 3. 만든 App 화면에서:
    - **Client ID**를 적어 둬요 → `KEYSTATIC_GITHUB_CLIENT_ID`
    - **Generate a new client secret**으로 만든 값 → `KEYSTATIC_GITHUB_CLIENT_SECRET`
-   - App 공개 주소 `https://github.com/apps/<slug>`의 `<slug>` → `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`
+   - App 공개 주소 `https://github.com/apps/<slug>`의 `<slug>` → `astro.config.mjs`의 `githubAppSlug` 기본값(지금은 `soggiebun-keystatic`). 빌드 변수 `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`로 덮어쓸 수도 있어요.
    - **Install App**에서 내 계정에 설치하고 **Only select repositories** → `soggiebun-blog`를 고릅니다.
 4. 로그인 쿠키 서명용 임의 문자열을 하나 만들어요 → `KEYSTATIC_SECRET`
    ```sh
@@ -202,8 +202,7 @@ Keystatic의 "Create GitHub App" 자동 흐름은 개발 모드에서만 동작�
    ```
 5. Workers 프로젝트 → **Settings**:
    - **Variables and Secrets**(런타임)에 `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`을 **Secret**으로 넣어요.
-   - **Build** → **Variables and secrets**(빌드)에 `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`를 넣어요. 이 값은 빌드 때 편집기 화면에 들어가서 런타임 변수로는 안 돼요.
-6. 다시 배포해요(빌드 변수를 바꿨으니 **Deployments**에서 재빌드하거나 커밋을 하나 푸시).
+6. slug를 바꿨다면 커밋을 푸시해 다시 배포해요(slug는 빌드 때 편집기 화면에 들어가서 런타임 변수로는 안 돼요).
 7. 다른 기기에서 `https://blog.soggiebun.com/keystatic` → GitHub 로그인 → 글 하나 저장 → 저장소에 커밋이 생기고 → 자동 배포까지 되는지 확인해요.
 
 비밀값이 빠져 있으면 `/api/keystatic/*`가 500 오류를 내요(사이트의 다른 페이지는 영향 없음). 로컬에서 배포 모드를 시험할 때는 같은 값을 `.dev.vars`에 넣되 커밋하지 마세요.
