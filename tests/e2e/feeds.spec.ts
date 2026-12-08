@@ -1,7 +1,8 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
 import { SITE } from '../../src/site.config';
+import { distPostCount } from './dist-counts';
 
-const PUBLIC_POSTS = 6;
+// 공개 글 수는 빌드 산출물에서 센다(테스트 실행 시점에 dist가 있다).
 
 async function sitemapLocs(request: APIRequestContext): Promise<string[]> {
   const index = await request.get('/sitemap-index.xml');
@@ -23,7 +24,7 @@ test('/rss.xml: 200, 항목 수 = 공개 글 수, 한국어 채널', async ({ re
   const res = await request.get('/rss.xml');
   expect(res.status()).toBe(200);
   const xml = await res.text();
-  expect((xml.match(/<item>/g) ?? []).length).toBe(PUBLIC_POSTS);
+  expect((xml.match(/<item>/g) ?? []).length).toBe(distPostCount());
   expect(xml).toContain('<language>ko</language>');
   expect(xml).toContain(`<title>${SITE.title}</title>`);
   expect(xml).toContain('/posts/you-might-not-need-an-effect/</link>');
@@ -42,7 +43,7 @@ test('사이트맵: 모든 loc이 SITE.url로 시작하고 /로 끝난다', asyn
 test('사이트맵: 글 주소가 공개 글 수만큼, 404는 없다', async ({ request }) => {
   const locs = await sitemapLocs(request);
   const posts = locs.filter((l) => /\/posts\/[^/]+\/$/.test(l));
-  expect(posts).toHaveLength(PUBLIC_POSTS);
+  expect(posts).toHaveLength(distPostCount());
   expect(locs.some((l) => new URL(l).pathname === '/404/')).toBe(false);
 });
 

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { distPostCount } from './dist-counts';
 
 test('대표 글은 featured 글이다', async ({ page }) => {
   await page.goto('/');
@@ -38,7 +39,7 @@ test('주제 4칸이 순서대로 있고 각 칸 최대 3편', async ({ page }) 
 
 test('전체 N편 보기 링크가 /posts/로 간다', async ({ page }) => {
   await page.goto('/');
-  const link = page.getByRole('link', { name: /전체 6편 보기/ });
+  const link = page.getByRole('link', { name: new RegExp(`전체 ${distPostCount()}편 보기`) });
   await expect(link).toHaveAttribute('href', '/posts/');
 });
 
