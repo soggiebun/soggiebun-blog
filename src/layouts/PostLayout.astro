@@ -6,6 +6,8 @@ import TranslatorNote from '../components/TranslatorNote.astro';
 import Toc from '../components/Toc.astro';
 import SeriesNav from '../components/SeriesNav.astro';
 import TopicPill from '../components/TopicPill.astro';
+import Giscus from '../components/Giscus.astro';
+import { SITE } from '../site.config';
 import { coverText, type PostMeta, type SeriesMeta } from '../lib/posts';
 import { formatDate, toKstIso } from '../lib/format';
 import { getTopic } from '../lib/topics';
@@ -57,7 +59,7 @@ const topic = getTopic(post.topic);
             <Content components={{ TranslatorNote }} />
           </article>
           {neighbors && <SeriesNav prev={neighbors.prev} next={neighbors.next} index={neighbors.index} total={neighbors.total} />}
-          {/* Giscus 댓글 자리 (Task 5) */}
+          <Giscus config={SITE.giscus} siteUrl={SITE.url} />
         </div>
       </div>
     </div>

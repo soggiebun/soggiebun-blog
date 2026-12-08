@@ -1,0 +1,122 @@
+/* giscus 사용자 지정 테마: soggiebun (paper / ink / rule / mono). 배포 도메인의 /giscus-theme.css 로 제공된다. */
+main {
+  --color-prettylights-syntax-comment: #6b6b6b;
+  --color-prettylights-syntax-constant: #121212;
+  --color-prettylights-syntax-entity: #121212;
+  --color-prettylights-syntax-storage-modifier-import: #121212;
+  --color-prettylights-syntax-entity-tag: #121212;
+  --color-prettylights-syntax-keyword: #121212;
+  --color-prettylights-syntax-string: #121212;
+  --color-prettylights-syntax-variable: #121212;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #b42318;
+  --color-prettylights-syntax-invalid-text-color: #b42318;
+  --color-prettylights-syntax-constant-other-reference-link: #121212;
+  --color-prettylights-syntax-carriage-return-text: #fff7f4;
+  --color-prettylights-syntax-carriage-return-bg: #b42318;
+  --color-prettylights-syntax-string-regexp: #121212;
+  --color-prettylights-syntax-markup-list: #121212;
+  --color-prettylights-syntax-markup-heading: #121212;
+  --color-prettylights-syntax-markup-italic: #121212;
+  --color-prettylights-syntax-markup-bold: #121212;
+  --color-prettylights-syntax-markup-deleted-text: #b42318;
+  --color-prettylights-syntax-markup-deleted-bg: #fff7f4;
+  --color-prettylights-syntax-markup-inserted-text: #121212;
+  --color-prettylights-syntax-markup-inserted-bg: #f2cf6b;
+  --color-prettylights-syntax-markup-changed-text: #121212;
+  --color-prettylights-syntax-markup-changed-bg: #f2cf6b;
+  --color-prettylights-syntax-markup-ignored-text: #6b6b6b;
+  --color-prettylights-syntax-markup-ignored-bg: #fff7f4;
+  --color-prettylights-syntax-meta-diff-range: #121212;
+  --color-prettylights-syntax-brackethighlighter-angle: #6b6b6b;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #6b6b6b;
+  --color-prettylights-syntax-constant-other-reference-link: #121212;
+
+  --color-btn-text: #121212;
+  --color-btn-bg: #fff7f4;
+  --color-btn-border: #121212;
+  --color-btn-shadow: none;
+  --color-btn-inset-shadow: none;
+  --color-btn-hover-bg: #f2cf6b;
+  --color-btn-hover-border: #121212;
+  --color-btn-active-bg: #f2cf6b;
+  --color-btn-active-border: #121212;
+  --color-btn-selected-bg: #f2cf6b;
+  --color-btn-primary-text: #fff7f4;
+  --color-btn-primary-bg: #121212;
+  --color-btn-primary-border: #121212;
+  --color-btn-primary-shadow: none;
+  --color-btn-primary-inset-shadow: none;
+  --color-btn-primary-hover-bg: #333333;
+  --color-btn-primary-hover-border: #121212;
+  --color-btn-primary-selected-bg: #333333;
+  --color-btn-primary-disabled-text: rgba(255, 247, 244, 0.6);
+  --color-btn-primary-disabled-bg: rgba(18, 18, 18, 0.5);
+  --color-btn-primary-disabled-border: rgba(18, 18, 18, 0.2);
+
+  --color-action-list-item-default-hover-bg: #f2cf6b;
+  --color-segmented-control-bg: #fff7f4;
+  --color-segmented-control-button-bg: #fff7f4;
+  --color-segmented-control-button-selected-border: #121212;
+
+  --color-fg-default: #121212;
+  --color-fg-muted: #555555;
+  --color-fg-subtle: #6b6b6b;
+  --color-canvas-default: #fff7f4;
+  --color-canvas-overlay: #fff7f4;
+  --color-canvas-inset: #fff7f4;
+  --color-canvas-subtle: #fff7f4;
+  --color-border-default: rgba(18, 18, 18, 0.2);
+  --color-border-muted: rgba(18, 18, 18, 0.2);
+  --color-neutral-muted: rgba(18, 18, 18, 0.08);
+  --color-accent-fg: #121212;
+  --color-accent-emphasis: #121212;
+  --color-accent-muted: rgba(18, 18, 18, 0.2);
+  --color-accent-subtle: #f2cf6b;
+  --color-success-fg: #121212;
+  --color-attention-fg: #121212;
+  --color-attention-muted: rgba(242, 207, 107, 0.4);
+  --color-attention-subtle: #f2cf6b;
+  --color-danger-fg: #b42318;
+  --color-danger-muted: rgba(180, 35, 24, 0.3);
+  --color-danger-subtle: #fff7f4;
+  --color-primer-shadow-focus: 0 0 0 3px rgba(18, 18, 18, 0.3);
+  --color-scale-gray-1: #fff7f4;
+  --color-scale-gray-2: #f2cf6b;
+  --color-scale-gray-3: rgba(18, 18, 18, 0.2);
+  --color-scale-gray-4: #121212;
+
+  font-family: 'SUIT Variable', sans-serif;
+}
+
+/* mono 는 코드·입력 보조 영역에만 */
+code,
+pre,
+.gsc-comment-box-textarea,
+.gsc-header,
+.gsc-comments-count {
+  font-family: 'DM Mono', 'SUIT Variable', monospace;
+}
+
+/* radius 0 */
+.gsc-comment-box,
+.gsc-comment-box-textarea,
+.gsc-reply-box,
+.gsc-comment,
+.gsc-comment-box-tabs,
+.gsc-comment-box-tabs button,
+.gsc-reactions-popover,
+.gsc-direct-reaction-button,
+.gsc-social-reaction-summary-item,
+button,
+.btn,
+textarea,
+input {
+  border-radius: 0 !important;
+}
+
+.gsc-comment-box,
+.gsc-comment-box-textarea,
+.gsc-comment-box-tabs,
+.gsc-reply-box {
+  border-color: #121212 !important;
+}

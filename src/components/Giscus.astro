@@ -1,0 +1,45 @@
+---
+import type { SITE } from '../site.config';
+import { isPlaceholderUrl } from '../lib/seo';
+
+export interface Props {
+  config: (typeof SITE)['giscus'];
+  siteUrl: string;
+}
+
+const { config, siteUrl } = Astro.props;
+// 커스텀 테마 CSS는 giscus.app이 외부에서 가져가므로 실제 배포 도메인에서만 쓴다. 자리표시자 도메인이면 light.
+const theme = isPlaceholderUrl(siteUrl) ? 'light' : new URL('/giscus-theme.css', siteUrl).href;
+---
+
+{
+  config && (
+    <section class="comments" aria-label="댓글">
+      <script
+        src="https://giscus.app/client.js"
+        data-repo={config.repo}
+        data-repo-id={config.repoId}
+        data-category={config.category}
+        data-category-id={config.categoryId}
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme={theme}
+        data-lang="ko"
+        loading="lazy"
+        crossorigin="anonymous"
+        async
+      />
+    </section>
+  )
+}
+
+<style>
+  .comments {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--ink);
+  }
+</style>
