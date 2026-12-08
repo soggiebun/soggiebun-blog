@@ -81,7 +81,7 @@
 **Interfaces:**
 - Produces: `postSchemaFor(seriesRef)` 시그니처 불변. `source: {}`는 파싱 결과에서 `source: undefined`.
 
-- [ ] **Step 1: 실패하는 테스트 추가** (`tests/unit/schema.test.ts`, 기존 `base`, `source` 재사용)
+- [x] **Step 1: 실패하는 테스트 추가** (`tests/unit/schema.test.ts`, 기존 `base`, `source` 재사용)
 
 ```ts
 test('번역 아닌 글의 빈 source({})는 없는 것으로 본다', () => {
@@ -101,10 +101,10 @@ test('source를 일부만 채우면 실패한다', () => {
 });
 ```
 
-- [ ] **Step 2: 실패 확인** — `npx vitest run tests/unit/schema.test.ts` → 새 테스트 첫째·둘째 FAIL.
-- [ ] **Step 3: 구현** — `source`를 `z.preprocess`로 감싸, 키가 하나도 없는 객체면 `undefined`로 바꾼다. 나머지 규칙(`superRefine`)은 그대로.
-- [ ] **Step 4: 통과 확인** — `npx vitest run tests/unit/schema.test.ts` → 전부 PASS. `npm test` 전체 PASS.
-- [ ] **Step 5: 커밋** — `fix: 빈 source 객체는 source 없음으로 처리`
+- [x] **Step 2: 실패 확인** — `npx vitest run tests/unit/schema.test.ts` → 새 테스트 첫째·둘째 FAIL.
+- [x] **Step 3: 구현** — `source`를 `z.preprocess`로 감싸, 키가 하나도 없는 객체면 `undefined`로 바꾼다. 나머지 규칙(`superRefine`)은 그대로.
+- [x] **Step 4: 통과 확인** — `npx vitest run tests/unit/schema.test.ts` → 전부 PASS. `npm test` 전체 PASS.
+- [x] **Step 5: 커밋** — `fix: 빈 source 객체는 source 없음으로 처리`
 
 ---
 

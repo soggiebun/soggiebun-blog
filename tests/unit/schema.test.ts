@@ -36,3 +36,19 @@ test('description 161자는 실패하고 160자 안내가 나온다', () => {
   if (!r.success) expect(r.error.issues.map((i) => i.message).join()).toContain('160자');
   expect(schema.safeParse({ ...base, description: '가'.repeat(160) }).success).toBe(true);
 });
+
+test('번역 아닌 글의 빈 source({})는 없는 것으로 본다', () => {
+  const r = schema.safeParse({ ...base, source: {} });
+  expect(r.success).toBe(true);
+  if (r.success) expect(r.data.source).toBeUndefined();
+});
+
+test('번역 글의 빈 source({})는 source 없음 오류', () => {
+  const r = schema.safeParse({ ...base, topic: 'translation', source: {} });
+  expect(r.success).toBe(false);
+  if (!r.success) expect(r.error.issues.map((i) => i.message)).toContain('번역 글에는 source가 필요해요');
+});
+
+test('source를 일부만 채우면 실패한다', () => {
+  expect(schema.safeParse({ ...base, topic: 'translation', source: { title: 'T' } }).success).toBe(false);
+});

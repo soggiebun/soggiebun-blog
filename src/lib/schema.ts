@@ -16,14 +16,18 @@ export function postSchemaFor<S extends z.ZodTypeAny>(seriesRef: S) {
       seriesOrder: z.number().int().positive().optional(),
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),
-      source: z
-        .object({
-          title: z.string(),
-          url: z.string().url(),
-          site: z.string(),
-          translatedAt: z.string(),
-        })
-        .optional(),
+      // Keystatic은 비어 있는 source를 `source: {}`로 저장한다. 키가 하나도 없으면 "없음"으로 본다.
+      source: z.preprocess(
+        (v) => (v && typeof v === 'object' && Object.keys(v).length === 0 ? undefined : v),
+        z
+          .object({
+            title: z.string(),
+            url: z.string().url(),
+            site: z.string(),
+            translatedAt: z.string(),
+          })
+          .optional(),
+      ),
     })
     .superRefine((data, ctx) => {
       if (data.topic === 'translation' && !data.source) {
