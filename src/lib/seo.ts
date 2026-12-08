@@ -1,5 +1,8 @@
 import { SITE } from '../site.config';
-import type { TopicId } from './topics';
+import { getTopic, type TopicId } from './topics';
+import type { PostMeta, SeriesMeta } from './posts';
+import { absoluteUrl, postPath, seriesPath, ogImagePath } from './urls';
+import { toKstIso } from './format';
 
 export const HOME_TITLE = 'soggiebun | 개발 공부 기록·개발기·번역';
 
@@ -34,4 +37,64 @@ export function robotsContent(opts: { noindex?: boolean; siteUrl?: string }): st
 /** <script type="application/ld+json"> 안에 안전하게 넣을 문자열. `<`를 이스케이프한다. */
 export function jsonLdString(obj: unknown): string {
   return JSON.stringify(obj).replace(/</g, '\\u003c');
+}
+
+export function websiteJsonLd(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.title,
+    url: SITE.url.endsWith('/') ? SITE.url : `${SITE.url}/`,
+    description: SITE.description,
+    inLanguage: 'ko-KR',
+  };
+}
+
+export function blogPostingJsonLd(
+  post: PostMeta,
+  opts: { series?: SeriesMeta } = {},
+): Record<string, unknown> {
+  const url = absoluteUrl(postPath(post.slug));
+  const json: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: toKstIso(post.date),
+    inLanguage: 'ko-KR',
+    url,
+    mainEntityOfPage: url,
+    image: absoluteUrl(ogImagePath(post.slug)),
+    articleSection: getTopic(post.topic).label,
+    author: {
+      '@type': 'Person',
+      name: SITE.title,
+      url: absoluteUrl('/about/'),
+      sameAs: [SITE.threads, SITE.github].filter(Boolean),
+    },
+  };
+  if (post.source) json.isBasedOn = post.source.url;
+  if (opts.series) {
+    json.isPartOf = {
+      '@type': 'CreativeWorkSeries',
+      name: opts.series.title,
+      url: absoluteUrl(seriesPath(opts.series.slug)),
+    };
+  }
+  return json;
+}
+
+export function breadcrumbJsonLd(
+  items: Array<{ name: string; path: string }>,
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: it.name,
+      item: absoluteUrl(it.path),
+    })),
+  };
 }

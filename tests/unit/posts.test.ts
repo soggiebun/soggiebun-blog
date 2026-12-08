@@ -14,22 +14,8 @@ import {
   type PostMeta,
   type SeriesMeta,
 } from '../../src/lib/posts';
+import { make } from './helpers';
 
-let seq = 0;
-function make(overrides: Partial<PostMeta> = {}): PostMeta {
-  seq += 1;
-  return {
-    slug: `post-${seq}`,
-    title: `글 ${seq}`,
-    description: '설명',
-    topic: 'study',
-    date: new Date('2026-12-01T00:00:00+09:00'),
-    featured: false,
-    draft: false,
-    readingMinutes: 1,
-    ...overrides,
-  };
-}
 const d = (md: string) => new Date(`2026-${md.replace('.', '-')}T00:00:00+09:00`);
 
 test('pickLead: featured 중 최신, 없으면 최신 글, 글이 없으면 null', () => {
