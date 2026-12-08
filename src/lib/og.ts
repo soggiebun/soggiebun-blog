@@ -36,6 +36,11 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown): E
   props: { style, children },
 });
 
+// 줄마다 별도 요소로 쌓기 위해 \n으로 나눈다. 빈 줄은 높이를 유지하려 공백 한 칸으로 둔다.
+export function coverLines(text: string): string[] {
+  return text.split(/\r?\n/).map((l) => (l === '' ? ' ' : l));
+}
+
 function postTree(input: Extract<OgInput, { kind: 'post' }>): El {
   const t = getTopic(input.topic);
   return el(
@@ -60,12 +65,11 @@ function postTree(input: Extract<OgInput, { kind: 'post' }>): El {
           fontWeight: 700,
           fontSize: 96,
           lineHeight: 1.1,
-          textAlign: 'left',
-          whiteSpace: 'pre-wrap',
-          wordBreak: 'keep-all',
           display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
         },
-        input.coverText,
+        coverLines(input.coverText).map((line) => el('div', { display: 'flex', wordBreak: 'keep-all' }, line)),
       ),
       el('div', { display: 'flex', flexDirection: 'column' }, [
         el('div', { display: 'flex', height: 1, backgroundColor: t.coverFg, marginBottom: 24 }),

@@ -1,5 +1,16 @@
 import { describe, expect, test } from 'vitest';
-import { renderOg } from '../../src/lib/og';
+import { renderOg, coverLines } from '../../src/lib/og';
+
+describe('coverLines', () => {
+  test('\\n 개수만큼 줄이 생긴다', () => {
+    expect(coverLines('Effect\n없이.')).toEqual(['Effect', '없이.']);
+    expect(coverLines('한 줄')).toEqual(['한 줄']);
+    expect(coverLines('a\nb\nc')).toHaveLength(3);
+  });
+  test('빈 줄은 유지하고 \\r\\n도 처리한다', () => {
+    expect(coverLines('a\r\n\nb')).toEqual(['a', ' ', 'b']);
+  });
+});
 
 const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const size = (png: Uint8Array) => {
