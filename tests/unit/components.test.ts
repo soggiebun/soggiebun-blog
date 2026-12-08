@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import PostTable from '../../src/components/PostTable.astro';
 import TopicColumns from '../../src/components/TopicColumns.astro';
+import Figure from '../../src/components/Figure.astro';
 import type { PostMeta } from '../../src/lib/posts';
 
 const post: PostMeta = {
@@ -64,5 +65,26 @@ describe('SeriesBand', () => {
     const home = await c.renderToString(SeriesBand, { props: { series, posts: [post] } });
     expect(home).toContain('Series · 1편');
     expect(home).not.toContain('완결');
+  });
+});
+
+async function render(component: Parameters<AstroContainer['renderToString']>[0], props: Record<string, unknown>) {
+  const c = await AstroContainer.create();
+  return c.renderToString(component, { props });
+}
+
+describe('Figure', () => {
+  it('폭·정렬을 data 속성으로, alt를 img에 넣는다', async () => {
+    const html = await render(Figure, { src: '/images/posts/a/x.png', alt: '설명', width: '50', align: 'right' });
+    expect(html).toContain('data-width="50"');
+    expect(html).toContain('data-align="right"');
+    expect(html).toMatch(/<img[^>]+alt="설명"/);
+    expect(html).not.toContain('<figcaption');
+  });
+  it('기본값은 full·center, 캡션이 있으면 figcaption', async () => {
+    const html = await render(Figure, { src: '/x.png', alt: 'a', caption: '캡션' });
+    expect(html).toContain('data-width="full"');
+    expect(html).toContain('data-align="center"');
+    expect(html).toMatch(/<figcaption[^>]*>캡션<\/figcaption>/);
   });
 });

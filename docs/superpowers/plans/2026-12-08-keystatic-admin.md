@@ -144,7 +144,7 @@ test('TranslatorNote는 여닫는 태그가 각자 한 줄에 있다', () => {
 **Interfaces:**
 - Produces: `Figure` props `{ src: string; alt: string; width?: 'full' | '75' | '50'; align?: 'center' | 'left' | 'right'; caption?: string }`. Task 4의 콘텐츠 컴포넌트 이름 `Figure`와 속성 이름이 이것과 같아야 한다.
 
-- [ ] **Step 1: 실패하는 테스트** (`AstroContainer.renderToString`, 기존 패턴)
+- [x] **Step 1: 실패하는 테스트** (`AstroContainer.renderToString`, 기존 패턴)
 
 ```ts
 describe('Figure', () => {
@@ -164,10 +164,10 @@ describe('Figure', () => {
 });
 ```
 
-- [ ] **Step 2: 실패 확인** — `npx vitest run tests/unit/components.test.ts` → FAIL (모듈 없음).
-- [ ] **Step 3: 구현** — `<figure data-width data-align><img loading="lazy"><figcaption?></figure>`. 스타일: `75`/`50`은 해당 % 폭, `left`/`right`는 그쪽에 붙임, `center`는 가운데. **좁은 화면(기존 레이아웃의 모바일 기준 폭과 같은 미디어 쿼리)에서는 폭 100%.** 색·글자 크기는 기존 디자인 토큰(`src/styles`) 사용. `PostLayout`에 등록.
-- [ ] **Step 4: 통과 확인** — 단위 테스트 PASS.
-- [ ] **Step 5: 커밋** — `feat: 폭·정렬을 고르는 Figure 이미지 컴포넌트`
+- [x] **Step 2: 실패 확인** — `npx vitest run tests/unit/components.test.ts` → FAIL (모듈 없음).
+- [x] **Step 3: 구현** — `<figure data-width data-align><img loading="lazy"><figcaption?></figure>`. 스타일: `75`/`50`은 해당 % 폭, `left`/`right`는 그쪽에 붙임, `center`는 가운데. **좁은 화면(기존 레이아웃의 모바일 기준 폭과 같은 미디어 쿼리)에서는 폭 100%.** 색·글자 크기는 기존 디자인 토큰(`src/styles`) 사용. `PostLayout`에 등록.
+- [x] **Step 4: 통과 확인** — 단위 테스트 PASS.
+- [x] **Step 5: 커밋** — `feat: 폭·정렬을 고르는 Figure 이미지 컴포넌트`
 
 ---
 
