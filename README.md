@@ -215,11 +215,20 @@ Keystatic의 "Create GitHub App" 자동 흐름은 개발 모드에서만 동작�
 
 giscus는 **공개** 저장소의 Discussions에 댓글을 저장해요. 블로그 저장소는 비공개라서 댓글 전용 공개 저장소를 따로 둡니다.
 
-1. 공개 저장소를 하나 만들어요(예: `soggiebun/blog-comments`). 내용은 README 하나면 돼요.
-2. 그 저장소의 **Settings**에서 **Discussions**를 켭니다.
-3. [giscus 앱](https://github.com/apps/giscus)을 그 저장소에 설치해요.
-4. Discussions에 `Announcements` 형식의 카테고리를 만듭니다(답글은 독자도 달 수 있고 새 글은 저장소 주인만 만들 수 있어요).
-5. [giscus.app](https://giscus.app)에서 그 저장소와 카테고리를 고르고(매핑은 `pathname`) 나온 `repo`, `repoId`, `category`, `categoryId`를 `src/site.config.ts`의 `giscus`에 넣습니다.
+지금 쓰는 저장소는 [`soggiebun/blog-comments`](https://github.com/soggiebun/blog-comments)이고, 값은 이미 `src/site.config.ts`에 들어 있어요. 저장소를 새로 만들 때만 아래를 따라 하세요.
+
+1. 공개 저장소를 만들고 Discussions를 켜요. 내용은 README 하나면 돼요.
+   ```sh
+   gh repo create soggiebun/blog-comments --public --add-readme
+   gh repo edit soggiebun/blog-comments --enable-discussions
+   ```
+2. [giscus 앱](https://github.com/apps/giscus/installations/new)을 설치해요. **Repository access**는 **Only select repositories**로 하고 댓글 저장소 하나만 고르세요. **All repositories**로 하면 비공개 블로그 저장소의 Discussions에도 권한이 생겨요. 범위는 나중에 GitHub **Settings → Applications → giscus → Configure**에서 바꿀 수 있어요.
+3. 카테고리는 Discussions를 켤 때 기본으로 생기는 `Announcements`를 써요(답글은 독자도 달 수 있고 새 글은 저장소 주인만 만들 수 있어요).
+4. `repoId`와 `categoryId`를 가져와요. [giscus.app](https://giscus.app)에서 저장소와 카테고리를 고르면(매핑은 `pathname`) 나오고, 다음 주소로도 볼 수 있어요. 앱이 설치되어 있지 않으면 `giscus is not installed on this repository`가 나와요.
+   ```sh
+   curl "https://giscus.app/api/discussions/categories?repo=soggiebun/blog-comments"
+   ```
+5. `repo`, `repoId`, `category`, `categoryId`를 `src/site.config.ts`의 `giscus`에 넣고 푸시해요.
 
 ## 검색 노출
 

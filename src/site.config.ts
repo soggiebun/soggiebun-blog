@@ -7,7 +7,13 @@ export const SITE = {
   url: 'https://blog.soggiebun.com',
   threads: 'https://www.threads.com/@capt.soggiebun',
   github: null as string | null,
-  giscus: null as {
+  // 댓글 전용 공개 저장소(블로그 저장소는 비공개). 값은 README의 "댓글 (giscus)" 절 참고.
+  giscus: {
+    repo: 'soggiebun/blog-comments',
+    repoId: 'R_kgDOWLOfWg',
+    category: 'Announcements',
+    categoryId: 'DIC_kwDOWLOfWs4DM9AT',
+  } as {
     repo: string;
     repoId: string;
     category: string;
