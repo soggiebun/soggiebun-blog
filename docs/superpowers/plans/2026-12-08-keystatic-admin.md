@@ -284,14 +284,15 @@ test.each([
 **Files:**
 - Modify: `README.md`
 
-- [ ] **Step 1: "글 쓰는 법"** — 편집기 사용을 먼저: 배포된 `https://blog.soggiebun.com/keystatic`(GitHub 로그인) 또는 로컬 `npm run dev` 후 `http://localhost:4321/keystatic`. 새 글은 초안으로 시작, 발행은 "초안" 체크 해제 후 저장. 이미지 블록(폭·정렬·캡션·alt)과 역자 주 블록 사용법. 파일로 직접 쓰는 기존 설명은 아래에 "직접 파일로 쓰기"로 남기고 frontmatter 예시를 편집기 저장 형식에 맞춘다.
-- [ ] **Step 2: "배포"** — Cloudflare Pages 절을 Workers로 교체: 저장소 연결(Workers Builds), 빌드 명령 `npm run build`, 배포 명령(Task 6에서 정한 것, 예: `npx wrangler deploy`), `NODE_VERSION`, KV(Task 6 결과에 따라).
-- [ ] **Step 3: "서브도메인 연결"** — Workers 프로젝트에 사용자 도메인 `blog.soggiebun.com` 추가(도메인이 Cloudflare에 있으므로 DNS 자동). 배포 후 `curl -I https://<worker>.<account>.workers.dev/`에 `X-Robots-Tag: noindex` 확인, 없으면 Workers 설정에서 workers.dev 주소를 끈다.
-- [ ] **Step 4: "편집기 로그인 설정" (새 절)** — 스펙 8절 순서: 저장소 비공개 전환 → `https://blog.soggiebun.com/keystatic`에서 GitHub App 만들기 → 나온 `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`를 Workers 비밀값/변수에 넣기 → 다른 기기에서 로그인·저장·배포 확인. 주소를 바꾸면 GitHub App의 callback URL을 다시 설정해야 한다는 경고.
-- [ ] **Step 5: "댓글 (giscus)"** — 블로그 저장소가 비공개이므로 댓글 전용 공개 저장소(예: `soggiebun/blog-comments`)를 만들어 Discussions·giscus 앱을 설치하고, 그 값을 `SITE.giscus`에 넣도록 고친다.
-- [ ] **Step 6: "검색 노출"** — pages.dev 언급을 workers.dev로. 기존 Pages 프로젝트가 있으면 정리하라는 한 줄.
-- [ ] **Step 7: 확인** — README의 명령과 경로가 실제 `package.json`·설정과 맞는지 한 번 대조. 목차 링크 갱신.
-- [ ] **Step 8: 커밋** — `docs: 편집기 사용법과 Workers 배포 안내`
+- [x] **Step 1: "글 쓰는 법"** — 편집기 사용을 먼저: 배포된 `https://blog.soggiebun.com/keystatic`(GitHub 로그인) 또는 로컬 `npm run dev` 후 `http://localhost:4321/keystatic`. 새 글은 초안으로 시작, 발행은 "초안" 체크 해제 후 저장. 이미지 블록(폭·정렬·캡션·alt)과 역자 주 블록 사용법. 파일로 직접 쓰는 기존 설명은 아래에 "직접 파일로 쓰기"로 남기고 frontmatter 예시를 편집기 저장 형식에 맞춘다.
+- [x] **Step 2: "배포"** — Cloudflare Pages 절을 Workers로 교체: 저장소 연결(Workers Builds), 빌드 명령 `npm run build`, 배포 명령(Task 6에서 정한 것, 예: `npx wrangler deploy`), `NODE_VERSION`, KV(Task 6 결과에 따라).
+- [x] **Step 3: "서브도메인 연결"** — Workers 프로젝트에 사용자 도메인 `blog.soggiebun.com` 추가(도메인이 Cloudflare에 있으므로 DNS 자동). 배포 후 `curl -I https://<worker>.<account>.workers.dev/`에 `X-Robots-Tag: noindex` 확인, 없으면 Workers 설정에서 workers.dev 주소를 끈다.
+- [x] **Step 4: "편집기 로그인 설정" (새 절)** — 스펙 8절 순서: 저장소 비공개 전환 → `https://blog.soggiebun.com/keystatic`에서 GitHub App 만들기 → 나온 `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`를 Workers 비밀값/변수에 넣기 → 다른 기기에서 로그인·저장·배포 확인. 주소를 바꾸면 GitHub App의 callback URL을 다시 설정해야 한다는 경고.
+  - **실제(2026-12-08):** Keystatic의 App 자동 생성은 개발 모드 전용이라(Task 7 메모) GitHub에서 App을 직접 만드는 절차(Keystatic manifest와 같은 callback URL·권한)로 썼다. `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`는 빌드 변수, 나머지는 런타임 Secret. KV 단계는 없음(Task 6).
+- [x] **Step 5: "댓글 (giscus)"** — 블로그 저장소가 비공개이므로 댓글 전용 공개 저장소(예: `soggiebun/blog-comments`)를 만들어 Discussions·giscus 앱을 설치하고, 그 값을 `SITE.giscus`에 넣도록 고친다.
+- [x] **Step 6: "검색 노출"** — pages.dev 언급을 workers.dev로. 기존 Pages 프로젝트가 있으면 정리하라는 한 줄.
+- [x] **Step 7: 확인** — README의 명령과 경로가 실제 `package.json`·설정과 맞는지 한 번 대조. 목차 링크 갱신.
+- [x] **Step 8: 커밋** — `docs: 편집기 사용법과 Workers 배포 안내`
 
 ---
 
