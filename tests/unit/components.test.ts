@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import PostTable from '../../src/components/PostTable.astro';
 import TopicColumns from '../../src/components/TopicColumns.astro';
 import type { PostMeta } from '../../src/lib/posts';
 

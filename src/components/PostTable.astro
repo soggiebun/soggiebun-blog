@@ -1,0 +1,109 @@
+---
+import TopicPill from './TopicPill.astro';
+import type { PostMeta } from '../lib/posts';
+import { formatDate, toKstIso } from '../lib/format';
+import { postPath } from '../lib/urls';
+
+export interface Props {
+  rows: Array<PostMeta & { no: number }>;
+}
+
+const { rows } = Astro.props;
+---
+
+{
+  rows.length === 0 ? (
+    <p class="empty">아직 글이 없어요</p>
+  ) : (
+    <div class="wrap">
+      <table class="post-table">
+        <thead>
+          <tr>
+            <th class="c-no" scope="col">No.</th>
+            <th class="c-topic" scope="col">주제</th>
+            <th scope="col">제목</th>
+            <th class="c-date" scope="col">날짜</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((p) => (
+            <tr data-testid="post-row">
+              <td class="no c-no">{p.no}</td>
+              <td class="c-topic"><TopicPill topic={p.topic} /></td>
+              <td class="c-title"><a href={postPath(p.slug)}>{p.title}</a></td>
+              <td class="c-date">
+                <time datetime={toKstIso(p.date)}>{formatDate(p.date, 'short')}</time>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+<style>
+  .wrap {
+    overflow-x: auto;
+  }
+  .post-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 520px;
+  }
+  th {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 10px 14px;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+  td {
+    padding: 14px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  tbody tr:hover {
+    background: var(--hover);
+  }
+  .c-no {
+    width: 56px;
+  }
+  .c-topic {
+    width: 110px;
+    white-space: nowrap;
+  }
+  .c-date {
+    width: 90px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .no,
+  .c-date {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .c-title a {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .c-title a:hover {
+    text-decoration: underline;
+  }
+  .empty {
+    margin: 0;
+    padding: 40px 14px;
+    border-top: 1px solid var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+</style>

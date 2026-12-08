@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostTable from '../../components/PostTable.astro';
+import { getPosts } from '../../lib/content';
+import { numberPosts } from '../../lib/posts';
+import { TOPICS, getTopic, type TopicId } from '../../lib/topics';
+import { TOPIC_DESCRIPTIONS } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return TOPICS.map((t) => ({ params: { topic: t.id } }));
+}
+
+const id = Astro.params.topic as TopicId;
+const topic = getTopic(id);
+const posts = await getPosts();
+// 번호는 전체 글 기준으로 매기고, 그 다음 주제로 거른다
+const rows = numberPosts(posts).filter((p) => p.topic === id);
+---
+
+<BaseLayout title={`${topic.label} 글 목록`} description={TOPIC_DESCRIPTIONS[id]} activeNav="posts">
+  <main class="archive">
+    <div class="archive__head">
+      <h1>{topic.label}</h1>
+      <span>{rows.length}편 · 최신순</span>
+    </div>
+    <PostTable rows={rows} />
+  </main>
+</BaseLayout>
+
+<style>
+  .archive {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 40px 56px;
+  }
+  .archive__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 36px 0 14px;
+  }
+  .archive__head h1 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .archive__head span {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  @media (max-width: 760px) {
+    .archive {
+      padding: 0 20px 40px;
+    }
+  }
+</style>
