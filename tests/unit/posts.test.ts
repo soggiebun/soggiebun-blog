@@ -73,6 +73,9 @@ test('coverText: cover가 있으면 그대로, 없으면 제목의 콜론 앞부
   expect(coverText({ title: 'React 공식 문서: You Might Not Need an Effect' })).toBe('React 공식 문서');
   expect(coverText({ title: '가'.repeat(20) })).toBe('가'.repeat(15) + '…');
   expect(coverText({ title: 'x', cover: 'Effect\n없이.' })).toBe('Effect\n없이.');
+  // 콜론 앞부분이 비면 제목 전체
+  expect(coverText({ title: ': 제목' })).toBe(': 제목');
+  expect(coverText({ title: '：짧은 글' })).toBe('：짧은 글');
 });
 
 test('pickActiveSeries: 진행 중 시리즈 중 최근 글이 가장 최신인 것, 없으면 null', () => {

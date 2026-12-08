@@ -1,6 +1,14 @@
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
 const targets = links
-  .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+  .map((a) => document.getElementById(safeDecode(a.hash.slice(1))))
   .filter((el): el is HTMLElement => el !== null);
 
 if (links.length > 0 && targets.length === links.length) {

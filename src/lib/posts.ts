@@ -70,7 +70,9 @@ export function readingMinutes(text: string): number {
 
 export function coverText(post: Pick<PostMeta, 'title' | 'cover'>): string {
   if (post.cover) return post.cover;
-  const head = post.title.split(/[:：]/)[0].trim();
+  const title = post.title.trim();
+  // 콜론으로 시작하는 제목처럼 앞부분이 비면 제목 전체를 쓴다.
+  const head = title.split(/[:：]/)[0].trim() || title;
   return head.length > 16 ? head.slice(0, 15) + '…' : head;
 }
 
