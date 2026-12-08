@@ -1,0 +1,49 @@
+---
+import { SITE } from '../site.config';
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <span>© 2026 {SITE.title}</span>
+    <nav aria-label="바깥 링크">
+      {SITE.github && <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+      <a href={SITE.threads} target="_blank" rel="noopener noreferrer">Threads ↗</a>
+      <a href="/rss.xml">RSS</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--ink);
+    margin-top: 72px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .site-footer__inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 22px 40px 34px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    justify-content: space-between;
+  }
+  nav {
+    display: flex;
+    gap: 18px;
+  }
+  a:hover {
+    background: var(--hover);
+  }
+  a:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  @media (max-width: 640px) {
+    .site-footer__inner {
+      padding: 20px 16px 28px;
+    }
+  }
+</style>

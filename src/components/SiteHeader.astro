@@ -1,0 +1,247 @@
+---
+import { SITE } from '../site.config';
+import { TOPICS } from '../lib/topics';
+import { countByTopic } from '../lib/posts';
+import { getPosts } from '../lib/content';
+import { topicPath, seriesPath } from '../lib/urls';
+
+export interface Props {
+  activeNav?: 'posts' | 'series' | 'about';
+  logoTag: 'h1' | 'p';
+}
+
+const { activeNav, logoTag } = Astro.props;
+const posts = await getPosts();
+const counts = countByTopic(posts);
+const Logo = logoTag;
+const nav = [
+  { key: 'posts', label: '글', href: '/posts/' },
+  { key: 'series', label: '시리즈', href: seriesPath() },
+  { key: 'about', label: '소개', href: '/about/' },
+] as const;
+---
+
+<header class="site-header">
+  <div class="site-header__wrap site-header__masthead">
+    <Logo class="site-header__logo">
+      <a href="/">{SITE.title}</a>
+      <small>{SITE.tagline}</small>
+    </Logo>
+  </div>
+  <div class="site-header__links">
+    <div class="site-header__wrap site-header__links-row">
+      <div class="site-header__topics">
+        <button type="button" class="site-header__topics-btn" aria-expanded="false" aria-controls="topics-menu">
+          Topics ▾
+        </button>
+        <span class="site-header__count" data-testid="total-count">{posts.length}</span>
+        <ul id="topics-menu" class="site-header__dropdown" hidden>
+          {TOPICS.map((t) => (
+            <li>
+              <a href={topicPath(t.id)} style={`--pill-bg:${t.pillBg}`}>
+                <span class="site-header__dot" style={`background:${t.dot}`}></span>
+                <span class="site-header__topic-name">{t.label}</span>
+                <span class="site-header__topic-count">{counts[t.id]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="site-header__links-scroll">
+        <ul class="site-header__menu">
+          {nav.map((n) => (
+            <li>
+              <a href={n.href} class:list={[{ 'is-current': activeNav === n.key }]} aria-current={activeNav === n.key ? 'page' : undefined}>{n.label}</a>
+            </li>
+          ))}
+          <li><button type="button" data-search-open>⌕ 검색</button></li>
+          <li>
+            <a class="site-header__cta" href={SITE.threads} target="_blank" rel="noopener noreferrer">Threads ↗</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  import '../scripts/header';
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--paper);
+    transition: transform 0.25s ease;
+  }
+  .site-header.is-collapsed {
+    transform: translateY(-100%);
+  }
+  .site-header__wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .site-header__masthead {
+    height: 85px;
+    display: flex;
+    align-items: center;
+  }
+  .site-header__logo {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 800;
+    font-size: 30px;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+  .site-header__logo a {
+    text-decoration: none;
+  }
+  .site-header__logo small {
+    display: block;
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+  }
+  .site-header__links {
+    border-top: 1px solid #000;
+    border-bottom: 1px solid #000;
+    height: 33px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .site-header__links-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    height: 100%;
+  }
+  .site-header__topics {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+  .site-header__topics-btn {
+    all: unset;
+    cursor: pointer;
+    font-weight: 500;
+    padding: 4px 2px;
+  }
+  .site-header__count {
+    opacity: 0.55;
+  }
+  .site-header__dropdown {
+    position: absolute;
+    top: 100%;
+    left: -1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 220px;
+    background: var(--paper);
+    border: 1px solid #000;
+    z-index: 60;
+  }
+  .site-header__dropdown[hidden] {
+    display: none;
+  }
+  .site-header__dropdown li + li {
+    border-top: 1px solid var(--rule);
+  }
+  .site-header__dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    text-decoration: none;
+  }
+  .site-header__dropdown a:hover,
+  .site-header__dropdown a:focus-visible {
+    background: var(--pill-bg);
+  }
+  .site-header__dot {
+    width: 9px;
+    height: 9px;
+    flex: none;
+  }
+  .site-header__topic-name {
+    flex: 1;
+  }
+  .site-header__topic-count {
+    opacity: 0.6;
+  }
+  .site-header__links-scroll {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .site-header__links-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .site-header__menu {
+    display: flex;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    width: max-content;
+  }
+  .site-header__menu li {
+    border-left: 1px solid #000;
+    height: 100%;
+  }
+  .site-header__menu a,
+  .site-header__menu button {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .site-header__menu a:hover,
+  .site-header__menu button:hover,
+  .site-header__menu a.is-current {
+    background: var(--hover);
+  }
+  .site-header__menu a.site-header__cta {
+    background: #000;
+    color: var(--paper);
+  }
+  .site-header__menu a.site-header__cta:hover {
+    background: #000;
+    color: var(--hover);
+  }
+  .site-header a:focus-visible,
+  .site-header button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -3px;
+  }
+  .site-header__cta:focus-visible {
+    outline-color: var(--hover) !important;
+  }
+  @media (max-width: 640px) {
+    .site-header__wrap {
+      padding: 0 16px;
+    }
+    .site-header__links-row {
+      gap: 12px;
+    }
+    .site-header__links-scroll {
+      flex: 1;
+    }
+    .site-header__menu li:last-child {
+      border-right: 1px solid #000;
+    }
+  }
+</style>

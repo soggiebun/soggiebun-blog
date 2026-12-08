@@ -1,0 +1,24 @@
+---
+import { getTopic, type TopicId } from '../lib/topics';
+
+export interface Props {
+  topic: TopicId;
+}
+
+const t = getTopic(Astro.props.topic);
+---
+
+<span class="topic-pill" style={`--pill-bg:${t.pillBg};--pill-fg:${t.pillFg}`}>{t.label}</span>
+
+<style>
+  .topic-pill {
+    display: inline-block;
+    padding: 4px 9px;
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+</style>

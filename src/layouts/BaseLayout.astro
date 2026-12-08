@@ -3,6 +3,8 @@ import '@sun-typeface/suit/fonts/variable/woff2/SUIT-Variable.css';
 import '../styles/global.css';
 import { SITE } from '../site.config';
 import SeoHead from '../components/SeoHead.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Footer from '../components/Footer.astro';
 
 export interface Props {
   title?: string;
@@ -15,7 +17,7 @@ export interface Props {
   jsonLd?: object | object[];
 }
 
-const { title, description, ogType, ogImage, noindex, article, jsonLd } = Astro.props;
+const { title, description, activeNav, ogType, ogImage, noindex, article, jsonLd } = Astro.props;
 ---
 
 <html lang="ko">
@@ -40,6 +42,8 @@ const { title, description, ogType, ogImage, noindex, article, jsonLd } = Astro.
     />
   </head>
   <body>
+    <SiteHeader activeNav={activeNav} logoTag={Astro.url.pathname === '/' ? 'h1' : 'p'} />
     <slot />
+    <Footer />
   </body>
 </html>
