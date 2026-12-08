@@ -18,9 +18,13 @@
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/literata": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@sun-typeface/suit": "^2.0.5",
     "astro": "^7.4.14",
-    "pagefind": "^1.6.0"
+    "pagefind": "^1.6.0",
+    "satori": "^0.64.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

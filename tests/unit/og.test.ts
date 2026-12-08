@@ -1,0 +1,36 @@
+import { describe, expect, test } from 'vitest';
+import { renderOg } from '../../src/lib/og';
+
+const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const size = (png: Uint8Array) => {
+  const v = new DataView(png.buffer, png.byteOffset);
+  return [v.getUint32(16), v.getUint32(20)];
+};
+const expectPng = (png: Uint8Array) => {
+  expect(Array.from(png.slice(0, 8))).toEqual(SIGNATURE);
+  expect(size(png)).toEqual([1200, 630]);
+};
+
+describe('renderOg', () => {
+  test('글 이미지는 1200×630 PNG', async () => {
+    const png = await renderOg({
+      kind: 'post',
+      topic: 'translation',
+      coverText: 'You Might Not\nNeed an Effect',
+      title: 'Effect가 정말 필요한지 먼저 물어보기',
+    });
+    expectPng(png);
+  });
+
+  test('기본 이미지도 1200×630', async () => {
+    expectPng(await renderOg({ kind: 'default' }));
+  });
+
+  test('긴 제목(100자)·줄바꿈 있는 표지 문구·한글만 있는 문구에서도 오류 없이 만든다', async () => {
+    expectPng(
+      await renderOg({ kind: 'post', topic: 'devlog', coverText: '한 줄\n두 줄\n세 줄', title: '아주 긴 제목 '.repeat(15).slice(0, 100) }),
+    );
+    expectPng(await renderOg({ kind: 'post', topic: 'essay', coverText: '생각', title: '짧은 제목' }));
+    expectPng(await renderOg({ kind: 'post', topic: 'study', coverText: '가나다라마바사아자차카타파하', title: '한글만 있는 제목입니다' }));
+  });
+});

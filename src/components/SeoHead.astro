@@ -1,7 +1,7 @@
 ---
 import { SITE } from '../site.config';
 import { HOME_TITLE, pageTitle, canonicalUrl, robotsContent, jsonLdString } from '../lib/seo';
-import { absoluteUrl } from '../lib/urls';
+import { absoluteUrl, ogImagePath } from '../lib/urls';
 import { toKstIso } from '../lib/format';
 
 export interface Props {
@@ -14,7 +14,7 @@ export interface Props {
   jsonLd?: object | object[];
 }
 
-const { title, description, ogType = 'website', ogImage, noindex, article, jsonLd } = Astro.props;
+const { title, description, ogType = 'website', ogImage = ogImagePath(), noindex, article, jsonLd } = Astro.props;
 
 const desc = description ?? SITE.description;
 const canonical = canonicalUrl(Astro.url.pathname);
