@@ -117,7 +117,7 @@ test('source를 일부만 채우면 실패한다', () => {
 **Interfaces:**
 - Produces: `tests/unit/content-format.test.ts` — Task 5가 같은 파일에 검사를 추가한다.
 
-- [ ] **Step 1: 실패하는 테스트** — `src/content/posts/*.mdx`를 모두 읽어, 같은 줄에 `<TranslatorNote>`와 `</TranslatorNote>`가 함께 있거나 `<TranslatorNote>` 뒤에 같은 줄에 글자가 이어지는 파일이 없어야 한다.
+- [x] **Step 1: 실패하는 테스트** — `src/content/posts/*.mdx`를 모두 읽어, 같은 줄에 `<TranslatorNote>`와 `</TranslatorNote>`가 함께 있거나 `<TranslatorNote>` 뒤에 같은 줄에 글자가 이어지는 파일이 없어야 한다.
 
 ```ts
 test('TranslatorNote는 여닫는 태그가 각자 한 줄에 있다', () => {
@@ -127,10 +127,10 @@ test('TranslatorNote는 여닫는 태그가 각자 한 줄에 있다', () => {
 ```
 (`posts()`는 `[파일 이름, 내용][]`을 돌려주는 테스트 파일 안의 작은 도우미.)
 
-- [ ] **Step 2: 실패 확인** — `npx vitest run tests/unit/content-format.test.ts` → FAIL, `you-might-not-need-an-effect.mdx`가 목록에 나옴.
-- [ ] **Step 3: 글 고치기** — 해당 글의 역자 주를 여는 태그 / 내용 / 닫는 태그 세 줄로. README 예시도 같은 형식으로 바꾸고 "편집기에서 열리려면 여러 줄로 쓴다"는 한 줄을 붙인다.
-- [ ] **Step 4: 통과 확인** — 단위 테스트 PASS. `npm run build` 후 `dist/posts/you-might-not-need-an-effect/index.html`에 `class="translator-note"`가 있고 내용 문장이 `<p>` 안에 있다.
-- [ ] **Step 5: 커밋** — `fix: 역자 주를 여러 줄 형식으로 통일하고 검사 추가`
+- [x] **Step 2: 실패 확인** — `npx vitest run tests/unit/content-format.test.ts` → FAIL, `you-might-not-need-an-effect.mdx`가 목록에 나옴.
+- [x] **Step 3: 글 고치기** — 해당 글의 역자 주를 여는 태그 / 내용 / 닫는 태그 세 줄로. README 예시도 같은 형식으로 바꾸고 "편집기에서 열리려면 여러 줄로 쓴다"는 한 줄을 붙인다.
+- [x] **Step 4: 통과 확인** — 단위 테스트 PASS. `npm run build` 후 `dist/posts/you-might-not-need-an-effect/index.html`에 `class="translator-note"`가 있고 내용 문장이 `<p>` 안에 있다.
+- [x] **Step 5: 커밋** — `fix: 역자 주를 여러 줄 형식으로 통일하고 검사 추가`
 
 ---
 

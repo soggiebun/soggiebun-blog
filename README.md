@@ -59,10 +59,12 @@ draft: false               # true면 개발 서버에서만 보이고 빌드에�
 - 본문에 `#`(h1)을 쓰지 마세요. 제목이 이미 h1이라 본문은 `##`(h2)부터 시작합니다.
 - 번역 글은 `source`가 꼭 있어야 해요.
 - 읽는 시간은 본문 글자 수로 자동 계산됩니다.
-- 역자 주는 `<TranslatorNote>`로 씁니다. import 없이 바로 쓸 수 있어요.
+- 역자 주는 `<TranslatorNote>`로 씁니다. import 없이 바로 쓸 수 있어요. 편집기에서 열리려면 여는 태그, 내용, 닫는 태그를 각각 다른 줄에 쓰세요(한 줄로 쓰면 편집기가 그 글을 열지 못하고, 테스트도 실패합니다).
 
 ```mdx
-<TranslatorNote>원문의 “escape hatch”는 ‘탈출구’로 옮겼다.</TranslatorNote>
+<TranslatorNote>
+  원문의 “escape hatch”는 ‘탈출구’로 옮겼다.
+</TranslatorNote>
 ```
 
 - 코드 블록 오른쪽 위에 파일 이름을 보이려면 여는 줄에 `title="파일이름"`을 붙여요.
