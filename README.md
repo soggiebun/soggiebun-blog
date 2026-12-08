@@ -42,8 +42,9 @@ npm run test:e2e   # 브라우저 테스트 (Playwright, 빌드 후 preview 서�
 
 - **제목**을 쓰고, **파일 이름(주소)** 은 영어 소문자·숫자·하이픈으로 직접 입력하세요(한국어 제목에서 자동으로 만든 값은 쓰지 마세요). 예: `my-first-post` → `/posts/my-first-post/`.
 - **요약**은 160자 이하(80자 안팎 권장), **주제**·**날짜**는 꼭 채워요. **표지 문구**의 줄바꿈은 표지 이미지 줄바꿈이 돼요.
-- 번역 글이면 **원문 정보**를 네 칸 모두 채워요. 번역이 아니면 비워 두세요.
+- 번역 글이면 **원문 정보**를 네 칸 모두 채워요(원문 URL은 `https://`로 시작하는 전체 주소). 초안일 때는 비워 둬도 되지만, 발행할 때 비어 있거나 일부만 채워져 있으면 빌드가 실패해요. 번역이 아니면 비워 두세요.
 - 새 글은 **초안**이 체크된 채로 시작해서 저장해도 사이트에 나오지 않아요. 발행하려면 **초안** 체크를 풀고 저장하세요.
+- 단, 초안 글의 이미지도 `public/images/posts/`에 들어가 배포되므로 주소를 알면 볼 수 있어요.
 - 본문은 `##`(h2)부터 써요. 제목이 이미 h1이에요.
 
 본문 블록은 툴바 오른쪽 **+** 버튼에서 넣어요.
@@ -185,6 +186,7 @@ Keystatic의 "Create GitHub App" 자동 흐름은 개발 모드에서만 동작�
    - GitHub App name: 예 `soggiebun Keystatic`
    - Homepage URL: `https://blog.soggiebun.com/keystatic`
    - Callback URL: `https://blog.soggiebun.com/api/keystatic/github/oauth/callback`
+   - **Expire user authorization tokens**: 체크 유지(끄면 로그인 실패)
    - **Request user authorization (OAuth) during installation**: 체크
    - Webhook **Active**: 체크 해제
    - Repository permissions: **Contents** Read and write, **Metadata** Read-only, **Pull requests** Read-only
