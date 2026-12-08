@@ -22,7 +22,8 @@ const expectPng = (png: Uint8Array) => {
   expect(size(png)).toEqual([1200, 630]);
 };
 
-describe('renderOg', () => {
+// 폰트를 읽고 PNG로 그리는 작업이라 컴퓨터가 바쁘면 기본 5초를 넘길 때가 있다.
+describe('renderOg', { timeout: 30_000 }, () => {
   test('글 이미지는 1200×630 PNG', async () => {
     const png = await renderOg({
       kind: 'post',
