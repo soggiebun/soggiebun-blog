@@ -1,0 +1,37 @@
+import { z } from 'astro/zod';
+
+/**
+ * posts 컬렉션 스키마. `reference()`는 astro:content에서만 쓸 수 있어 시리즈 참조 스키마를 인자로 받는다
+ * (테스트에서는 z.string()을 넣는다).
+ */
+export function postSchemaFor<S extends z.ZodTypeAny>(seriesRef: S) {
+  return z
+    .object({
+      title: z.string().min(1),
+      description: z.string().min(1).max(160, 'description은 160자 이하로 써 주세요'),
+      topic: z.enum(['study', 'devlog', 'translation', 'essay']),
+      date: z.coerce.date(),
+      cover: z.string().optional(),
+      series: seriesRef.optional(),
+      seriesOrder: z.number().int().positive().optional(),
+      featured: z.boolean().default(false),
+      draft: z.boolean().default(false),
+      source: z
+        .object({
+          title: z.string(),
+          url: z.string().url(),
+          site: z.string(),
+          translatedAt: z.string(),
+        })
+        .optional(),
+    })
+    .superRefine((data, ctx) => {
+      if (data.topic === 'translation' && !data.source) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['source'],
+          message: '번역 글에는 source가 필요해요',
+        });
+      }
+    });
+}

@@ -1,0 +1,108 @@
+import { TOPICS, type TopicId } from './topics';
+
+export type PostMeta = {
+  slug: string;
+  title: string;
+  description: string;
+  topic: TopicId;
+  date: Date;
+  cover?: string;
+  series?: string;
+  seriesOrder?: number;
+  featured: boolean;
+  draft: boolean;
+  readingMinutes: number;
+  source?: { title: string; url: string; site: string; translatedAt: string };
+};
+
+export type SeriesMeta = {
+  slug: string;
+  title: string;
+  description: string;
+  status: 'ongoing' | 'complete';
+};
+
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function isValidSlug(slug: string): boolean {
+  return SLUG_RE.test(slug);
+}
+
+export function visiblePosts(posts: PostMeta[], includeDrafts: boolean): PostMeta[] {
+  return includeDrafts ? [...posts] : posts.filter((p) => !p.draft);
+}
+
+export function sortByDateDesc(posts: PostMeta[]): PostMeta[] {
+  return [...posts].sort(
+    (a, b) => b.date.getTime() - a.date.getTime() || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0),
+  );
+}
+
+export function pickLead(posts: PostMeta[]): PostMeta | null {
+  const sorted = sortByDateDesc(posts);
+  return sorted.find((p) => p.featured) ?? sorted[0] ?? null;
+}
+
+export function latestByTopic(posts: PostMeta[], n = 3): Record<TopicId, PostMeta[]> {
+  const sorted = sortByDateDesc(posts);
+  const result = {} as Record<TopicId, PostMeta[]>;
+  for (const t of TOPICS) result[t.id] = sorted.filter((p) => p.topic === t.id).slice(0, n);
+  return result;
+}
+
+export function countByTopic(posts: PostMeta[]): Record<TopicId, number> {
+  const result = {} as Record<TopicId, number>;
+  for (const t of TOPICS) result[t.id] = posts.filter((p) => p.topic === t.id).length;
+  return result;
+}
+
+export function numberPosts(posts: PostMeta[]): Array<PostMeta & { no: number }> {
+  const sorted = sortByDateDesc(posts);
+  return sorted.map((p, i) => ({ ...p, no: sorted.length - i }));
+}
+
+export function readingMinutes(text: string): number {
+  const prose = text.replace(/```[\s\S]*?```/g, ' ');
+  const hangul = (prose.match(/[가-힣]/g) ?? []).length;
+  const words = (prose.match(/[A-Za-z0-9][A-Za-z0-9'’-]*/g) ?? []).length;
+  return Math.max(1, Math.ceil(hangul / 500 + words / 200));
+}
+
+export function coverText(post: Pick<PostMeta, 'title' | 'cover'>): string {
+  if (post.cover) return post.cover;
+  const head = post.title.split(/[:：]/)[0].trim();
+  return head.length > 16 ? head.slice(0, 15) + '…' : head;
+}
+
+export function seriesPosts(posts: PostMeta[], seriesSlug: string): PostMeta[] {
+  return posts
+    .filter((p) => p.series === seriesSlug)
+    .sort((a, b) => (a.seriesOrder ?? 0) - (b.seriesOrder ?? 0));
+}
+
+export function pickActiveSeries(
+  series: SeriesMeta[],
+  posts: PostMeta[],
+): { series: SeriesMeta; posts: PostMeta[] } | null {
+  let best: { series: SeriesMeta; posts: PostMeta[]; latest: number } | null = null;
+  for (const s of series) {
+    if (s.status !== 'ongoing') continue;
+    const list = seriesPosts(posts, s.slug);
+    if (list.length === 0) continue;
+    const latest = Math.max(...list.map((p) => p.date.getTime()));
+    if (!best || latest > best.latest) best = { series: s, posts: list, latest };
+  }
+  return best ? { series: best.series, posts: best.posts } : null;
+}
+
+export function seriesNeighbors(
+  posts: PostMeta[],
+  slug: string,
+): { index: number; total: number; prev: PostMeta | null; next: PostMeta | null } | null {
+  const post = posts.find((p) => p.slug === slug);
+  if (!post?.series) return null;
+  const list = seriesPosts(posts, post.series);
+  const i = list.findIndex((p) => p.slug === slug);
+  if (i < 0) return null;
+  return { index: i + 1, total: list.length, prev: list[i - 1] ?? null, next: list[i + 1] ?? null };
+}

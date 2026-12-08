@@ -1,0 +1,8 @@
+- id: react-docs
+  title: "React 공식 문서 번역"
+  description: "react.dev의 Learn 문서를 한국어로 옮기며 공부하는 시리즈."
+  status: ongoing
+- id: building-this-blog
+  title: "블로그를 직접 만들기"
+  description: "이 블로그를 처음부터 설계하고 만든 과정을 기록합니다."
+  status: ongoing
