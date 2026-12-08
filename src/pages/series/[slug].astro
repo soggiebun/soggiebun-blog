@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SeriesBand from '../../components/SeriesBand.astro';
 import { getPosts, getSeries } from '../../lib/content';
 import { seriesPosts } from '../../lib/posts';
+import { seriesIndexPath } from '../../lib/urls';
 
 // 글이 1편 이상인 시리즈만 페이지를 만든다(빈 페이지가 색인되지 않게).
 export async function getStaticPaths() {
@@ -20,7 +21,7 @@ const { series, posts } = Astro.props;
   <main class="page">
     <div class="page__head">
       <h1>{series.title}</h1>
-      <a href="/series/">전체 시리즈 →</a>
+      <a href={seriesIndexPath()}>전체 시리즈 →</a>
     </div>
     <SeriesBand series={series} posts={posts} variant="list" showTitle={false} />
   </main>

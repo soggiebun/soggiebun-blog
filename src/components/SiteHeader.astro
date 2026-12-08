@@ -3,7 +3,7 @@ import { SITE } from '../site.config';
 import { TOPICS } from '../lib/topics';
 import { countByTopic } from '../lib/posts';
 import { getPosts } from '../lib/content';
-import { topicPath, seriesPath } from '../lib/urls';
+import { topicPath, postsPath, seriesIndexPath, aboutPath } from '../lib/urls';
 
 export interface Props {
   activeNav?: 'posts' | 'series' | 'about';
@@ -15,18 +15,20 @@ const posts = await getPosts();
 const counts = countByTopic(posts);
 const Logo = logoTag;
 const nav = [
-  { key: 'posts', label: '글', href: '/posts/' },
-  { key: 'series', label: '시리즈', href: seriesPath() },
-  { key: 'about', label: '소개', href: '/about/' },
+  { key: 'posts', label: '글', href: postsPath() },
+  { key: 'series', label: '시리즈', href: seriesIndexPath() },
+  { key: 'about', label: '소개', href: aboutPath() },
 ] as const;
 ---
 
 <header class="site-header">
   <div class="site-header__wrap site-header__masthead">
-    <Logo class="site-header__logo">
-      <a href="/">{SITE.title}</a>
-      <small>{SITE.tagline}</small>
-    </Logo>
+    <div class="site-header__brand">
+      <Logo class="site-header__logo">
+        <a href="/">{SITE.title}</a>
+      </Logo>
+      <small class="site-header__tagline">{SITE.tagline}</small>
+    </div>
   </div>
   <div class="site-header__links">
     <div class="site-header__wrap site-header__links-row">
@@ -100,7 +102,10 @@ const nav = [
   .site-header__logo a {
     text-decoration: none;
   }
-  .site-header__logo small {
+  .site-header__brand {
+    line-height: 0.95;
+  }
+  .site-header__tagline {
     display: block;
     font-family: var(--mono);
     font-weight: 400;

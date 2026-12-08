@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { postPath, topicPath, seriesPath, ogImagePath, absoluteUrl } from '../../src/lib/urls';
+import { postPath, topicPath, seriesPath, postsPath, aboutPath, seriesIndexPath, ogImagePath, absoluteUrl } from '../../src/lib/urls';
 
 test('경로 함수는 끝에 /를 붙이고 파일은 붙이지 않는다', () => {
   expect(postPath('a-b')).toBe('/posts/a-b/');
@@ -8,6 +8,13 @@ test('경로 함수는 끝에 /를 붙이고 파일은 붙이지 않는다', () 
   expect(seriesPath('s1')).toBe('/series/s1/');
   expect(ogImagePath('a-b')).toBe('/og/posts/a-b.png');
   expect(ogImagePath()).toBe('/og/default.png');
+});
+
+test('정적 페이지 경로 함수', () => {
+  expect(postsPath()).toBe('/posts/');
+  expect(aboutPath()).toBe('/about/');
+  expect(seriesIndexPath()).toBe('/series/');
+  expect(seriesIndexPath()).toBe(seriesPath());
 });
 
 test('absoluteUrl', () => {

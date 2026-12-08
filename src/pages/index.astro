@@ -6,6 +6,7 @@ import TopicColumns from '../components/TopicColumns.astro';
 import { getPosts, getSeries } from '../lib/content';
 import { countByTopic, latestByTopic, pickActiveSeries, pickLead } from '../lib/posts';
 import { websiteJsonLd } from '../lib/seo';
+import { postsPath } from '../lib/urls';
 
 const posts = await getPosts();
 const series = await getSeries();
@@ -21,7 +22,7 @@ const counts = countByTopic(posts);
     {active && <SeriesBand series={active.series} posts={active.posts} />}
     <div class="home__sec">
       <h2>주제별 최신 글</h2>
-      <a href="/posts/">전체 {posts.length}편 보기 →</a>
+      <a href={postsPath()}>전체 {posts.length}편 보기 →</a>
     </div>
     <TopicColumns byTopic={byTopic} counts={counts} />
   </main>

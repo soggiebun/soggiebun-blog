@@ -4,6 +4,9 @@ import type { TopicId } from './topics';
 export const postPath = (slug: string): string => `/posts/${slug}/`;
 export const topicPath = (id: TopicId): string => `/topics/${id}/`;
 export const seriesPath = (slug?: string): string => (slug ? `/series/${slug}/` : '/series/');
+export const postsPath = (): string => '/posts/';
+export const aboutPath = (): string => '/about/';
+export const seriesIndexPath = (): string => '/series/';
 export const ogImagePath = (slug?: string): string =>
   slug ? `/og/posts/${slug}.png` : '/og/default.png';
 
