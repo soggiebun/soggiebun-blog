@@ -43,7 +43,7 @@ test('사이트맵: 글 주소가 공개 글 수만큼, 404는 없다', async ({
   const locs = await sitemapLocs(request);
   const posts = locs.filter((l) => /\/posts\/[^/]+\/$/.test(l));
   expect(posts).toHaveLength(PUBLIC_POSTS);
-  expect(locs.some((l) => l.includes('404'))).toBe(false);
+  expect(locs.some((l) => new URL(l).pathname === '/404/')).toBe(false);
 });
 
 test('첫 화면 head에 RSS 링크가 있다', async ({ page }) => {
