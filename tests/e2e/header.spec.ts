@@ -119,6 +119,8 @@ test('메뉴 칸과 푸터 링크가 있다', async ({ page }) => {
 test('로고는 첫 화면에서만 h1이다', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('header h1')).toHaveCount(1);
+  await expect(page.locator('header h1')).toHaveText(SITE.title);
+  await expect(page.locator('header .site-header__tagline')).toHaveText(SITE.tagline);
   await page.goto('/posts/');
   await expect(page.locator('header h1')).toHaveCount(0);
 });
