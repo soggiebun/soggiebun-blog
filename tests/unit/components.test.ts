@@ -33,3 +33,21 @@ describe('TopicColumns', () => {
     expect(html.indexOf('data-topic="study"')).toBeLessThan(html.indexOf('data-topic="essay"'));
   });
 });
+
+describe('PostTable', () => {
+  it('빈 배열이면 "아직 글이 없어요"만 보이고 표는 없다', async () => {
+    const c = await AstroContainer.create();
+    const html = await c.renderToString(PostTable, { props: { rows: [] } });
+    expect(html).toContain('아직 글이 없어요');
+    expect(html).not.toContain('<table');
+  });
+
+  it('행에 번호·주제·제목 링크·time이 있다', async () => {
+    const c = await AstroContainer.create();
+    const html = await c.renderToString(PostTable, { props: { rows: [{ ...post, no: 3 }] } });
+    expect(html).toContain('href="/posts/a-post/"');
+    expect(html).toContain('datetime="2026-11-28T00:00:00+09:00"');
+    expect(html).toContain('공부 기록');
+    expect(html).toMatch(/class="no[^"]*"[^>]*>\s*3\s*</);
+  });
+});

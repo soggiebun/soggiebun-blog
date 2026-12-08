@@ -1,0 +1,52 @@
+---
+import PostTable from './PostTable.astro';
+import type { PostMeta } from '../lib/posts';
+
+export interface Props {
+  heading: string;
+  countLabel: string;
+  rows: Array<PostMeta & { no: number }>;
+}
+
+const { heading, countLabel, rows } = Astro.props;
+---
+
+<main class="archive">
+  <div class="archive__head">
+    <h1>{heading}</h1>
+    <span>{countLabel}</span>
+  </div>
+  <PostTable rows={rows} />
+</main>
+
+<style>
+  .archive {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 40px 56px;
+  }
+  .archive__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 36px 0 14px;
+  }
+  .archive__head h1 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .archive__head span {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  @media (max-width: 760px) {
+    .archive {
+      padding: 0 20px 40px;
+    }
+  }
+</style>
