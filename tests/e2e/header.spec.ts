@@ -33,7 +33,13 @@ test('Esc와 바깥 클릭으로 드롭다운이 닫힌다', async ({ page }) =>
   await expect(page.locator('#topics-menu')).toBeHidden();
   await button.click();
   await expect(button).toHaveAttribute('aria-expanded', 'true');
-  await page.mouse.click(600, 400);
+  const box = await page.locator('#topics-menu').boundingBox();
+  expect(box).not.toBeNull();
+  // 드롭다운 오른쪽 바깥, 헤더 아래 본문 영역을 클릭한다
+  const x = box!.x + box!.width + 200;
+  const y = box!.y + box!.height + 40;
+  expect(await page.evaluate(([px, py]) => !document.getElementById('topics-menu')!.contains(document.elementFromPoint(px, py)), [x, y])).toBe(true);
+  await page.mouse.click(x, y);
   await expect(button).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -54,15 +60,21 @@ test('아래로 스크롤하면 헤더가 숨고, 위로 올리면 나타난다.
     document.body.style.minHeight = '3000px';
   });
   const header = page.locator('header.site-header');
+  const scrollY = () => page.evaluate(() => window.scrollY);
   await expect(header).not.toHaveClass(/is-collapsed/);
   await page.mouse.wheel(0, 600);
+  await expect.poll(scrollY).toBeGreaterThan(140);
   await expect(header).toHaveClass(/is-collapsed/);
+  const before = await scrollY();
   await page.mouse.wheel(0, -200);
+  await expect.poll(scrollY).toBeLessThan(before);
   await expect(header).not.toHaveClass(/is-collapsed/);
   // 열린 상태에서는 숨지 않는다
   await page.locator('button[aria-controls="topics-menu"]').click();
+  await expect(page.locator('#topics-menu')).toBeVisible();
+  const open = await scrollY();
   await page.mouse.wheel(0, 600);
-  await page.waitForTimeout(300);
+  await expect.poll(scrollY).toBeGreaterThan(open + 200);
   await expect(header).not.toHaveClass(/is-collapsed/);
 });
 
