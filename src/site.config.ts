@@ -3,8 +3,8 @@ export const SITE = {
   tagline: 'DEV NOTES · SINCE 2026',
   description:
     'soggiebun의 개발 블로그. 공부한 내용, 만들며 겪은 일, 공식 문서 번역, 개발에 대한 생각을 기록해요.',
-  // 자리표시자: 배포 도메인이 정해지면 여기서만 바꾼다.
-  url: 'https://blog.example.com',
+  // 배포 도메인. 주소를 바꾸면 Keystatic GitHub App의 callback URL도 다시 설정해야 한다(README).
+  url: 'https://blog.soggiebun.com',
   threads: 'https://www.threads.com/@capt.soggiebun',
   github: null as string | null,
   giscus: null as {

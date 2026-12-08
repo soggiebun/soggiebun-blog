@@ -20,7 +20,10 @@ const alignOptions = [
 ] as const;
 
 export default config({
-  storage: { kind: 'local' },
+  // 개발(npm run dev)은 파일에 바로 저장, 배포된 사이트는 GitHub 저장소 main에 커밋한다.
+  storage: import.meta.env.PROD
+    ? { kind: 'github', repo: { owner: 'soggiebun', name: 'soggiebun-blog' } }
+    : { kind: 'local' },
   ui: { brand: { name: 'soggiebun 글쓰기' } },
   collections: {
     posts: collection({

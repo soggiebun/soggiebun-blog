@@ -7,6 +7,7 @@ import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import { SITE } from './src/site.config.ts';
 import { isPlaceholderUrl } from './src/lib/seo.ts';
+import { isEditorPath } from './src/lib/editor.ts';
 
 if (isPlaceholderUrl(SITE.url)) {
   console.warn(
@@ -50,5 +51,15 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   markdown: { shikiConfig: { theme: 'github-dark', transformers: [filenameTransformer] } },
-  integrations: [react(), keystatic(), mdx(), sitemap({ filter: (page) => !/^\/404\/?$/.test(new URL(page).pathname) })],
+  integrations: [
+    react(),
+    keystatic(),
+    mdx(),
+    sitemap({
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        return !/^\/404\/?$/.test(pathname) && !isEditorPath(pathname);
+      },
+    }),
+  ],
 });

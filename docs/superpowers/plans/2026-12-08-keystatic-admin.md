@@ -256,7 +256,7 @@ test('series.yaml 항목을 title/id 선택지로 바꾼다', () => {
 **Interfaces:**
 - Produces: `isEditorPath(pathname: string): boolean` — `/keystatic`, `/keystatic/...`, `/api/keystatic`, `/api/keystatic/...`이면 true. `/keystatic-tips/` 같은 글 주소는 false.
 
-- [ ] **Step 1: 실패하는 테스트**
+- [x] **Step 1: 실패하는 테스트**
 
 ```ts
 test.each([
@@ -268,13 +268,14 @@ test.each([
 ```ts
 'User-agent: *\nAllow: /\nDisallow: /keystatic\nDisallow: /api/keystatic\n\nSitemap: https://blog.x.dev/sitemap-index.xml\n'
 ```
-- [ ] **Step 2: 실패 확인** — `npx vitest run tests/unit/editor.test.ts tests/unit/robots.test.ts` → FAIL.
-- [ ] **Step 3: 구현** — `isEditorPath`; `robotsTxt`에 두 줄; `src/middleware.ts`는 `isEditorPath`면 응답에 `X-Robots-Tag: noindex, nofollow`를 붙인다; 사이트맵 `filter`에 `!isEditorPath(pathname)` 추가.
-- [ ] **Step 4: 저장 방식** — `keystatic.config.tsx`의 `storage`를 `import.meta.env.PROD ? { kind: 'github', repo: { owner: 'soggiebun', name: 'soggiebun-blog' } } : { kind: 'local' }`로.
-- [ ] **Step 5: 사이트 주소** — `src/site.config.ts`의 `url`을 `'https://blog.soggiebun.com'`, 주석의 "자리표시자" 문구 제거. `github`는 `null` 유지(저장소 비공개).
-- [ ] **Step 6: E2E** — `seo-crawl.spec.ts`에: `/robots.txt`에 `Disallow: /keystatic`, 사이트맵 XML에 `keystatic`이 없다. 기존 noindex 관련 테스트는 `isPlaceholderUrl` 분기라 그대로 통과해야 한다(실제 주소이므로 robots 메타 없음).
-- [ ] **Step 7: 테스트** — `npm test`, `npm run test:e2e` PASS. `npm run build`가 GitHub 저장 설정에서도 성공(비밀값 없이 빌드 가능한지 확인; 빌드에 필요하면 README에 명시).
-- [ ] **Step 8: 커밋** — `feat: 배포 시 GitHub 저장, 편집기 검색 차단, 사이트 주소 설정`
+- [x] **Step 2: 실패 확인** — `npx vitest run tests/unit/editor.test.ts tests/unit/robots.test.ts` → FAIL.
+- [x] **Step 3: 구현** — `isEditorPath`; `robotsTxt`에 두 줄; `src/middleware.ts`는 `isEditorPath`면 응답에 `X-Robots-Tag: noindex, nofollow`를 붙인다; 사이트맵 `filter`에 `!isEditorPath(pathname)` 추가.
+- [x] **Step 4: 저장 방식** — `keystatic.config.tsx`의 `storage`를 `import.meta.env.PROD ? { kind: 'github', repo: { owner: 'soggiebun', name: 'soggiebun-blog' } } : { kind: 'local' }`로.
+- [x] **Step 5: 사이트 주소** — `src/site.config.ts`의 `url`을 `'https://blog.soggiebun.com'`, 주석의 "자리표시자" 문구 제거. `github`는 `null` 유지(저장소 비공개).
+- [x] **Step 6: E2E** — `seo-crawl.spec.ts`에: `/robots.txt`에 `Disallow: /keystatic`, 사이트맵 XML에 `keystatic`이 없다. 기존 noindex 관련 테스트는 `isPlaceholderUrl` 분기라 그대로 통과해야 한다(실제 주소이므로 robots 메타 없음).
+- [x] **Step 7: 테스트** — `npm test`, `npm run test:e2e` PASS. `npm run build`가 GitHub 저장 설정에서도 성공(비밀값 없이 빌드 가능한지 확인; 빌드에 필요하면 README에 명시).
+  - **실제(2026-12-08):** 비밀값 없이 빌드 성공. 단 `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`는 편집기 화면 번들에 빌드 때 박히므로 Workers Builds의 빌드 변수로 넣어야 한다. 나머지 셋은 런타임 비밀값(`astro:env/server`의 `getSecret`). 비밀값이 없으면 `/api/keystatic/*`는 500. Keystatic의 GitHub App 자동 생성(`/api/keystatic/github/created-app`)은 `NODE_ENV=development`에서만 허용되고 개발 서버는 `local` 저장이라 쓸 수 없어서, README에는 GitHub에서 App을 직접 만드는 절차를 쓴다. E2E에 `/keystatic`의 `X-Robots-Tag` 확인도 추가했다.
+- [x] **Step 8: 커밋** — `feat: 배포 시 GitHub 저장, 편집기 검색 차단, 사이트 주소 설정`
 
 ---
 

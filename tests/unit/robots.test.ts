@@ -3,7 +3,7 @@ import { robotsTxt } from '../../src/lib/seo';
 
 test('robotsTxt', () => {
   expect(robotsTxt('https://blog.x.dev')).toBe(
-    'User-agent: *\nAllow: /\n\nSitemap: https://blog.x.dev/sitemap-index.xml\n',
+    'User-agent: *\nAllow: /\nDisallow: /keystatic\nDisallow: /api/keystatic\n\nSitemap: https://blog.x.dev/sitemap-index.xml\n',
   );
 });
 

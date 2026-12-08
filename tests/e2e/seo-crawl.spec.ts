@@ -139,6 +139,24 @@ test('/robots.txt에 Sitemap 줄이 있다', async ({ request }) => {
   expect(body).toMatch(/^Sitemap: .+\/sitemap-index\.xml$/m);
 });
 
+test('/robots.txt가 편집기 경로를 막는다', async ({ request }) => {
+  const body = await (await request.get('/robots.txt')).text();
+  expect(body).toMatch(/^Disallow: \/keystatic$/m);
+  expect(body).toMatch(/^Disallow: \/api\/keystatic$/m);
+});
+
+test('사이트맵에 편집기 주소가 없다', async ({ request }) => {
+  const paths = await sitemapPaths(request);
+  expect(paths.length).toBeGreaterThan(0);
+  expect(paths.filter((p) => p.includes('keystatic'))).toEqual([]);
+});
+
+test('편집기 응답에 X-Robots-Tag: noindex 헤더가 붙는다', async ({ request }) => {
+  const res = await request.get('/keystatic');
+  expect(res.status()).toBe(200);
+  expect(res.headers()['x-robots-tag']).toBe('noindex, nofollow');
+});
+
 test('dist/client/_headers에 workers.dev noindex 규칙이 있다', () => {
   const h = readFileSync('dist/client/_headers', 'utf8');
   expect(h).toMatch(/https:\/\/:worker\.:account\.workers\.dev\/\*\s+X-Robots-Tag: noindex/);
