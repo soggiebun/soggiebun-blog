@@ -33,5 +33,5 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   markdown: { shikiConfig: { theme: 'github-dark', transformers: [filenameTransformer] } },
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/404') })],
 });
