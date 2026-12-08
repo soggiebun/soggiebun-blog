@@ -1,8 +1,5 @@
 /giscus-theme.css
   Access-Control-Allow-Origin: https://giscus.app
 
-https://:project.pages.dev/*
-  X-Robots-Tag: noindex
-
-https://:version.:project.pages.dev/*
+https://:worker.:account.workers.dev/*
   X-Robots-Tag: noindex

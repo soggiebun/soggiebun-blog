@@ -8,13 +8,14 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && pagefind --site dist/client",
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^14.4.10",
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/react": "^7.1.9",
     "@astrojs/rss": "^4.0.20",
@@ -36,6 +37,12 @@
     "@playwright/test": "^1.65.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.1"
+  },
+  "allowScripts": {
+    "workerd@1.20261201.1": true,
+    "workerd@1.20261203.1": true,
+    "esbuild@0.28.2": true
   }
 }

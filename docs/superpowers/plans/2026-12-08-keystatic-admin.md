@@ -231,16 +231,19 @@ test('series.yaml 항목을 title/id 선택지로 바꾼다', () => {
 **Interfaces:**
 - Produces: 빌드 결과 `dist/client`(정적), `dist/server`(Worker). E2E와 README는 이 경로를 쓴다.
 
-- [ ] **Step 1: 설치** — `npm install @astrojs/cloudflare wrangler`(wrangler는 dev). `workerd`·`esbuild` 설치 스크립트가 막혀 있으면 `npm install-scripts approve`로 허용하고, 무엇을 허용했는지 커밋 메시지에 적는다.
-- [ ] **Step 2: 어댑터** — `adapter: cloudflare({ prerenderEnvironment: 'node' })`. `npm run build` 성공 확인.
-- [ ] **Step 3: 개발 서버 (스펙 6.4)** — `npm run dev`에서 `/keystatic` 열림, 저장 시 **실제 파일 변경**, 글 페이지·`/og/posts/git-rebase-basics.png` 열림을 확인한다. 실패하면 순서대로: (a) Worker 쪽 의존성 사전 번들에서 `@resvg/resvg-js` 제외, (b) `astro dev`일 때만 어댑터를 빼기(판별은 `process.argv.includes('dev')`; 단 Step 4의 vitest처럼 다른 명령에서 설정을 읽는 경우도 고려해, "build·preview일 때만 어댑터를 켠다"가 더 안전하면 그쪽으로). 어느 방법을 썼는지 `astro.config.mjs`에 이유 주석을 남긴다.
-- [ ] **Step 4: vitest 확인** — `vitest.config.ts`는 `getViteConfig`로 Astro 설정을 읽는다. `npm test`가 그대로 PASS인지 확인하고, 어댑터 때문에 깨지면 테스트 환경에서 어댑터를 빼는 방법으로 고친다.
-- [ ] **Step 5: 검색 색인** — `package.json`의 `build`를 `astro build && pagefind --site dist/client`로.
-- [ ] **Step 6: E2E 경로** — `dist-counts.ts`의 `DIST`를 `dist/client`로, `giscus.spec.ts`·`seo-crawl.spec.ts`의 `dist/_headers`도 `dist/client/_headers`로. `npm run preview`가 어댑터에서 동작하지 않으면 `playwright.config.ts`의 `webServer.command`를 `wrangler dev`(빌드 결과 `dist/server/wrangler.json` 사용) 등 동작하는 방식으로 바꾸고, `E2E_PORT` 처리는 유지한다.
-- [ ] **Step 7: `_headers`** — pages.dev 두 규칙을 workers.dev 규칙으로 바꾼다: `https://:worker.:account.workers.dev/*` → `X-Robots-Tag: noindex`. `seo-crawl.spec.ts`의 해당 테스트 기대값도 같이 바꾼다. (실제로 적용되는지는 배포 후 사용자 확인 단계 Task 8에서 `curl -I`로 본다.)
-- [ ] **Step 8: KV·세션** — 빌드된 `dist/server/wrangler.json`에 `SESSION` KV 바인딩이 생긴다. Astro 세션을 쓰지 않으므로 바인딩 없이 배포 가능한 설정이 있으면 그걸 쓰고, 없으면 루트 `wrangler.jsonc`에 `name: "soggiebun-blog"`와 KV 바인딩 자리를 두고 README(Task 8)에 KV 만드는 단계를 넣는다. 어느 쪽인지 커밋 메시지에 적는다. `.dev.vars`를 `.gitignore`에 추가.
-- [ ] **Step 9: 테스트** — `npm test`, `npm run test:e2e` PASS. `dist/client/posts/*/index.html`이 있고, `dist/client/keystatic`은 없다(서버 경로).
-- [ ] **Step 10: 커밋** — `build: Cloudflare Workers 어댑터로 전환`
+- [x] **Step 1: 설치** — `npm install @astrojs/cloudflare wrangler`(wrangler는 dev). `workerd`·`esbuild` 설치 스크립트가 막혀 있으면 `npm install-scripts approve`로 허용하고, 무엇을 허용했는지 커밋 메시지에 적는다.
+- [x] **Step 2: 어댑터** — `adapter: cloudflare({ prerenderEnvironment: 'node' })`. `npm run build` 성공 확인.
+- [x] **Step 3: 개발 서버 (스펙 6.4)** — `npm run dev`에서 `/keystatic` 열림, 저장 시 **실제 파일 변경**, 글 페이지·`/og/posts/git-rebase-basics.png` 열림을 확인한다. 실패하면 순서대로: (a) Worker 쪽 의존성 사전 번들에서 `@resvg/resvg-js` 제외, (b) `astro dev`일 때만 어댑터를 빼기(판별은 `process.argv.includes('dev')`; 단 Step 4의 vitest처럼 다른 명령에서 설정을 읽는 경우도 고려해, "build·preview일 때만 어댑터를 켠다"가 더 안전하면 그쪽으로). 어느 방법을 썼는지 `astro.config.mjs`에 이유 주석을 남긴다.
+  - **실제(2026-12-08):** (a) `vite.optimizeDeps.exclude: ['@resvg/resvg-js']`로 사전 번들 오류는 넘어가고 글·OG 이미지도 열렸지만, workerd에서 `/api/keystatic/tree`가 500(`exports is not defined`)이라 로컬 편집기를 쓸 수 없었다. 그래서 (b) `astro build`·`astro preview`일 때만 어댑터를 켠다(`process.argv`). 개발 서버(어댑터 없음)에서 편집기 저장 → 실제 파일 변경, 글 페이지·OG 이미지 열림 확인.
+- [x] **Step 4: vitest 확인** — `vitest.config.ts`는 `getViteConfig`로 Astro 설정을 읽는다. `npm test`가 그대로 PASS인지 확인하고, 어댑터 때문에 깨지면 테스트 환경에서 어댑터를 빼는 방법으로 고친다.
+- [x] **Step 5: 검색 색인** — `package.json`의 `build`를 `astro build && pagefind --site dist/client`로.
+- [x] **Step 6: E2E 경로** — `dist-counts.ts`의 `DIST`를 `dist/client`로, `giscus.spec.ts`·`seo-crawl.spec.ts`의 `dist/_headers`도 `dist/client/_headers`로. `npm run preview`가 어댑터에서 동작하지 않으면 `playwright.config.ts`의 `webServer.command`를 `wrangler dev`(빌드 결과 `dist/server/wrangler.json` 사용) 등 동작하는 방식으로 바꾸고, `E2E_PORT` 처리는 유지한다.
+  - **실제:** `astro preview`가 어댑터에서(workerd, `127.0.0.1`) 그대로 동작해 `playwright.config.ts`는 바꾸지 않았다.
+- [x] **Step 7: `_headers`** — pages.dev 두 규칙을 workers.dev 규칙으로 바꾼다: `https://:worker.:account.workers.dev/*` → `X-Robots-Tag: noindex`. `seo-crawl.spec.ts`의 해당 테스트 기대값도 같이 바꾼다. (실제로 적용되는지는 배포 후 사용자 확인 단계 Task 8에서 `curl -I`로 본다.)
+- [x] **Step 8: KV·세션** — 빌드된 `dist/server/wrangler.json`에 `SESSION` KV 바인딩이 생긴다. Astro 세션을 쓰지 않으므로 바인딩 없이 배포 가능한 설정이 있으면 그걸 쓰고, 없으면 루트 `wrangler.jsonc`에 `name: "soggiebun-blog"`와 KV 바인딩 자리를 두고 README(Task 8)에 KV 만드는 단계를 넣는다. 어느 쪽인지 커밋 메시지에 적는다. `.dev.vars`를 `.gitignore`에 추가.
+  - **실제:** `session: false`(Astro 세션 미사용, Keystatic은 자체 쿠키)와 `imageService: 'passthrough'`(astro:assets 변환 미사용)로 `SESSION` KV·`IMAGES` 바인딩이 빠졌다. 루트 `wrangler.jsonc` 없이 `npx wrangler deploy --dry-run`이 `dist/server/wrangler.json`을 찾고 바인딩은 `ASSETS`뿐. KV 만들기 단계는 필요 없다.
+- [x] **Step 9: 테스트** — `npm test`, `npm run test:e2e` PASS. `dist/client/posts/*/index.html`이 있고, `dist/client/keystatic`은 없다(서버 경로).
+- [x] **Step 10: 커밋** — `build: Cloudflare Workers 어댑터로 전환`
 
 ---
 

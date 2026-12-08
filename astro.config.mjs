@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import keystatic from '@keystatic/astro';
+import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import { SITE } from './src/site.config.ts';
 import { isPlaceholderUrl } from './src/lib/seo.ts';
@@ -31,25 +32,23 @@ const filenameTransformer = {
 };
 
 /**
- * Keystatic은 서버 경로(/keystatic, /api/keystatic)를 넣는데, 어댑터가 없으면 빌드가 NoAdapterInstalled로 멈춘다.
- * 어댑터(Task 6)를 붙이기 전까지는 `astro dev`에서만 켠다.
- * @param {import('astro').AstroIntegration} integration
- * @returns {import('astro').AstroIntegration}
+ * Cloudflare 어댑터는 `astro build`·`astro preview`에서만 켠다.
+ * 어댑터를 켠 개발 서버는 서버 경로를 workerd에서 돌리는데, 그러면 OG 이미지의 @resvg 네이티브 모듈이
+ * 사전 번들에서 멈추고, 그걸 제외해도 Keystatic local 저장 API(/api/keystatic/*)가 workerd에서 500이라 로컬 편집기를 못 쓴다.
+ * 그래서 `astro dev`(와 설정을 읽는 vitest 등)는 어댑터 없이 Node로 돌고, 배포 경로는 빌드와 E2E가 검증한다.
  */
-const devOnly = (integration) => ({
-  name: integration.name,
-  hooks: {
-    'astro:config:setup': (options) => {
-      if (options.command === 'dev') return integration.hooks['astro:config:setup']?.(options);
-    },
-  },
-});
+const useAdapter = process.argv.some((a) => a === 'build' || a === 'preview');
 
 export default defineConfig({
   site: SITE.url,
+  // prerender는 Node에서: OG 이미지가 빌드 때 @resvg/resvg-js와 node:fs를 쓴다.
+  // imageService 'passthrough': astro:assets 변환을 쓰지 않으므로 Cloudflare Images(IMAGES) 바인딩이 필요 없다.
+  adapter: useAdapter ? cloudflare({ prerenderEnvironment: 'node', imageService: 'passthrough' }) : undefined,
+  // Astro 세션을 쓰지 않는다(Keystatic 로그인은 자체 쿠키). 끄면 어댑터가 SESSION KV 바인딩을 요구하지 않는다.
+  session: false,
   // Keystatic 경로(/keystatic, /api/keystatic/*)가 슬래시 없는 주소를 쓴다. 정적 페이지 주소는 build.format으로 계속 /로 끝난다.
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   markdown: { shikiConfig: { theme: 'github-dark', transformers: [filenameTransformer] } },
-  integrations: [react(), devOnly(keystatic()), mdx(), sitemap({ filter: (page) => !/^\/404\/?$/.test(new URL(page).pathname) })],
+  integrations: [react(), keystatic(), mdx(), sitemap({ filter: (page) => !/^\/404\/?$/.test(new URL(page).pathname) })],
 });

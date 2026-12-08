@@ -139,8 +139,8 @@ test('/robots.txt에 Sitemap 줄이 있다', async ({ request }) => {
   expect(body).toMatch(/^Sitemap: .+\/sitemap-index\.xml$/m);
 });
 
-test('dist/_headers에 pages.dev noindex 규칙이 있다', () => {
-  const h = readFileSync('dist/_headers', 'utf8');
-  expect(h).toMatch(/https:\/\/:project\.pages\.dev\/\*\s+X-Robots-Tag: noindex/);
-  expect(h).toMatch(/https:\/\/:version\.:project\.pages\.dev\/\*\s+X-Robots-Tag: noindex/);
+test('dist/client/_headers에 workers.dev noindex 규칙이 있다', () => {
+  const h = readFileSync('dist/client/_headers', 'utf8');
+  expect(h).toMatch(/https:\/\/:worker\.:account\.workers\.dev\/\*\s+X-Robots-Tag: noindex/);
+  expect(h).not.toContain('pages.dev');
 });

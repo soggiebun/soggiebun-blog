@@ -1,9 +1,9 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-// 빌드 산출물(dist)에서 센 값. 글을 더하거나 지워도 e2e 숫자를 손으로 고치지 않게 한다.
+// 빌드 산출물(dist/client: 어댑터가 만든 정적 파일)에서 센 값. 글을 더하거나 지워도 e2e 숫자를 손으로 고치지 않게 한다.
 // (draft 글은 getStaticPaths에서 빠지므로 dist에 없다.)
-const DIST = join(process.cwd(), 'dist');
+const DIST = join(process.cwd(), 'dist', 'client');
 const SKIP = new Set(['_astro', 'pagefind']);
 
 function indexPages(dir: string, prefix = '/'): string[] {

@@ -7,7 +7,7 @@ test('giscus 설정이 없으면 글 화면에 giscus 스크립트와 댓글 영
   await expect(page.locator('section.comments')).toHaveCount(0);
 });
 
-test('빌드 결과 dist/_headers에 giscus 테마 CORS 규칙이 복사된다', () => {
-  const headers = readFileSync('dist/_headers', 'utf8');
+test('빌드 결과 dist/client/_headers에 giscus 테마 CORS 규칙이 복사된다', () => {
+  const headers = readFileSync('dist/client/_headers', 'utf8');
   expect(headers).toMatch(/\/giscus-theme\.css\s+Access-Control-Allow-Origin: https:\/\/giscus\.app/);
 });

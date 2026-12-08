@@ -4,3 +4,8 @@ dist/
 .astro/
 test-results/
 playwright-report/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
