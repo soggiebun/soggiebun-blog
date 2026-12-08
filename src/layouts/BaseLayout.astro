@@ -14,11 +14,12 @@ export interface Props {
   ogType?: 'website' | 'article';
   ogImage?: string;
   noindex?: boolean;
+  noCanonical?: boolean;
   article?: { publishedTime: Date; section: string };
   jsonLd?: object | object[];
 }
 
-const { title, description, activeNav, ogType, ogImage, noindex, article, jsonLd } = Astro.props;
+const { title, description, activeNav, ogType, ogImage, noindex, noCanonical, article, jsonLd } = Astro.props;
 ---
 
 <html lang="ko">
@@ -31,9 +32,11 @@ const { title, description, activeNav, ogType, ogImage, noindex, article, jsonLd
       ogType={ogType}
       ogImage={ogImage}
       noindex={noindex}
+      noCanonical={noCanonical}
       article={article}
       jsonLd={jsonLd}
     />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
