@@ -1,0 +1,152 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Cover from '../components/Cover.astro';
+import SourceBox from '../components/SourceBox.astro';
+import TranslatorNote from '../components/TranslatorNote.astro';
+import Toc from '../components/Toc.astro';
+import SeriesNav from '../components/SeriesNav.astro';
+import TopicPill from '../components/TopicPill.astro';
+import { coverText, type PostMeta, type SeriesMeta } from '../lib/posts';
+import { formatDate, toKstIso } from '../lib/format';
+import { getTopic } from '../lib/topics';
+import type { ComponentProps } from 'astro/types';
+
+export interface Props {
+  post: PostMeta;
+  series?: SeriesMeta;
+  neighbors: { index: number; total: number; prev: PostMeta | null; next: PostMeta | null } | null;
+  seriesList: PostMeta[];
+  headings: Array<{ depth: number; slug: string; text: string }>;
+  Content: any;
+  base: Omit<ComponentProps<typeof BaseLayout>, never>;
+}
+
+const { post, series, neighbors, seriesList, headings, Content, base } = Astro.props;
+const topic = getTopic(post.topic);
+---
+
+<BaseLayout {...base}>
+  <main class="post" style={`--post-accent:${topic.dot}`}>
+    <div class="post__wrap">
+      <div class="post__head">
+        <Cover topic={post.topic} text={coverText(post)} size="lead" />
+        <div class="post__ht">
+          <div class="post__pill"><TopicPill topic={post.topic} /></div>
+          <h1 class="post__title">{post.title}</h1>
+          <p class="post__dek">{post.description}</p>
+          {post.source && <SourceBox source={post.source} />}
+          <div class="post__meta" data-testid="post-meta">
+            <time datetime={toKstIso(post.date)}>{formatDate(post.date, 'long')}</time>
+            <span>{post.readingMinutes} min read</span>
+            {series && neighbors && <span>시리즈: {series.title} {neighbors.index}/{neighbors.total}</span>}
+          </div>
+        </div>
+      </div>
+
+      <div class="post__body">
+        <Toc
+          headings={headings}
+          series={series && neighbors
+            ? { title: series.title, index: neighbors.index, total: neighbors.total, posts: seriesList, currentSlug: post.slug }
+            : undefined}
+        />
+        <div class="post__main">
+          <article class="prose" data-pagefind-body>
+            <meta data-pagefind-meta="title" content={post.title} />
+            <meta data-pagefind-filter="topic" content={topic.label} />
+            <Content components={{ TranslatorNote }} />
+          </article>
+          {neighbors && <SeriesNav prev={neighbors.prev} next={neighbors.next} index={neighbors.index} total={neighbors.total} />}
+          {/* Giscus 댓글 자리 (Task 5) */}
+        </div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .post__wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 40px 60px;
+  }
+  .post__head {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    border-bottom: 1px solid var(--ink);
+    margin-top: 28px;
+  }
+  .post__ht {
+    padding: 26px 0 30px 36px;
+    display: flex;
+    flex-direction: column;
+  }
+  .post__pill {
+    align-self: flex-start;
+  }
+  .post__title {
+    font-family: var(--serif);
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+    margin: 16px 0 14px;
+    word-break: keep-all;
+  }
+  .post__dek {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.65;
+    color: #333;
+    word-break: keep-all;
+  }
+  .post__meta {
+    margin-top: auto;
+    padding-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    color: #555;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .post__body {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 680px) 1fr;
+    gap: 48px;
+    padding-top: 44px;
+  }
+  .post__main {
+    grid-column: 2;
+    min-width: 0;
+  }
+  @media (max-width: 1100px) {
+    .post__body {
+      grid-template-columns: minmax(0, 680px);
+      gap: 28px;
+      padding-top: 28px;
+    }
+    .post__main {
+      grid-column: 1;
+    }
+  }
+  @media (max-width: 760px) {
+    .post__wrap {
+      padding: 0 20px 40px;
+    }
+    .post__head {
+      grid-template-columns: 1fr;
+      margin-top: 0;
+    }
+    .post__ht {
+      padding: 22px 0 24px;
+    }
+    .post__title {
+      font-size: 30px;
+    }
+    .post__dek {
+      font-size: 16px;
+    }
+  }
+</style>

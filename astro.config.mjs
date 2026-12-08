@@ -11,9 +11,27 @@ if (isPlaceholderUrl(SITE.url)) {
   );
 }
 
+/** ```jsx title="Form.jsx" 의 title을 코드 블록 오른쪽 위 파일 이름으로 붙인다. */
+const filenameTransformer = {
+  name: 'code-filename',
+  pre(node) {
+    const raw = this.options.meta?.__raw ?? '';
+    const m = raw.match(/title=(?:"([^"]+)"|'([^']+)')/);
+    const title = m?.[1] ?? m?.[2];
+    if (!title) return;
+    node.children.unshift({
+      type: 'element',
+      tagName: 'span',
+      properties: { 'data-filename': '' },
+      children: [{ type: 'text', value: title }],
+    });
+  },
+};
+
 export default defineConfig({
   site: SITE.url,
   trailingSlash: 'always',
   build: { format: 'directory' },
+  markdown: { shikiConfig: { theme: 'github-dark', transformers: [filenameTransformer] } },
   integrations: [mdx(), sitemap()],
 });

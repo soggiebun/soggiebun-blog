@@ -1,0 +1,91 @@
+---
+import type { PostMeta } from '../lib/posts';
+import { postPath } from '../lib/urls';
+
+export interface Props {
+  prev: PostMeta | null;
+  next: PostMeta | null;
+  index: number;
+  total: number;
+}
+
+const { prev, next, index, total } = Astro.props;
+---
+
+{
+  (prev || next) && (
+    <nav class="series-nav" data-testid="series-nav" aria-label="시리즈 이전·다음 글">
+      {prev && (
+        <a class="series-nav__prev" href={postPath(prev.slug)}>
+          <span class="series-nav__label">← 이전 · {index - 1}/{total}</span>
+          <span class="series-nav__title">{prev.title}</span>
+        </a>
+      )}
+      {next && (
+        <a class="series-nav__next" href={postPath(next.slug)}>
+          <span class="series-nav__label">다음 · {index + 1}/{total} →</span>
+          <span class="series-nav__title">{next.title}</span>
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .series-nav {
+    border-top: 1px solid var(--ink);
+    margin-top: 56px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  a {
+    display: block;
+    padding: 22px 24px 28px 0;
+    text-decoration: none;
+  }
+  a:hover .series-nav__title {
+    background: var(--hover);
+  }
+  .series-nav__next {
+    grid-column: 2;
+    border-left: 1px solid var(--rule);
+    padding: 22px 0 28px 24px;
+    text-align: right;
+  }
+  .series-nav__prev {
+    grid-column: 1;
+  }
+  .series-nav__label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: #777;
+  }
+  .series-nav__title {
+    display: inline;
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+  }
+  .series-nav__label + .series-nav__title {
+    margin-top: 8px;
+  }
+  @media (max-width: 640px) {
+    .series-nav {
+      grid-template-columns: 1fr;
+    }
+    .series-nav__prev,
+    .series-nav__next {
+      grid-column: 1;
+      border-left: 0;
+      padding: 18px 0;
+      text-align: left;
+    }
+    .series-nav__next {
+      border-top: 1px solid var(--rule);
+    }
+  }
+</style>

@@ -1,0 +1,27 @@
+<aside class="translator-note">
+  <b>역자 주</b>
+  <slot />
+</aside>
+
+<style>
+  .translator-note {
+    border-left: 3px solid var(--topic-translation-pill-fg);
+    background: var(--topic-translation-pill-bg);
+    padding: 14px 18px;
+    margin: 8px 0 24px;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  b {
+    display: block;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--topic-translation-pill-fg);
+    margin-bottom: 4px;
+  }
+  .translator-note :global(p) {
+    margin: 0;
+  }
+</style>

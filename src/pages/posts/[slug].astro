@@ -1,0 +1,53 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import { getPosts, getPostEntry, getSeries } from '../../lib/content';
+import { seriesPosts, seriesNeighbors } from '../../lib/posts';
+import { getTopic } from '../../lib/topics';
+import { postPath, topicPath, ogImagePath } from '../../lib/urls';
+import { blogPostingJsonLd, breadcrumbJsonLd } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((p) => ({ params: { slug: p.slug } }));
+}
+
+const { slug } = Astro.params;
+const posts = await getPosts();
+const post = posts.find((p) => p.slug === slug)!;
+const entry = (await getPostEntry(post.slug))!;
+const { Content, headings } = await render(entry);
+
+const topic = getTopic(post.topic);
+const allSeries = await getSeries();
+const series = post.series ? allSeries.find((s) => s.slug === post.series) : undefined;
+const neighbors = series ? seriesNeighbors(posts, post.slug) : null;
+const seriesList = series ? seriesPosts(posts, series.slug) : [];
+
+const base = {
+  title: post.title,
+  description: post.description,
+  activeNav: 'posts' as const,
+  ogType: 'article' as const,
+  ogImage: ogImagePath(post.slug),
+  article: { publishedTime: post.date, section: topic.label },
+  jsonLd: [
+    blogPostingJsonLd(post, series ? { series } : {}),
+    breadcrumbJsonLd([
+      { name: '홈', path: '/' },
+      { name: topic.label, path: topicPath(post.topic) },
+      { name: post.title, path: postPath(post.slug) },
+    ]),
+  ],
+};
+---
+
+<PostLayout
+  post={post}
+  series={series}
+  neighbors={neighbors}
+  seriesList={seriesList}
+  headings={headings}
+  Content={Content}
+  base={base}
+/>

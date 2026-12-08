@@ -1,0 +1,133 @@
+---
+import type { PostMeta } from '../lib/posts';
+import { postPath } from '../lib/urls';
+
+export interface Props {
+  headings: Array<{ depth: number; slug: string; text: string }>;
+  series?: { title: string; index: number; total: number; posts: PostMeta[]; currentSlug: string };
+}
+
+const { headings, series } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<aside class="toc">
+  {
+    items.length > 0 && (
+      <nav data-testid="toc" aria-label="목차">
+        <h2 class="toc__title">목차</h2>
+        {items.map((h) => (
+          <a href={`#${h.slug}`} data-toc-link class:list={[{ 'toc__sub': h.depth === 3 }]}>
+            {h.text}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+  {
+    series && (
+      <div class="toc__series" data-testid="toc-series">
+        <h2 class="toc__title">
+          시리즈 · {series.index}/{series.total}
+        </h2>
+        <p class="toc__series-name">{series.title}</p>
+        <ol>
+          {series.posts.map((p, i) => (
+            <li>
+              {p.slug === series.currentSlug ? (
+                <span aria-current="page">
+                  {i + 1}. {p.title}
+                </span>
+              ) : (
+                <a href={postPath(p.slug)}>
+                  {i + 1}. {p.title}
+                </a>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    )
+  }
+</aside>
+
+<script>
+  import '../scripts/toc';
+</script>
+
+<style>
+  .toc {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+  }
+  .toc__title {
+    margin: 0;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--ink);
+  }
+  nav a {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 13px;
+    line-height: 1.5;
+    color: #444;
+    text-decoration: none;
+  }
+  nav a.toc__sub {
+    padding-left: 12px;
+  }
+  nav a[aria-current='true'] {
+    color: var(--ink);
+    font-weight: 700;
+    border-left: 3px solid var(--post-accent, var(--ink));
+    padding-left: 8px;
+  }
+  nav a[aria-current='true'].toc__sub {
+    padding-left: 12px;
+  }
+  .toc__series {
+    margin-top: 28px;
+  }
+  .toc__series-name {
+    margin: 8px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 6px 0;
+    color: #777;
+  }
+  li a {
+    color: #777;
+    text-decoration: none;
+  }
+  li a:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  li span {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  @media (max-width: 1100px) {
+    .toc {
+      position: static;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 20px;
+    }
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+import { getTopic, type TopicId } from '../lib/topics';
+
+export interface Props {
+  topic: TopicId;
+  text: string;
+  size: 'lead' | 'card';
+}
+
+const { topic, text, size } = Astro.props;
+const t = getTopic(topic);
+---
+
+<div class:list={['cover', `cover--${size}`]} style={`--cover-bg:${t.coverBg};--cover-fg:${t.coverFg}`}>
+  <span class="cover__label">{t.label}</span>
+  <span class="cover__text" data-testid="cover-text">{text}</span>
+</div>
+
+<style>
+  .cover {
+    background: var(--cover-bg);
+    color: var(--cover-fg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .cover__label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .cover__text {
+    font-family: var(--serif);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    white-space: pre-line;
+  }
+  .cover--lead {
+    padding: 28px;
+    min-height: 380px;
+  }
+  .cover--lead .cover__text {
+    font-size: clamp(48px, 7vw, 110px);
+    line-height: 0.92;
+  }
+  .cover--card {
+    padding: 16px;
+    min-height: 160px;
+  }
+  .cover--card .cover__text {
+    font-size: 32px;
+    line-height: 1;
+  }
+  @media (max-width: 760px) {
+    .cover--lead {
+      padding: 20px;
+      min-height: 220px;
+    }
+    .cover--lead .cover__text {
+      font-size: clamp(40px, 14vw, 64px);
+    }
+  }
+</style>
