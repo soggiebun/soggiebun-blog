@@ -12,8 +12,13 @@ declare global {
   }
 }
 
+const assetLoads = new Map<string, Promise<void>>();
+
+// 같은 주소는 한 번만 넣는다. 실패하면 다음 시도에서 새로 넣을 수 있게 비우고 요소도 치운다.
 function loadAsset(tag: 'script' | 'link', url: string): Promise<void> {
-  return new Promise((resolve, reject) => {
+  const cached = assetLoads.get(url);
+  if (cached) return cached;
+  const promise = new Promise<void>((resolve, reject) => {
     const el = document.createElement(tag);
     if (el instanceof HTMLScriptElement) el.src = url;
     else if (el instanceof HTMLLinkElement) {
@@ -21,9 +26,15 @@ function loadAsset(tag: 'script' | 'link', url: string): Promise<void> {
       el.href = url;
     }
     el.onload = () => resolve();
-    el.onerror = () => reject(new Error(url));
+    el.onerror = () => {
+      el.remove();
+      assetLoads.delete(url);
+      reject(new Error(url));
+    };
     document.head.appendChild(el);
   });
+  assetLoads.set(url, promise);
+  return promise;
 }
 
 // 색인 번들은 빌드 산출물이라 처음 열 때만 불러온다. dev 서버에는 없으므로 실패해도 안내만 보인다.

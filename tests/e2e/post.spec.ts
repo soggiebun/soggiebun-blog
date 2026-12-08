@@ -105,7 +105,7 @@ test('pagefind 색인에서 제목과 주제 필터가 값으로 나온다', asy
     const search = await pf.search('동기화탈출');
     if (search.results.length === 0) return { count: 0, title: null, topic: null };
     const data = await search.results[0].data();
-    return { count: search.results.length, title: data.meta.title, topic: data.filters.topic };
+    return { count: search.results.length, title: data.meta.title, topic: data.filters['주제'] };
   });
   expect(result.count).toBe(1);
   expect(result.title).toBe('React 공식 문서: You Might Not Need an Effect');
