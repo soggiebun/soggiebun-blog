@@ -1,4 +1,5 @@
 import { TOPICS, type TopicId } from './topics';
+import { SLUG_RE } from './field-rules';
 
 export type PostMeta = {
   slug: string;
@@ -21,8 +22,6 @@ export type SeriesMeta = {
   description: string;
   status: 'ongoing' | 'complete';
 };
-
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function isValidSlug(slug: string): boolean {
   return SLUG_RE.test(slug);

@@ -1,5 +1,12 @@
 import { z } from 'astro/zod';
 
+const sourceSchema = z.object({
+  title: z.string(),
+  url: z.string().url(),
+  site: z.string(),
+  translatedAt: z.string(),
+});
+
 /**
  * posts 컬렉션 스키마. `reference()`는 astro:content에서만 쓸 수 있어 시리즈 참조 스키마를 인자로 받는다
  * (테스트에서는 z.string()을 넣는다).
@@ -18,25 +25,30 @@ export function postSchemaFor<S extends z.ZodTypeAny>(seriesRef: S) {
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),
       // Keystatic은 비어 있는 source를 `source: {}`로 저장한다. 키가 하나도 없으면 "없음"으로 본다.
+      // 형식 검사는 아래 superRefine에서 발행 번역 글에만 한다.
       source: z.preprocess(
         (v) => (v && typeof v === 'object' && Object.keys(v).length === 0 ? undefined : v),
-        z
-          .object({
-            title: z.string(),
-            url: z.string().url(),
-            site: z.string(),
-            translatedAt: z.string(),
-          })
-          .optional(),
+        z.unknown().optional(),
       ),
     })
     .superRefine((data, ctx) => {
-      if (data.topic === 'translation' && !data.source) {
+      // 초안은 공개 빌드에서 빠지므로 쓰다 만 원문 정보를 허용한다. 발행 번역 글만 엄격하게 본다.
+      if (data.topic !== 'translation' || data.draft) return;
+      if (data.source === undefined) {
         ctx.addIssue({
           code: 'custom',
           path: ['source'],
           message: '번역 글에는 source가 필요해요',
         });
+        return;
       }
-    });
+      const r = sourceSchema.safeParse(data.source);
+      if (!r.success) {
+        for (const issue of r.error.issues) {
+          ctx.addIssue({ code: 'custom', path: ['source', ...issue.path], message: issue.message });
+        }
+      }
+    })
+    // 형식이 맞지 않는 source(초안 번역 글, 번역 아닌 글)는 없는 것으로 본다.
+    .transform((data) => ({ ...data, source: sourceSchema.safeParse(data.source).data }));
 }
