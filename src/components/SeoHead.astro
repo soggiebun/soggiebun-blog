@@ -10,11 +10,13 @@ export interface Props {
   ogType?: 'website' | 'article';
   ogImage?: string;
   noindex?: boolean;
+  /** true면 canonical·og:url을 내보내지 않는다(404 페이지용). */
+  noCanonical?: boolean;
   article?: { publishedTime: Date; section: string };
   jsonLd?: object | object[];
 }
 
-const { title, description, ogType = 'website', ogImage = ogImagePath(), noindex, article, jsonLd } = Astro.props;
+const { title, description, ogType = 'website', ogImage = ogImagePath(), noindex, noCanonical = false, article, jsonLd } = Astro.props;
 
 const desc = description ?? SITE.description;
 const canonical = canonicalUrl(Astro.url.pathname);
@@ -25,14 +27,14 @@ const jsonLdItems = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd :
 
 <title>{pageTitle(title)}</title>
 <meta name="description" content={desc} />
-<link rel="canonical" href={canonical} />
+{!noCanonical && <link rel="canonical" href={canonical} />}
 {robots && <meta name="robots" content={robots} />}
 <meta property="og:type" content={ogType} />
 <meta property="og:site_name" content="soggiebun" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:title" content={ogTitle} />
 <meta property="og:description" content={desc} />
-<meta property="og:url" content={canonical} />
+{!noCanonical && <meta property="og:url" content={canonical} />}
 {
   ogImage && (
     <>

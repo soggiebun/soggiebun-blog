@@ -2,6 +2,7 @@ import { test, expect, type Page, type APIRequestContext } from '@playwright/tes
 import { readFileSync } from 'node:fs';
 import { SITE } from '../../src/site.config';
 import { isPlaceholderUrl } from '../../src/lib/seo';
+import { distPagePaths } from './dist-counts';
 
 const NO_PAGE_TITLE = '페이지를 찾을 수 없어요';
 
@@ -69,8 +70,10 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test('크롤이 기대한 페이지 수를 찾는다', () => {
-  // /, /posts/, 글 6, 주제 4, /series/, 시리즈 2, /about/ = 16
-  expect(cache!.infos.map((i) => i.path)).toHaveLength(16);
+  // dist의 index.html 페이지(404 제외) 전부를 크롤이 찾아야 한다: 빠진 페이지도 고아 페이지도 없음.
+  const crawled = cache!.infos.map((i) => i.path).sort();
+  expect(crawled).toEqual(distPagePaths().sort());
+  expect(crawled.length).toBeGreaterThan(3);
 });
 
 test('모든 페이지: 200, h1 1개, canonical = SITE.url + 현재 경로, og:title·og:image·description 있음', () => {
@@ -123,6 +126,9 @@ test('없는 주소는 404 상태와 noindex 페이지', async ({ page }) => {
   expect(res?.status()).toBe(404);
   await expect(page.locator('h1')).toHaveText(NO_PAGE_TITLE);
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');
+  // 404 페이지는 존재하지 않는 주소를 canonical로 내보내지 않는다.
+  await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
+  await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
 });
 
 test('/robots.txt에 Sitemap 줄이 있다', async ({ request }) => {
