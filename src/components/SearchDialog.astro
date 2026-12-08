@@ -1,0 +1,84 @@
+<dialog id="search-dialog" class="search-dialog" aria-label="검색">
+  <div class="search-dialog__bar">
+    <span class="search-dialog__title">검색</span>
+    <button type="button" class="search-dialog__close" data-search-close aria-label="검색창 닫기">닫기 (Esc)</button>
+  </div>
+  <div id="search-mount"></div>
+  <p id="search-fallback" class="search-dialog__fallback" hidden>
+    검색 색인은 빌드 후에 생겨요. <code>npm run build</code> 뒤에 다시 열어 보세요.
+  </p>
+</dialog>
+
+<script>
+  import '../scripts/search';
+</script>
+
+<style is:global>
+  .search-dialog {
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-primary: #121212;
+    --pagefind-ui-text: #121212;
+    --pagefind-ui-background: #fff7f4;
+    --pagefind-ui-border: rgba(18, 18, 18, 0.2);
+    --pagefind-ui-tag: #f2cf6b;
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 0px;
+    --pagefind-ui-image-border-radius: 0px;
+    --pagefind-ui-image-box-ratio: 3 / 2;
+    --pagefind-ui-font: 'SUIT Variable', sans-serif;
+
+    width: min(680px, calc(100vw - 32px));
+    max-height: min(80vh, 720px);
+    margin: 10vh auto 0;
+    padding: 0;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    overflow: auto;
+  }
+  .search-dialog::backdrop {
+    background: rgba(18, 18, 18, 0.45);
+  }
+  .search-dialog__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .search-dialog__close {
+    all: unset;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  .search-dialog__close:hover {
+    background: var(--hover);
+  }
+  .search-dialog__close:focus-visible {
+    outline: 2px solid var(--ink);
+  }
+  #search-mount {
+    padding: 16px;
+  }
+  .search-dialog__fallback {
+    margin: 0;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .search-dialog .pagefind-ui__result-link {
+    font-family: var(--serif);
+  }
+  .search-dialog .pagefind-ui__result-excerpt mark {
+    background: var(--hover);
+  }
+  .search-dialog .pagefind-ui__button,
+  .search-dialog .pagefind-ui__search-input {
+    border-radius: 0;
+    font-family: var(--mono);
+  }
+</style>

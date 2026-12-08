@@ -5,6 +5,7 @@ import { SITE } from '../site.config';
 import SeoHead from '../components/SeoHead.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import Footer from '../components/Footer.astro';
+import SearchDialog from '../components/SearchDialog.astro';
 
 export interface Props {
   title?: string;
@@ -45,5 +46,6 @@ const { title, description, activeNav, ogType, ogImage, noindex, article, jsonLd
     <SiteHeader activeNav={activeNav} logoTag={Astro.url.pathname === '/' ? 'h1' : 'p'} />
     <slot />
     <Footer />
+    <SearchDialog />
   </body>
 </html>
