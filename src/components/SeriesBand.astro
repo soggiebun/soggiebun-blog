@@ -6,15 +6,20 @@ import type { PostMeta, SeriesMeta } from '../lib/posts';
 export interface Props {
   series: SeriesMeta;
   posts: PostMeta[];
+  variant?: 'home' | 'list';
+  /** 시리즈 상세 페이지처럼 h1이 이미 이름을 보여 줄 때 false */
+  showTitle?: boolean;
 }
 
-const { series, posts } = Astro.props;
+const { series, posts, variant = 'home', showTitle = true } = Astro.props;
+const isList = variant === 'list';
+const statusLabel = series.status === 'ongoing' ? '진행 중' : '완결';
 ---
 
-<section class="band" data-section="series" aria-label="진행 중인 시리즈">
+<section class="band" data-section="series" aria-label={isList ? `${series.title} 시리즈` : '진행 중인 시리즈'}>
   <div class="band__head">
-    <span class="band__count">Series · {posts.length}편</span>
-    <h2 class="band__title"><a href={seriesPath(series.slug)}>{series.title}</a></h2>
+    <span class="band__count">{isList ? `${statusLabel} · ${posts.length}편` : `Series · ${posts.length}편`}</span>
+    {showTitle && <h2 class="band__title"><a href={seriesPath(series.slug)}>{series.title}</a></h2>}
     <p class="band__desc">{series.description}</p>
   </div>
   <ol class="band__list">

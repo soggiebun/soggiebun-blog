@@ -9,6 +9,7 @@ import {
   readingMinutes,
   coverText,
   pickActiveSeries,
+  seriesForList,
   seriesNeighbors,
   isValidSlug,
   type PostMeta,
@@ -108,4 +109,23 @@ test('isValidSlug: 영어 소문자·숫자·하이픈만', () => {
   expect(isValidSlug('My Post')).toBe(false);
   expect(isValidSlug('a--b')).toBe(false);
   expect(isValidSlug('-a')).toBe(false);
+});
+
+test('seriesForList: 진행 중 먼저, 그다음 완결, 글 0편 시리즈는 뺀다', () => {
+  const mk = (slug: string, status: 'ongoing' | 'complete'): SeriesMeta => ({
+    slug,
+    title: slug,
+    description: '',
+    status,
+  });
+  const series = [mk('done', 'complete'), mk('empty', 'ongoing'), mk('live', 'ongoing'), mk('live2', 'ongoing')];
+  const posts = [
+    make({ series: 'done', seriesOrder: 1 }),
+    make({ series: 'live', seriesOrder: 2 }),
+    make({ series: 'live', seriesOrder: 1 }),
+    make({ series: 'live2', seriesOrder: 1 }),
+  ];
+  const out = seriesForList(series, posts);
+  expect(out.map((o) => o.series.slug)).toEqual(['live', 'live2', 'done']);
+  expect(out[0].posts.map((p) => p.seriesOrder)).toEqual([1, 2]);
 });

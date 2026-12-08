@@ -80,6 +80,20 @@ export function seriesPosts(posts: PostMeta[], seriesSlug: string): PostMeta[] {
     .sort((a, b) => (a.seriesOrder ?? 0) - (b.seriesOrder ?? 0));
 }
 
+/** 시리즈 목록 페이지용: 글이 1편 이상인 시리즈만, 진행 중 먼저 그다음 완결(같은 상태끼리는 원래 순서). */
+export function seriesForList(
+  series: SeriesMeta[],
+  posts: PostMeta[],
+): Array<{ series: SeriesMeta; posts: PostMeta[] }> {
+  const items = series
+    .map((s) => ({ series: s, posts: seriesPosts(posts, s.slug) }))
+    .filter((x) => x.posts.length > 0);
+  return [
+    ...items.filter((x) => x.series.status === 'ongoing'),
+    ...items.filter((x) => x.series.status === 'complete'),
+  ];
+}
+
 export function pickActiveSeries(
   series: SeriesMeta[],
   posts: PostMeta[],

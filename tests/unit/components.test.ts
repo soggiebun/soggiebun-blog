@@ -51,3 +51,18 @@ describe('PostTable', () => {
     expect(html).toMatch(/class="no[^"]*"[^>]*>\s*3\s*</);
   });
 });
+
+describe('SeriesBand', () => {
+  const series = { slug: 's', title: '시리즈 이름', description: '설명', status: 'complete' as const };
+  it("variant 'list'는 상태 라벨을 보이고 home은 기존 문구를 유지한다", async () => {
+    const { default: SeriesBand } = await import('../../src/components/SeriesBand.astro');
+    const c = await AstroContainer.create();
+    const list = await c.renderToString(SeriesBand, { props: { series, posts: [post], variant: 'list' } });
+    expect(list).toContain('완결');
+    expect(list).toContain('1편');
+    expect(list).toContain('href="/series/s/"');
+    const home = await c.renderToString(SeriesBand, { props: { series, posts: [post] } });
+    expect(home).toContain('Series · 1편');
+    expect(home).not.toContain('완결');
+  });
+});

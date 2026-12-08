@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeriesBand from '../../components/SeriesBand.astro';
+import { getPosts, getSeries } from '../../lib/content';
+import { seriesForList } from '../../lib/posts';
+
+const items = seriesForList(await getSeries(), await getPosts());
+---
+
+<BaseLayout title="시리즈" description="여러 편으로 이어지는 연재 글 모음." activeNav="series">
+  <main class="page">
+    <div class="page__head">
+      <h1>시리즈</h1>
+      <span>전체 {items.length}개</span>
+    </div>
+    {items.length === 0 && <p class="page__empty">아직 시리즈가 없어요</p>}
+    {items.map((x) => <SeriesBand series={x.series} posts={x.posts} variant="list" />)}
+  </main>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 40px 40px;
+  }
+  .page__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--ink);
+    padding: 36px 0 10px;
+  }
+  .page__head h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .page__head span {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .page__empty {
+    margin: 32px 0;
+  }
+  @media (max-width: 760px) {
+    .page {
+      padding: 0 20px 32px;
+    }
+  }
+</style>

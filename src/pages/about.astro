@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Content } from '../content/about.md';
+import { SITE } from '../site.config';
+---
+
+<BaseLayout title="소개" description="soggiebun 소개와 연락처(Threads, GitHub)." activeNav="about">
+  <main class="about">
+    <h1>소개</h1>
+    <div class="about__body"><Content /></div>
+    <ul class="about__links">
+      <li><a href={SITE.threads} rel="me noopener">Threads</a></li>
+      {SITE.github && <li><a href={SITE.github} rel="me noopener">GitHub</a></li>}
+    </ul>
+  </main>
+</BaseLayout>
+
+<style>
+  .about {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 36px 40px 56px;
+  }
+  .about h1 {
+    margin: 0 0 24px;
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 10px;
+  }
+  .about__body {
+    line-height: 1.8;
+    font-size: 16px;
+  }
+  .about__links {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    display: flex;
+    gap: 20px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .about__links a:hover {
+    background: var(--hover);
+  }
+  @media (max-width: 760px) {
+    .about {
+      padding: 28px 20px 40px;
+    }
+  }
+</style>
