@@ -98,10 +98,12 @@ test('날짜 time 요소의 datetime이 +09:00으로 끝난다', async ({ page }
 });
 
 test('pagefind 색인에서 제목과 주제 필터가 값으로 나온다', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(TRANS2);
+  await expect(page.locator('article[data-pagefind-body]')).toHaveCount(1);
   const result = await page.evaluate(async () => {
     const pf = await import(/* @vite-ignore */ '/pagefind/pagefind.js');
     const search = await pf.search('동기화탈출');
+    if (search.results.length === 0) return { count: 0, title: null, topic: null };
     const data = await search.results[0].data();
     return { count: search.results.length, title: data.meta.title, topic: data.filters.topic };
   });
