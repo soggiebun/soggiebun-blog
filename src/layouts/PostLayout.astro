@@ -52,8 +52,8 @@ const topic = getTopic(post.topic);
         />
         <div class="post__main">
           <article class="prose" data-pagefind-body>
-            <meta data-pagefind-meta="title" content={post.title} />
-            <meta data-pagefind-filter="topic" content={topic.label} />
+            <meta data-pagefind-meta="title[content]" content={post.title} />
+            <meta data-pagefind-filter="topic[content]" content={topic.label} />
             <Content components={{ TranslatorNote }} />
           </article>
           {neighbors && <SeriesNav prev={neighbors.prev} next={neighbors.next} index={neighbors.index} total={neighbors.total} />}

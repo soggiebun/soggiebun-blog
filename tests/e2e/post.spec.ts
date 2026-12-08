@@ -97,8 +97,15 @@ test('날짜 time 요소의 datetime이 +09:00으로 끝난다', async ({ page }
   expect(dt!.endsWith('+09:00')).toBe(true);
 });
 
-test('pagefind 본문·주제 필터 표식이 있다', async ({ page }) => {
-  await page.goto(TRANS2);
-  await expect(page.locator('article[data-pagefind-body]')).toHaveCount(1);
-  await expect(page.locator('[data-pagefind-filter="topic"]')).toHaveCount(1);
+test('pagefind 색인에서 제목과 주제 필터가 값으로 나온다', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async () => {
+    const pf = await import(/* @vite-ignore */ '/pagefind/pagefind.js');
+    const search = await pf.search('동기화탈출');
+    const data = await search.results[0].data();
+    return { count: search.results.length, title: data.meta.title, topic: data.filters.topic };
+  });
+  expect(result.count).toBe(1);
+  expect(result.title).toBe('React 공식 문서: You Might Not Need an Effect');
+  expect(result.topic).toEqual(['번역']);
 });
