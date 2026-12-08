@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="페이지를 찾을 수 없어요"
+  description="찾으시는 페이지가 없거나 주소가 바뀌었어요."
+  noindex
+>
+  <main class="notfound">
+    <h1>페이지를 찾을 수 없어요</h1>
+    <p>주소가 바뀌었거나 없어진 페이지예요.</p>
+    <ul class="notfound__links">
+      <li><a href="/">홈으로</a></li>
+      <li><a href="/posts/">글 목록으로</a></li>
+    </ul>
+  </main>
+</BaseLayout>
+
+<style>
+  .notfound {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 56px 40px;
+  }
+  .notfound h1 {
+    margin: 0 0 16px;
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 10px;
+  }
+  .notfound__links {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    display: flex;
+    gap: 20px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .notfound__links a:hover {
+    background: var(--hover);
+  }
+  @media (max-width: 760px) {
+    .notfound {
+      padding: 40px 20px;
+    }
+  }
+</style>

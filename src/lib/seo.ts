@@ -34,6 +34,11 @@ export function robotsContent(opts: { noindex?: boolean; siteUrl?: string }): st
   return noindex || isPlaceholderUrl(siteUrl) ? 'noindex, follow' : null;
 }
 
+export function robotsTxt(siteUrl: string): string {
+  const base = siteUrl.replace(/\/+$/, '');
+  return `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap-index.xml\n`;
+}
+
 /** <script type="application/ld+json"> 안에 안전하게 넣을 문자열. `<`를 이스케이프한다. */
 export function jsonLdString(obj: unknown): string {
   return JSON.stringify(obj).replace(/</g, '\\u003c');

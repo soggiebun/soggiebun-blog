@@ -11,6 +11,7 @@ Astro 정적 사이트로 만든 개발 블로그예요. 글은 MDX 파일 하�
 5. [배포 (Cloudflare Pages)](#배포-cloudflare-pages)
 6. [서브도메인 연결](#서브도메인-연결)
 7. [댓글 (giscus)](#댓글-giscus)
+8. [검색 노출](#검색-노출)
 
 ## 시작하기
 
@@ -119,3 +120,49 @@ GitHub 공개 저장소를 Cloudflare Pages에 연결하면 `main`에 푸시할 
 2. [giscus 앱](https://github.com/apps/giscus)을 저장소에 설치해요.
 3. Discussions에 `Announcements` 형식의 카테고리를 만듭니다(답글은 독자도 달 수 있고 새 글은 저장소 주인만 만들 수 있어요).
 4. [giscus.app](https://giscus.app)에서 저장소와 카테고리를 고르고(매핑은 `pathname`) 나온 `repo`, `repoId`, `category`, `categoryId`를 `src/site.config.ts`의 `giscus`에 넣습니다.
+
+## 검색 노출
+
+검색에 잘 잡히게 하려고 사이트가 자동으로 해 주는 것(사이트맵, RSS, `robots.txt`, 글 메타 정보, 404 페이지)은 이미 들어 있어요. 직접 챙길 것만 적습니다.
+
+### 글 쓸 때
+
+[글 쓰는 법](#글-쓰는-법)의 규칙이 곧 검색 규칙이에요. 특히 파일 이름(영어 소문자·하이픈, 주소가 됨), `description`(80자 안팎 권장, 160자 상한), 본문 `##`부터 시작(`#` 금지)을 지켜 주세요. 본문 이미지에는 `alt`를 꼭 쓰세요.
+
+### 도메인을 연결하면
+
+- `src/site.config.ts`의 `url`을 실제 주소로 고치고 다시 배포하세요. 고치기 전에는 모든 페이지가 `noindex`라 검색에 나오지 않아요.
+- `*.pages.dev` 주소는 `public/_headers`의 규칙으로 `X-Robots-Tag: noindex`가 붙어서 검색에 중복으로 잡히지 않아요.
+- (선택) Cloudflare Bulk Redirects로 `pages.dev` 주소를 실제 도메인으로 301 리다이렉트할 수 있어요.
+
+### 검색엔진 등록 (배포·도메인 연결 뒤, 직접)
+
+**1. 배포 확인**
+
+- 실제 도메인의 페이지 소스에 `noindex`가 없고 canonical이 실제 도메인인지 확인해요.
+- `https://<도메인>/robots.txt`, `/sitemap-index.xml`, `/rss.xml`이 열리는지 확인해요.
+- `curl -I https://<프로젝트>.pages.dev/` 응답 헤더에 `X-Robots-Tag: noindex`가 있는지 확인해요.
+- `https://<도메인>/no-such-page/`가 404로 나오는지 확인해요.
+
+**2. Google Search Console**
+
+1. 속성을 추가해요. DNS를 직접 관리한다면 **도메인 속성**(DNS TXT 레코드)을 권장해요. 나중에 다른 서브도메인도 같이 보입니다. 아니면 URL 접두어 속성 + HTML 태그 방식으로 받은 `content` 값을 `src/site.config.ts`의 `SITE.verification.google`에 넣고 배포하세요.
+2. Sitemaps 메뉴에 `sitemap-index.xml`을 제출해요.
+3. URL 검사로 홈과 글 1편에 "색인 생성 요청"을 해요.
+4. [리치 결과 테스트](https://search.google.com/test/rich-results)에 글 1편을 넣어 BlogPosting·BreadcrumbList가 오류 없이 읽히는지 확인해요.
+
+**3. 네이버 서치어드바이저** ([searchadvisor.naver.com](https://searchadvisor.naver.com))
+
+1. 웹마스터 도구 → 사이트 등록에 `https://<서브도메인>`을 입력해요. 소유 확인은 **HTML 태그** 방식으로, 받은 `content` 값을 `SITE.verification.naver`에 넣고 배포한 뒤 확인하세요.
+2. 요청 → 사이트맵 제출에 `https://<도메인>/sitemap-index.xml`을 넣어요. 오류가 나면 `sitemap-0.xml`을 직접 제출하세요.
+3. 요청 → RSS 제출에 `https://<도메인>/rss.xml`을 넣어요.
+4. 검증 → robots.txt에서 수집 허용을 확인하고, 웹 페이지 최적화로 글 1편을 점검해요.
+5. (선택) 새 글을 올린 직후 빨리 반영하고 싶으면 요청 → 웹 페이지 수집에 글 주소를 넣어요.
+
+**4. 2~4주 뒤 점검**
+
+- 구글 `site:<도메인>`, 네이버 웹문서 탭 `site:<도메인>`으로 색인을 확인해요.
+- Search Console 페이지 색인 보고서에 "크롤링됨 - 현재 색인이 생성되지 않음"이나 "중복" 항목이 있으면 해당 주소를 확인하세요.
+- PageSpeed Insights로 글 1편의 모바일 점수를 확인해요.
+
+**5. (선택)** Bing 웹마스터 도구(Search Console에서 가져오기), Daum 웹마스터도구에도 등록할 수 있어요.
