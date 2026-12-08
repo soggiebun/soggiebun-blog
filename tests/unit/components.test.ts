@@ -1,0 +1,34 @@
+import { describe, it, expect } from 'vitest';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import TopicColumns from '../../src/components/TopicColumns.astro';
+import type { PostMeta } from '../../src/lib/posts';
+
+const post: PostMeta = {
+  slug: 'a-post',
+  title: '공부 글',
+  description: 'd',
+  topic: 'study',
+  date: new Date('2026-11-28T00:00:00+09:00'),
+  featured: false,
+  draft: false,
+  readingMinutes: 5,
+};
+
+describe('TopicColumns', () => {
+  it('글이 없는 주제 칸에 "아직 글이 없어요"와 0이 보인다', async () => {
+    const c = await AstroContainer.create();
+    const html = await c.renderToString(TopicColumns, {
+      props: {
+        byTopic: { study: [post], devlog: [], translation: [], essay: [] },
+        counts: { study: 1, devlog: 0, translation: 0, essay: 0 },
+      },
+    });
+    const essay = html.slice(html.indexOf('data-topic="essay"'));
+    expect(essay).toContain('아직 글이 없어요');
+    expect(essay).toMatch(/>\s*0\s*</);
+    expect(html).toContain('datetime="2026-11-28T00:00:00+09:00"');
+    expect(html).toContain('>11.28</time> · 5 min');
+    expect(html).toContain('href="/posts/a-post/"');
+    expect(html.indexOf('data-topic="study"')).toBeLessThan(html.indexOf('data-topic="essay"'));
+  });
+});

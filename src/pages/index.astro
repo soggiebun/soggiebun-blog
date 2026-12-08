@@ -1,10 +1,67 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE } from '../site.config';
+import LeadPost from '../components/LeadPost.astro';
+import SeriesBand from '../components/SeriesBand.astro';
+import TopicColumns from '../components/TopicColumns.astro';
+import { getPosts, getSeries } from '../lib/content';
+import { countByTopic, latestByTopic, pickActiveSeries, pickLead } from '../lib/posts';
+import { websiteJsonLd } from '../lib/seo';
+
+const posts = await getPosts();
+const series = await getSeries();
+const lead = pickLead(posts);
+const active = pickActiveSeries(series, posts);
+const byTopic = latestByTopic(posts, 3);
+const counts = countByTopic(posts);
 ---
 
-<BaseLayout>
-  <main>
-    <p>{SITE.description}</p>
+<BaseLayout jsonLd={websiteJsonLd()}>
+  <main class="home">
+    {lead && <LeadPost post={lead} />}
+    {active && <SeriesBand series={active.series} posts={active.posts} />}
+    <div class="home__sec">
+      <h2>주제별 최신 글</h2>
+      <a href="/posts/">전체 {posts.length}편 보기 →</a>
+    </div>
+    <TopicColumns byTopic={byTopic} counts={counts} />
   </main>
 </BaseLayout>
+
+<style>
+  .home {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 40px 40px;
+  }
+  .home__sec {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--ink);
+    padding: 36px 0 10px;
+  }
+  .home__sec h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .home__sec a {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+  }
+  .home__sec a:hover {
+    background: var(--hover);
+  }
+  @media (max-width: 760px) {
+    .home {
+      padding: 0 20px 32px;
+    }
+    .home__sec h2 {
+      font-size: 22px;
+    }
+  }
+</style>

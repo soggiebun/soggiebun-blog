@@ -1,0 +1,86 @@
+---
+import Cover from './Cover.astro';
+import TopicPill from './TopicPill.astro';
+import { coverText, type PostMeta } from '../lib/posts';
+import { formatDate, toKstIso } from '../lib/format';
+import { postPath } from '../lib/urls';
+
+export interface Props {
+  post: PostMeta;
+}
+
+const { post } = Astro.props;
+const href = postPath(post.slug);
+---
+
+<section class="lead" data-section="lead" aria-label="대표 글">
+  <a class="lead__cover" href={href} tabindex="-1" aria-hidden="true">
+    <Cover topic={post.topic} text={coverText(post)} size="lead" />
+  </a>
+  <div class="lead__body">
+    <TopicPill topic={post.topic} />
+    <h2 class="lead__title"><a href={href}>{post.title}</a></h2>
+    <p class="lead__desc">{post.description}</p>
+    <p class="lead__meta">
+      <time datetime={toKstIso(post.date)}>{formatDate(post.date, 'long')}</time> · {post.readingMinutes} min read
+    </p>
+  </div>
+</section>
+
+<style>
+  .lead {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    border-bottom: 1px solid var(--ink);
+  }
+  .lead__cover {
+    display: block;
+    text-decoration: none;
+  }
+  .lead__cover :global(.cover--lead) {
+    height: 100%;
+    min-height: 330px;
+  }
+  .lead__body {
+    padding: 30px 0 30px 34px;
+  }
+  .lead__title {
+    font-family: var(--serif);
+    font-size: clamp(26px, 3vw, 40px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    margin: 14px 0;
+    word-break: keep-all;
+  }
+  .lead__title a {
+    text-decoration: none;
+  }
+  .lead__title a:hover {
+    background: var(--hover);
+  }
+  .lead__desc {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #333;
+  }
+  .lead__meta {
+    margin: 18px 0 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #666;
+  }
+  @media (max-width: 760px) {
+    .lead {
+      grid-template-columns: 1fr;
+    }
+    .lead__cover :global(.cover--lead) {
+      min-height: 220px;
+    }
+    .lead__body {
+      padding: 22px 0;
+    }
+  }
+</style>

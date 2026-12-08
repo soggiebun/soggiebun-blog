@@ -1,0 +1,137 @@
+---
+import { formatDate, toKstIso } from '../lib/format';
+import { postPath, seriesPath } from '../lib/urls';
+import type { PostMeta, SeriesMeta } from '../lib/posts';
+
+export interface Props {
+  series: SeriesMeta;
+  posts: PostMeta[];
+}
+
+const { series, posts } = Astro.props;
+---
+
+<section class="band" data-section="series" aria-label="진행 중인 시리즈">
+  <div class="band__head">
+    <span class="band__count">Series · {posts.length}편</span>
+    <h2 class="band__title"><a href={seriesPath(series.slug)}>{series.title}</a></h2>
+    <p class="band__desc">{series.description}</p>
+  </div>
+  <ol class="band__list">
+    {
+      posts.map((p, i) => (
+        <li>
+          <span class="band__no">{String(i + 1).padStart(2, '0')}</span>
+          <a class="band__post" href={postPath(p.slug)}>{p.title}</a>
+          <time class="band__date" datetime={toKstIso(p.date)}>{formatDate(p.date, 'long')}</time>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .band {
+    background: var(--ink);
+    color: var(--paper);
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+  }
+  .band__head {
+    padding: 26px;
+    border-right: 1px solid rgba(255, 247, 244, 0.2);
+  }
+  .band__count,
+  .band__date {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    opacity: 0.6;
+  }
+  .band__title {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 10px 0 0;
+    word-break: keep-all;
+  }
+  .band__title a {
+    text-decoration: none;
+  }
+  .band__title a:hover,
+  .band__post:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .band__desc {
+    margin: 10px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255, 247, 244, 0.7);
+  }
+  .band__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+  .band__list li {
+    padding: 26px;
+    border-right: 1px solid rgba(255, 247, 244, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .band__list li:last-child {
+    border-right: 0;
+  }
+  .band__no {
+    font-family: var(--serif);
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    opacity: 0.4;
+  }
+  .band__post {
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.4;
+    text-decoration: none;
+    word-break: keep-all;
+    align-self: flex-start;
+  }
+  @media (max-width: 760px) {
+    .band {
+      grid-template-columns: 1fr;
+    }
+    .band__head {
+      border-right: 0;
+      border-bottom: 1px solid rgba(255, 247, 244, 0.2);
+    }
+    .band__list {
+      grid-template-columns: 1fr;
+    }
+    .band__list li {
+      border-right: 0;
+      border-bottom: 1px solid rgba(255, 247, 244, 0.2);
+      flex-direction: row;
+      align-items: baseline;
+      gap: 14px;
+      padding: 16px 26px;
+    }
+    .band__list li:last-child {
+      border-bottom: 0;
+    }
+    .band__no {
+      font-size: 24px;
+    }
+    .band__date {
+      margin-left: auto;
+      white-space: nowrap;
+    }
+  }
+</style>

@@ -1,0 +1,147 @@
+---
+import TopicPill from './TopicPill.astro';
+import { TOPICS, type TopicId } from '../lib/topics';
+import type { PostMeta } from '../lib/posts';
+import { formatDate, toKstIso } from '../lib/format';
+import { postPath, topicPath } from '../lib/urls';
+
+export interface Props {
+  byTopic: Record<TopicId, PostMeta[]>;
+  counts: Record<TopicId, number>;
+}
+
+const { byTopic, counts } = Astro.props;
+---
+
+<div class="cols" data-section="topics">
+  {
+    TOPICS.map((t) => (
+      <div class="col" data-topic={t.id}>
+        <div class="col__top">
+          <TopicPill topic={t.id} />
+          <span class="col__count">{counts[t.id]}</span>
+        </div>
+        {byTopic[t.id].length === 0 ? (
+          <p class="col__empty">아직 글이 없어요</p>
+        ) : (
+          <ul class="col__list">
+            {byTopic[t.id].map((p) => (
+              <li>
+                <a class="col__title" href={postPath(p.slug)}>{p.title}</a>
+                <span class="col__meta">
+                  <time datetime={toKstIso(p.date)}>{formatDate(p.date, 'md')}</time> · {p.readingMinutes} min
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <a class="col__more" href={topicPath(t.id)}>{t.label} 전체 →</a>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .col {
+    padding: 18px 20px 8px;
+    border-right: 1px solid var(--rule);
+  }
+  .col:first-child {
+    padding-left: 0;
+  }
+  .col:last-child {
+    border-right: 0;
+    padding-right: 0;
+  }
+  .col__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .col__count,
+  .col__meta,
+  .col__more {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .col__count {
+    color: #777;
+  }
+  .col__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .col__list li {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .col__title {
+    display: block;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    word-break: keep-all;
+  }
+  .col__title:hover {
+    background: var(--hover);
+  }
+  .col__meta {
+    display: block;
+    margin-top: 6px;
+    color: #777;
+  }
+  .col__empty {
+    margin: 0;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 14px;
+    color: #777;
+  }
+  .col__more {
+    display: block;
+    padding: 12px 0;
+    color: #444;
+    text-decoration: none;
+  }
+  .col__more:hover {
+    background: var(--hover);
+  }
+  @media (max-width: 900px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+    .col:nth-child(2) {
+      border-right: 0;
+      padding-right: 0;
+    }
+    .col:nth-child(3) {
+      padding-left: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+    .col,
+    .col:first-child,
+    .col:last-child,
+    .col:nth-child(2),
+    .col:nth-child(3) {
+      padding: 18px 0 8px;
+      border-right: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .col:last-child {
+      border-bottom: 0;
+    }
+  }
+</style>
