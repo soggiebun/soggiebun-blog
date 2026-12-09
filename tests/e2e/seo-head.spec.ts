@@ -40,11 +40,18 @@ test('검색엔진 확인 메타: SITE.verification 값이 있을 때만 나온�
   }
 });
 
-test('파비콘 link가 SVG를 가리키고 파일이 받아진다', async ({ page, request }) => {
+test('파비콘 link들이 캐릭터 이미지 파일을 가리키고 받아진다', async ({ page, request }) => {
   await page.goto('/');
-  const icon = page.locator('link[rel="icon"][type="image/svg+xml"]');
-  await expect(icon).toHaveAttribute('href', '/favicon.svg');
-  const res = await request.get('/favicon.svg');
-  expect(res.status()).toBe(200);
-  expect(await res.text()).toContain('#fff7f4');
+  const cases = [
+    ['link[rel="icon"][sizes="48x48"]', '/favicon.ico'],
+    ['link[rel="icon"][type="image/png"]', '/favicon.png'],
+    ['link[rel="apple-touch-icon"]', '/apple-touch-icon.png'],
+  ] as const;
+  for (const [selector, href] of cases) {
+    await expect(page.locator(selector)).toHaveAttribute('href', href);
+    const res = await request.get(href);
+    expect(res.status()).toBe(200);
+    expect((await res.body()).length).toBeGreaterThan(0);
+  }
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveCount(0);
 });
