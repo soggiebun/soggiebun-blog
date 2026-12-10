@@ -14,15 +14,21 @@ background: false
 
 ## 절차
 
-1. 4321 포트가 LISTEN인지 확인한다(`netstat -ano | grep :4321`). 점유 중이면 e2e를 `E2E_PORT=4400`으로 돌린다.
+1. 4321이 LISTENING인지 확인한다(`netstat -ano | grep LISTENING | grep ':4321 '`). 점유 중이면 e2e를 `E2E_PORT=4400`으로 돌린다. Bash 형식은 `E2E_PORT=4400 npm run test:e2e`, PowerShell 형식은 `$env:E2E_PORT=4400; npm run test:e2e`.
 2. 범위에 따라 돌린다.
    - basic: `npm test`, `npx tsc --noEmit`, `npx playwright test <관련 spec>`
    - full: `npm test`, `npx tsc --noEmit`, `npm run test:e2e` (build 포함)
-3. 캡처를 요청받으면 `scripts/shot.mjs`로 찍는다.
-   - 서버가 필요하면 4321에 응답이 오는지 먼저 본다(`curl -s -o /dev/null http://127.0.0.1:4321/`).
-     - 응답이 오면 이 프로젝트 dev 서버로 보고 그대로 쓴다. 종료하지 않는다.
-     - 응답이 없으면 `npx astro dev --host 127.0.0.1`을 백그라운드로 띄우고 PID를 기록한다. 끝나면 그 PID만 끈다.
-   - 예: `node scripts/shot.mjs http://127.0.0.1:4321 posts/a/ --selector ".post-title" --widths 375,1280`
+3. 캡처를 요청받으면 `scripts/shot.mjs`로 찍는다. 서버가 필요하면 아래 절차로 확인한다.
+
+dev 서버 확인(verifier·design-researcher 공통 문구):
+- 4321 점유는 LISTENING만 본다. `netstat -ano | grep LISTENING | grep ':4321 '`로 PID를 얻고, `powershell -NoProfile -Command "(Get-CimInstance Win32_Process -Filter 'ProcessId=<pid>').CommandLine"`로 명령줄을 본다.
+- 명령줄에 이 저장소 경로(soggiebun-blog)와 `astro dev`(또는 `astro.js dev`·`astro.mjs dev`)가 모두 있을 때만 재사용한다. 종료하지 않는다.
+- 다른 폴더 서버이거나 preview면 종료하지 말고 `npx astro dev --host 127.0.0.1 --port 4380`으로 띄운다(다른 프로젝트라 lock 충돌 없음). 이 프로젝트 서버가 없으면 4321로 띄운다.
+- 띄운 직후 netstat LISTENING으로 Windows PID를 얻는다(`$!`나 task id를 PID로 쓰지 않는다).
+- 응답 확인은 `curl -s -o /dev/null -w '%{http_code}' http://localhost:<port>/`(127.0.0.1이 아닌 localhost; ::1 바인딩 대응).
+- 끌 때는 `taskkill //PID <pid> //T //F`(Git Bash, 트리째). 자기가 띄운 PID만 끈다.
+
+캡처 예: `node scripts/shot.mjs http://localhost:<port> posts/a/ --selector ".post-title" --widths 375,1280`
    - path는 앞 슬래시 없이 쓴다. Git Bash가 `/`로 시작하는 인자를 Windows 경로로 바꾼다. 홈이면 path를 생략한다.
    - 결과 PNG는 `test-results/shots/`에 생긴다. 직접 Read해서 의도와 비교한다.
 

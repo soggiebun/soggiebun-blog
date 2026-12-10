@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..700&family=DM+Mono:wght@400;500&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css');
 /* src/styles/tokens.css가 바뀌면 이 파일도 같이 고친다 */
 :root {
   --paper: #fff7f4;

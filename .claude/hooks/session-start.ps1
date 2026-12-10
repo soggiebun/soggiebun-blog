@@ -1,5 +1,12 @@
 ﻿[Console]::OutputEncoding = [Text.Encoding]::UTF8
 try {
+    $source = ''
+    try {
+        if ([Console]::IsInputRedirected) {
+            $raw = [Console]::In.ReadToEnd()
+            if (-not [string]::IsNullOrWhiteSpace($raw)) { $source = [string](($raw | ConvertFrom-Json).source) }
+        }
+    } catch { }
     $branch = (git rev-parse --abbrev-ref HEAD 2>$null)
     $count = (git status --short 2>$null | Measure-Object).Count
     Write-Output "[세션 시작] 브랜치 $branch · 미커밋 ${count}개"
@@ -13,6 +20,9 @@ try {
         if (-not [string]::IsNullOrWhiteSpace($cmd)) {
             if ($cmd.Length -gt 120) { $cmd = $cmd.Substring(0, 120) }
             Write-Output "⚠ 4321 사용 중: PID $procId $cmd"
+            Write-Output '  e2e는 E2E_PORT=4400으로 돌리세요.'
+        } else {
+            Write-Output "⚠ 4321 사용 중: PID $procId (명령줄 확인 불가)"
             Write-Output '  e2e는 E2E_PORT=4400으로 돌리세요.'
         }
     }
@@ -31,6 +41,6 @@ try {
         }
     }
     if (-not $goal) { $goal = '새 작업 대기' }
-    & (Join-Path $PSScriptRoot 'set-title.ps1') -Summary $goal
+    if ($source -ne 'compact') { & (Join-Path $PSScriptRoot 'set-title.ps1') -Summary $goal }
 } catch { }
 exit 0

@@ -14,6 +14,7 @@
     "allow": [
       "Bash(npm test*)", "Bash(npm run build*)", "Bash(npm run test:e2e*)",
       "Bash(npx vitest run*)", "Bash(npx playwright test*)", "Bash(npx tsc --noEmit*)",
+      "Bash(E2E_PORT=4400 npm run test:e2e*)", "Bash(E2E_PORT=4400 npx playwright test*)",
       "Bash(node scripts/shot.mjs*)",
       "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/set-title.ps1*)",
       "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)"

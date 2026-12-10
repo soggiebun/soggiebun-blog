@@ -9,7 +9,7 @@ Astro 블로그. 한국어로 답한다.
 - `npm run build`: 빌드 + pagefind 색인
 - e2e (빌드 후 preview를 직접 띄운다)
   - 4321이 비어 있으면 `npm run test:e2e`
-  - 점유돼 있으면 `$env:E2E_PORT=4400; npm run test:e2e`
+  - 점유돼 있으면 `$env:E2E_PORT=4400; npm run test:e2e` (PowerShell) 또는 `E2E_PORT=4400 npm run test:e2e` (Bash)
 - dev 서버는 `http://127.0.0.1:4321`. 확인이 끝나면 바로 끈다(메모리 부족 이력).
   - 이미 이 프로젝트 dev 서버가 떠 있으면 재사용한다. 내가 띄운 것만 끈다.
   - 포트를 점유한 프로세스는 묻지 않고 종료하지 않는다.
@@ -41,7 +41,8 @@ Astro 블로그. 한국어로 답한다.
 - 작업 한 건 = 세션 하나. 끝나면 `/commit` → `/clear`
 - 컨텍스트가 40% 안팎(statusline ⚠)이면 `/handoff` → `/clear`
 - 메인 세션은 캡처 PNG를 직접 읽지 않는다. 확인은 `verifier`에게 맡긴다.
-- 상태가 바뀌면(시작·선택 대기·검증·완료) `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/set-title.ps1 -Summary "<요약>"`을 실행한다. 서브에이전트는 이 명령을 실행하지 않는다.
+- "이어서 해줘"를 받으면 `.claude/handoff.md` 전체를 읽는다.
+- 상태가 바뀌면(시작·선택 대기·검증·완료) Bash 도구로(권한 허용 규칙이 Bash 기준) `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/set-title.ps1 -Summary "<요약>"`을 실행한다. 서브에이전트는 이 명령을 실행하지 않는다.
 - 디자인 시안은 기존 컴포넌트 수정이면 로컬 미리보기(`/variants/<name>/`), 새 레이아웃이면 아티팩트로 만든다. 둘 다 `design-researcher`가 맡는다.
 
 ## 건드리지 않을 것

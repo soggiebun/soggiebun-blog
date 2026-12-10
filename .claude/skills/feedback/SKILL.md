@@ -29,12 +29,13 @@ Orca Design Feedback 블록을 붙여넣었거나 한 줄 요청이다. 인자�
 `design-researcher` 에이전트를 부른다. 입력은 자유 텍스트다.
 `방식: local|artifact, 대상: <컴포넌트/영역>, 요구: <피드백 원문>, 레퍼런스 필요: yes|no`
 
-돌아온 `보기:` 주소(local은 `http://127.0.0.1:4321/variants/<name>/`)와 A/B/C 한 줄 요지를 사용자에게 전한다.
+돌아온 `보기:` 주소(local은 `http://localhost:<port>/variants/<name>/`)와 A/B/C 한 줄 요지를 사용자에게 전한다.
 탭 이름을 `시안 선택 대기`로 바꾸고 선택을 기다린다.
 
 고른 뒤 정리한다.
 - local이면 `src/pages/variants/<name>.astro`를 지운다.
-- 반환의 `서버:` 줄이 `새로 띄움 PID <n>`일 때만 그 PID를 끈다(PID로 지정해서). `재사용`이면 사용자의 서버이니 그대로 둔다. 4321의 다른 프로세스는 절대 끄지 않는다.
+- 반환의 `서버:` 줄이 `새로 띄움 PID <n>`일 때만 그 PID를 끈다. `재사용`이면 사용자의 서버이니 그대로 둔다. 4321의 다른 프로세스는 절대 끄지 않는다.
+- PID 규칙: 띄운 직후 netstat LISTENING으로 Windows PID를 얻는다(`$!`나 task id를 PID로 쓰지 않는다). 끌 때는 `taskkill //PID <pid> //T //F`(Git Bash, 트리째). 자기가 띄운 PID만 끈다.
 
 ## 5. 적용
 
