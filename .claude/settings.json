@@ -1,0 +1,23 @@
+{
+  "extraKnownMarketplaces": {
+    "superpowers-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "obra/superpowers-marketplace"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "superpowers@superpowers-marketplace": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npm test*)", "Bash(npm run build*)", "Bash(npm run test:e2e*)",
+      "Bash(npx vitest run*)", "Bash(npx playwright test*)", "Bash(npx tsc --noEmit*)",
+      "Bash(node scripts/shot.mjs*)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/set-title.ps1*)",
+      "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)"
+    ]
+  },
+  "env": { "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "50" }
+}
