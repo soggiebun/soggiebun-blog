@@ -13,9 +13,11 @@ for (let i = 0; i < args.length; i++) {
   else positional.push(args[i]);
 }
 
-const [baseUrl, path] = positional;
-if (!baseUrl || !path || widths.length === 0) {
-  console.error('사용법: node scripts/shot.mjs <baseUrl> <path> [--selector <css>] [--widths 375,1280]');
+const [baseUrl, rawPath = '/'] = positional;
+const path = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+if (!baseUrl || widths.length === 0) {
+  // Git Bash는 앞 슬래시 인자를 경로로 바꾸므로, 앞 슬래시 없이 posts/a/ 형태로 넘기거나 path를 생략한다.
+  console.error('사용법: node scripts/shot.mjs <baseUrl> [path] [--selector <css>] [--widths 375,1280]');
   process.exit(1);
 }
 
