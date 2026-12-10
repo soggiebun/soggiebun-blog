@@ -24,8 +24,8 @@ try {
         $text = ($lines -join '').Trim()
         if ($text.Length -gt 0) {
             Write-Output '[인계 메모]'
-            $lines | Select-Object -First 10 | ForEach-Object { Write-Output $_ }
-            if ($lines.Count -gt 10) { Write-Output '(이하 생략: .claude/handoff.md)' }
+            $lines | Select-Object -First 6 | ForEach-Object { Write-Output $_ }
+            if ($lines.Count -gt 6) { Write-Output '(이하 생략: .claude/handoff.md)' }
             $g = $lines | Where-Object { $_ -match '^목표:\s*(.+)$' } | Select-Object -First 1
             if ($g) { $goal = ($g -replace '^목표:\s*', '').Trim() }
         }
