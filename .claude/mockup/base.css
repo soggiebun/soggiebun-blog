@@ -1,0 +1,60 @@
+/* src/styles/tokens.css가 바뀌면 이 파일도 같이 고친다 */
+:root {
+  --paper: #fff7f4;
+  --ink: #121212;
+  --rule: rgba(18, 18, 18, 0.2);
+  --hover: #f2cf6b;
+
+  --serif: 'Literata', 'SUIT Variable', serif;
+  --mono: 'DM Mono', 'SUIT Variable', monospace;
+  --sans: 'SUIT Variable', sans-serif;
+
+  /* study */
+  --topic-study-cover-bg: #2f3a8f;
+  --topic-study-cover-fg: #dcdff4;
+  --topic-study-pill-bg: #dcdff4;
+  --topic-study-pill-fg: #2f3a8f;
+  --topic-study-dot: #2f3a8f;
+
+  /* devlog */
+  --topic-devlog-cover-bg: #d9381e;
+  --topic-devlog-cover-fg: #fbe3dc;
+  --topic-devlog-pill-bg: #fbe3dc;
+  --topic-devlog-pill-fg: #d9381e;
+  --topic-devlog-dot: #d9381e;
+
+  /* translation */
+  --topic-translation-cover-bg: #0f3d30;
+  --topic-translation-cover-fg: #cfe3dc;
+  --topic-translation-pill-bg: #cfe3dc;
+  --topic-translation-pill-fg: #0f3d30;
+  --topic-translation-dot: #0f3d30;
+
+  /* essay */
+  --topic-essay-cover-bg: #f2cf6b;
+  --topic-essay-cover-fg: #4a3808;
+  --topic-essay-pill-bg: #f2cf6b;
+  --topic-essay-pill-fg: #4a3808;
+  --topic-essay-dot: #4a3808;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--hover);
+}
