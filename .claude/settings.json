@@ -20,6 +20,7 @@
     ]
   },
   "env": { "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "50" },
+  "statusLine": { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/statusline.mjs\"" },
   "hooks": {
     "SessionStart": [
       { "matcher": "startup|clear|compact",
