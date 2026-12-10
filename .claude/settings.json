@@ -19,5 +19,12 @@
       "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)"
     ]
   },
-  "env": { "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "50" }
+  "env": { "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "50" },
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup|clear|compact",
+        "hooks": [ { "type": "command",
+          "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.ps1\"" } ] }
+    ]
+  }
 }
