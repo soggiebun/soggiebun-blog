@@ -39,7 +39,7 @@ const topic = getTopic(post.topic);
           <p class="post__dek">{post.description}</p>
           {post.source && <SourceBox source={post.source} />}
           <div class="post__meta" data-testid="post-meta">
-            <time datetime={toKstIso(post.date)}>{formatDate(post.date, 'long')}</time>
+            <time datetime={toKstIso(post.date)}>{formatDate(post.date)}</time>
             <span>{post.readingMinutes} min read</span>
             {series && neighbors && <span>시리즈: {series.title} {neighbors.index}/{neighbors.total}</span>}
           </div>

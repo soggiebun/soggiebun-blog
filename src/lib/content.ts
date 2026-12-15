@@ -16,6 +16,7 @@ export async function getPosts(): Promise<PostMeta[]> {
       topic: d.topic,
       date: d.date,
       cover: d.cover,
+      thumbnail: d.thumbnail,
       series: d.series?.id,
       seriesOrder: d.seriesOrder,
       featured: d.featured,

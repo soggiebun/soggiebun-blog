@@ -111,3 +111,13 @@ test('series 값이 있으면 그대로 둔다', () => {
   const r = schema.safeParse({ ...base, series: 'react-docs' });
   expect(r.success && r.data.series).toBe('react-docs');
 });
+
+test('thumbnail은 선택이고, 편집기가 남기는 빈 값(null, 빈 문자열)은 "없음"으로 본다', () => {
+  const ok = schema.safeParse({ ...base, thumbnail: '/images/posts/a/thumbnail.png' });
+  expect(ok.success && ok.data.thumbnail).toBe('/images/posts/a/thumbnail.png');
+  for (const empty of [null, '']) {
+    const r = schema.safeParse({ ...base, thumbnail: empty });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.thumbnail).toBeUndefined();
+  }
+});

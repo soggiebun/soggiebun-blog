@@ -19,6 +19,8 @@ export function postSchemaFor<S extends z.ZodTypeAny>(seriesRef: S) {
       topic: z.enum(['study', 'devlog', 'translation', 'essay']),
       date: z.coerce.date(),
       cover: z.string().optional(),
+      // 홈 대표 글 이미지. 편집기는 이미지를 지우면 null이나 빈 문자열을 남길 수 있어 "없음"으로 본다.
+      thumbnail: z.preprocess((v) => (v === null || v === '' ? undefined : v), z.string().optional()),
       // 편집기에서 시리즈 "없음"을 고르면 `series: ''`로 저장된다. 빈 문자열은 "없음"으로 본다.
       series: z.preprocess((v) => (v === '' ? undefined : v), seriesRef.optional()),
       seriesOrder: z.number().int().positive().optional(),

@@ -2,7 +2,7 @@ import { test, expect } from 'vitest';
 import {
   visiblePosts,
   sortByDateDesc,
-  pickLead,
+  pickLeads,
   latestByTopic,
   countByTopic,
   numberPosts,
@@ -19,14 +19,15 @@ import { make } from './helpers';
 
 const d = (md: string) => new Date(`2026-${md.replace('.', '-')}T00:00:00+09:00`);
 
-test('pickLead: featured 중 최신, 없으면 최신 글, 글이 없으면 null', () => {
-  const a = make({ featured: true, date: d('11.01') });
-  const b = make({ featured: true, date: d('11.20') });
-  const c = make({ date: d('12.05') });
-  expect(pickLead([a, b, c])).toBe(b);
-  const noFeatured = [a, b, c].map((p) => ({ ...p, featured: false }));
-  expect(pickLead(noFeatured)?.date).toEqual(d('12.05'));
-  expect(pickLead([])).toBeNull();
+test('pickLeads: featured 최신순 최대 5편, 없으면 최신 1편, 글이 없으면 빈 배열', () => {
+  const fs = ['11.01', '11.05', '11.10', '11.15', '11.20', '11.25'].map((md, i) =>
+    make({ slug: `f${i}`, featured: true, date: d(md) }),
+  );
+  const c = make({ slug: 'c', date: d('12.05') });
+  expect(pickLeads([...fs, c]).map((p) => p.slug)).toEqual(['f5', 'f4', 'f3', 'f2', 'f1']);
+  expect(pickLeads([fs[0], fs[1], c], 5).map((p) => p.slug)).toEqual(['f1', 'f0']);
+  expect(pickLeads([fs[0], c].map((p) => ({ ...p, featured: false }))).map((p) => p.slug)).toEqual(['c']);
+  expect(pickLeads([])).toEqual([]);
 });
 
 test('sortByDateDesc: 같은 날짜면 slug 오름차순', () => {

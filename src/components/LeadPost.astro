@@ -1,52 +1,78 @@
 ---
-import Cover from './Cover.astro';
 import TopicPill from './TopicPill.astro';
-import { coverText, type PostMeta } from '../lib/posts';
+import type { PostMeta } from '../lib/posts';
 import { formatDate, toKstIso } from '../lib/format';
 import { postPath } from '../lib/urls';
 
 export interface Props {
   post: PostMeta;
+  // 캐러셀 안의 슬라이드로 그릴 때만 넘긴다.
+  slide?: { index: number; total: number };
 }
 
-const { post } = Astro.props;
+const { post, slide } = Astro.props;
 const href = postPath(post.slug);
+// 썸네일이 있으면 왼쪽에 이미지, 없으면 글 박스가 전체 폭을 쓴다.
+const thumb = post.thumbnail;
+const Tag = slide ? 'article' : 'section';
+const rootAttrs = slide
+  ? {
+      'aria-roledescription': 'slide',
+      'aria-label': `${slide.index + 1} / ${slide.total}`,
+      'data-slide': String(slide.index),
+      ...(slide.index > 0 ? { inert: true } : {}),
+    }
+  : { 'data-section': 'lead', 'aria-label': '대표 글' };
 ---
 
-<section class="lead" data-section="lead" aria-label="대표 글">
-  <a class="lead__cover" href={href} tabindex="-1" aria-hidden="true">
-    <Cover topic={post.topic} text={coverText(post)} size="lead" />
-  </a>
+<Tag class:list={['lead', slide && 'lead--slide', thumb ? 'lead--thumb' : 'lead--text']} {...rootAttrs}>
+  {
+    thumb && (
+      <a class="lead__thumb" href={href} tabindex="-1" aria-hidden="true">
+        <img src={thumb} alt="" loading="eager" decoding="async" />
+      </a>
+    )
+  }
   <div class="lead__body">
-    <TopicPill topic={post.topic} />
+    <div class="lead__kicker">
+      <TopicPill topic={post.topic} />
+      <p class="lead__meta">
+        <time datetime={toKstIso(post.date)}>{formatDate(post.date)}</time> · {post.readingMinutes} min read
+      </p>
+    </div>
     <h2 class="lead__title"><a href={href}>{post.title}</a></h2>
     <p class="lead__desc">{post.description}</p>
-    <p class="lead__meta">
-      <time datetime={toKstIso(post.date)}>{formatDate(post.date, 'long')}</time> · {post.readingMinutes} min read
-    </p>
   </div>
-</section>
+</Tag>
 
 <style>
   .lead {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr;
     border-bottom: 1px solid var(--ink);
   }
-  .lead__cover {
-    display: block;
-    text-decoration: none;
+  .lead--slide {
+    border-bottom: 0;
   }
-  .lead__cover :global(.cover--lead) {
-    height: 100%;
+  .lead--thumb {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+  }
+  .lead__thumb {
+    display: block;
     min-height: 330px;
   }
-  .lead__body {
-    padding: 30px 0 30px 34px;
+  .lead__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .lead__kicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
   .lead__title {
     font-family: var(--serif);
-    font-size: clamp(26px, 3vw, 40px);
     font-weight: 800;
     line-height: 1.2;
     letter-spacing: -0.03em;
@@ -56,9 +82,6 @@ const href = postPath(post.slug);
   .lead__title a {
     text-decoration: none;
   }
-  .lead__title a:hover {
-    background: var(--hover);
-  }
   .lead__desc {
     margin: 0;
     font-size: 16px;
@@ -66,21 +89,54 @@ const href = postPath(post.slug);
     color: #333;
   }
   .lead__meta {
-    margin: 18px 0 0;
+    margin: 0;
     font-family: var(--mono);
     font-size: 11px;
     letter-spacing: 0.08em;
     color: #666;
   }
+
+  /* 썸네일 있음: 오른쪽 글 박스 */
+  .lead--thumb .lead__body {
+    padding: 30px 0 30px 34px;
+  }
+  .lead--thumb .lead__title {
+    font-size: clamp(26px, 3vw, 40px);
+  }
+
+  /* 썸네일 없음: 글 박스가 전체 폭 */
+  .lead--text .lead__body {
+    padding: 44px 0 40px;
+  }
+  .lead--text .lead__title {
+    max-width: 980px;
+    margin: 18px 0 24px;
+    font-size: clamp(30px, 4.4vw, 52px);
+    line-height: 1.15;
+  }
+  .lead--text .lead__desc {
+    max-width: 640px;
+    font-size: 17px;
+  }
+
   @media (max-width: 760px) {
-    .lead {
+    .lead--thumb {
       grid-template-columns: 1fr;
     }
-    .lead__cover :global(.cover--lead) {
+    .lead__thumb {
       min-height: 220px;
     }
-    .lead__body {
+    .lead--thumb .lead__body {
       padding: 22px 0;
+    }
+    .lead--text .lead__body {
+      padding: 28px 0 26px;
+    }
+    .lead--text .lead__title {
+      margin: 14px 0;
+    }
+    .lead--text .lead__desc {
+      font-size: 16px;
     }
   }
 </style>

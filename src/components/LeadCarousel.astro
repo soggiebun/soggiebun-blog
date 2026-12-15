@@ -1,0 +1,159 @@
+---
+import LeadPost from './LeadPost.astro';
+import type { PostMeta } from '../lib/posts';
+
+export interface Props {
+  posts: PostMeta[];
+}
+
+const { posts } = Astro.props;
+const total = posts.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+{total === 1 && <LeadPost post={posts[0]} />}
+{
+  total > 1 && (
+    <section class="lead-carousel" data-section="lead" aria-label="대표 글" aria-roledescription="carousel" data-lead-carousel>
+      <div class="lead-carousel__viewport">
+        <div class="lead-carousel__track" aria-live="off">
+          {posts.map((post, index) => (
+            <LeadPost post={post} slide={{ index, total }} />
+          ))}
+        </div>
+      </div>
+      <div class="lead-carousel__controls" hidden>
+        <div class="lead-carousel__pager">
+          {posts.map((_, i) => (
+            <button
+              type="button"
+              class="lead-carousel__dot"
+              data-go={i}
+              aria-label={`${i + 1}번째 대표 글로 이동`}
+              aria-current={i === 0 ? 'true' : 'false'}
+            />
+          ))}
+        </div>
+        <div class="lead-carousel__nav">
+          <span class="lead-carousel__pos">{pad(1)} / {pad(total)}</span>
+          <button type="button" class="lead-carousel__btn" data-prev aria-label="이전 대표 글">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
+          </button>
+          <button type="button" class="lead-carousel__btn" data-toggle aria-label="자동 넘김 일시정지">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+          </button>
+          <button type="button" class="lead-carousel__btn" data-next aria-label="다음 대표 글">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import { initLeadCarousel } from '../scripts/lead-carousel';
+  document.querySelectorAll<HTMLElement>('[data-lead-carousel]').forEach(initLeadCarousel);
+</script>
+
+<style>
+  .lead-carousel {
+    border-bottom: 1px solid var(--ink);
+  }
+  .lead-carousel__viewport {
+    overflow: hidden;
+  }
+  .lead-carousel__track {
+    display: flex;
+    align-items: stretch;
+    transition: transform 600ms ease;
+  }
+  .lead-carousel__track > :global(.lead--slide) {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .lead-carousel__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 4px 0 14px;
+  }
+  .lead-carousel__controls[hidden] {
+    display: none;
+  }
+  .lead-carousel__pager,
+  .lead-carousel__nav {
+    display: flex;
+    align-items: center;
+  }
+  .lead-carousel__dot {
+    /* 눌림 영역은 44px, 보이는 점은 9px */
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .lead-carousel__dot::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    box-sizing: border-box;
+    transform: translate(-50%, -50%);
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: transparent;
+  }
+  .lead-carousel__dot[aria-current='true']::before {
+    background: var(--ink);
+  }
+  .lead-carousel__pos {
+    margin-right: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #666;
+  }
+  .lead-carousel__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .lead-carousel__btn:hover {
+    color: var(--ink);
+    background: var(--hover);
+  }
+  .lead-carousel__dot:not([aria-current='true']):hover::before {
+    background: var(--hover);
+  }
+  .lead-carousel__dot:focus-visible,
+  .lead-carousel__btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lead-carousel__track {
+      transition: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .lead-carousel__controls {
+      justify-content: center;
+    }
+  }
+</style>

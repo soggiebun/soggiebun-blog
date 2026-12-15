@@ -11,6 +11,9 @@ export interface Props {
 }
 
 const { byTopic, counts } = Astro.props;
+// 칸마다 글 수가 달라도 "전체" 링크가 같은 줄에 오도록 가장 긴 칸 기준으로 빈 자리를 채운다.
+const slots = Math.max(1, ...TOPICS.map((t) => byTopic[t.id].length));
+const fillers = (n: number) => Array.from({ length: Math.max(0, slots - n) });
 ---
 
 <div class="cols" data-section="topics">
@@ -21,20 +24,21 @@ const { byTopic, counts } = Astro.props;
           <TopicPill topic={t.id} />
           <span class="col__count">{counts[t.id]}</span>
         </div>
-        {byTopic[t.id].length === 0 ? (
-          <p class="col__empty">아직 글이 없어요</p>
-        ) : (
-          <ul class="col__list">
-            {byTopic[t.id].map((p) => (
+        <ul class="col__list">
+          {byTopic[t.id].length === 0 ? (
+            <li class="col__empty">아직 글이 없어요</li>
+          ) : (
+            byTopic[t.id].map((p) => (
               <li>
-                <a class="col__title" href={postPath(p.slug)}>{p.title}</a>
+                <a class="col__title" href={postPath(p.slug)} title={p.title}>{p.title}</a>
                 <span class="col__meta">
-                  <time datetime={toKstIso(p.date)}>{formatDate(p.date, 'md')}</time> · {p.readingMinutes} min
+                  <time datetime={toKstIso(p.date)}>{formatDate(p.date)}</time> · {p.readingMinutes} min
                 </span>
               </li>
-            ))}
-          </ul>
-        )}
+            ))
+          )}
+          {fillers(Math.max(1, byTopic[t.id].length)).map(() => <li class="col__filler" aria-hidden="true" />)}
+        </ul>
         <a class="col__more" href={topicPath(t.id)}>{t.label} 전체 →</a>
       </div>
     ))
@@ -79,11 +83,23 @@ const { byTopic, counts } = Astro.props;
     padding: 0;
   }
   .col__list li {
+    /* 제목 2줄(15px × 1.45 × 2) + 간격 6px + 날짜 한 줄(11px × 1.5) */
+    box-sizing: content-box;
+    height: calc(15px * 1.45 * 2 + 6px + 11px * 1.5);
     padding: 13px 0;
     border-bottom: 1px solid var(--rule);
   }
+  .col__list li.col__filler {
+    border-bottom-color: transparent;
+  }
+  /* 칸끼리 구분선이 맞도록 제목은 2줄 높이로 고정하고 넘치면 말줄임 */
   .col__title {
-    display: block;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    height: 2.9em;
     font-weight: 700;
     font-size: 15px;
     line-height: 1.45;
@@ -91,18 +107,15 @@ const { byTopic, counts } = Astro.props;
     text-decoration: none;
     word-break: keep-all;
   }
-  .col__title:hover {
-    background: var(--hover);
-  }
   .col__meta {
     display: block;
+    height: 1.5em;
+    line-height: 1.5em;
+    white-space: nowrap;
     margin-top: 6px;
     color: #777;
   }
-  .col__empty {
-    margin: 0;
-    padding: 13px 0;
-    border-bottom: 1px solid var(--rule);
+  .col__list li.col__empty {
     font-size: 14px;
     color: #777;
   }
@@ -111,9 +124,6 @@ const { byTopic, counts } = Astro.props;
     padding: 12px 0;
     color: #444;
     text-decoration: none;
-  }
-  .col__more:hover {
-    background: var(--hover);
   }
   @media (max-width: 900px) {
     .cols {
@@ -130,6 +140,10 @@ const { byTopic, counts } = Astro.props;
   @media (max-width: 600px) {
     .cols {
       grid-template-columns: 1fr;
+    }
+    /* 한 칸씩 쌓이면 옆 칸과 맞출 일이 없으니 빈 자리를 숨긴다 */
+    .col__list li.col__filler {
+      display: none;
     }
     .col,
     .col:first-child,

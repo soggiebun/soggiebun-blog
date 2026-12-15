@@ -8,6 +8,7 @@ export type PostMeta = {
   topic: TopicId;
   date: Date;
   cover?: string;
+  thumbnail?: string;
   series?: string;
   seriesOrder?: number;
   featured: boolean;
@@ -37,9 +38,11 @@ export function sortByDateDesc(posts: PostMeta[]): PostMeta[] {
   );
 }
 
-export function pickLead(posts: PostMeta[]): PostMeta | null {
+/** 홈 대표 글: featured 글을 최신순으로 최대 max편, featured가 없으면 최신 1편, 글이 없으면 빈 배열. */
+export function pickLeads(posts: PostMeta[], max = 5): PostMeta[] {
   const sorted = sortByDateDesc(posts);
-  return sorted.find((p) => p.featured) ?? sorted[0] ?? null;
+  const featured = sorted.filter((p) => p.featured);
+  return featured.length > 0 ? featured.slice(0, max) : sorted.slice(0, 1);
 }
 
 export function latestByTopic(posts: PostMeta[], n = 3): Record<TopicId, PostMeta[]> {

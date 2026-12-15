@@ -1,16 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import LeadPost from '../components/LeadPost.astro';
+import LeadCarousel from '../components/LeadCarousel.astro';
 import SeriesBand from '../components/SeriesBand.astro';
 import TopicColumns from '../components/TopicColumns.astro';
 import { getPosts, getSeries } from '../lib/content';
-import { countByTopic, latestByTopic, pickActiveSeries, pickLead } from '../lib/posts';
+import { countByTopic, latestByTopic, pickActiveSeries, pickLeads } from '../lib/posts';
 import { websiteJsonLd } from '../lib/seo';
-import { postsPath } from '../lib/urls';
+import { postsPath, seriesIndexPath } from '../lib/urls';
 
 const posts = await getPosts();
 const series = await getSeries();
-const lead = pickLead(posts);
+const leads = pickLeads(posts);
 const active = pickActiveSeries(series, posts);
 const byTopic = latestByTopic(posts, 3);
 const counts = countByTopic(posts);
@@ -18,8 +18,18 @@ const counts = countByTopic(posts);
 
 <BaseLayout jsonLd={websiteJsonLd()}>
   <main class="home">
-    {lead && <LeadPost post={lead} />}
-    {active && <SeriesBand series={active.series} posts={active.posts} />}
+    <LeadCarousel posts={leads} />
+    {
+      active && (
+        <>
+          <div class="home__sec home__sec--series">
+            <h2>시리즈 글</h2>
+            <a href={seriesIndexPath()}>전체 시리즈 보기 →</a>
+          </div>
+          <SeriesBand series={active.series} posts={active.posts} />
+        </>
+      )
+    }
     <div class="home__sec">
       <h2>주제별 최신 글</h2>
       <a href={postsPath()}>전체 {posts.length}편 보기 →</a>
@@ -41,6 +51,9 @@ const counts = countByTopic(posts);
     border-bottom: 1px solid var(--ink);
     padding: 36px 0 10px;
   }
+  .home__sec--series + :global(.band) {
+    margin-top: 0;
+  }
   .home__sec h2 {
     margin: 0;
     font-family: var(--serif);
@@ -53,9 +66,6 @@ const counts = countByTopic(posts);
     font-size: 11px;
     letter-spacing: 0.08em;
     text-decoration: none;
-  }
-  .home__sec a:hover {
-    background: var(--hover);
   }
   @media (max-width: 760px) {
     .home {

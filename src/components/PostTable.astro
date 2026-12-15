@@ -32,7 +32,7 @@ const { rows } = Astro.props;
               <td class="c-topic"><TopicPill topic={p.topic} /></td>
               <td class="c-title"><a href={postPath(p.slug)}>{p.title}</a></td>
               <td class="c-date">
-                <time datetime={toKstIso(p.date)}>{formatDate(p.date, 'short')}</time>
+                <time datetime={toKstIso(p.date)}>{formatDate(p.date)}</time>
               </td>
             </tr>
           ))}
@@ -66,9 +66,6 @@ const { rows } = Astro.props;
     padding: 14px;
     border-bottom: 1px solid var(--rule);
     vertical-align: middle;
-  }
-  tbody tr:hover {
-    background: var(--hover);
   }
   .c-no {
     width: 56px;

@@ -65,6 +65,12 @@ export default config({
           description: '줄바꿈이 그대로 표지 이미지의 줄바꿈이 됩니다.',
           multiline: true,
         }),
+        // 홈 대표 글 칸에만 쓰인다. 비워 두면 대표 글이 이미지 없이 글만 전체 폭으로 보인다.
+        thumbnail: fields.image({
+          label: '썸네일 이미지',
+          description: '대표 글로 홈에 걸릴 때 왼쪽에 보입니다. 비워 두면 이미지 없이 글만 보여요.',
+          ...IMAGE_DIR,
+        }),
         series: fields.select({
           label: '시리즈',
           options: [{ label: '없음', value: '' }, ...seriesOptions(seriesYaml)],
