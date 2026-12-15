@@ -58,7 +58,13 @@ const nav = [
           ))}
           <li><button type="button" data-search-open>⌕ 검색</button></li>
           <li>
-            <a class="site-header__cta" href={SITE.threads} target="_blank" rel="noopener noreferrer">Threads ↗</a>
+            <a class="site-header__cta" href={SITE.threads} target="_blank" rel="noopener noreferrer">
+              Threads
+              <span class="site-header__arrow">
+                <span class="site-header__arrow-a">↗</span>
+                <span class="site-header__arrow-b" aria-hidden="true">↗</span>
+              </span>
+            </a>
           </li>
         </ul>
       </div>
@@ -97,21 +103,20 @@ const nav = [
     font-weight: 800;
     font-size: 30px;
     letter-spacing: -0.03em;
-    line-height: 0.95;
+    /* g 같은 내림 획까지 줄 상자 안에 들어오게 해 아래 태그라인과 겹치지 않게 한다 */
+    line-height: 1.2;
   }
   .site-header__logo a {
     text-decoration: none;
-  }
-  .site-header__brand {
-    line-height: 0.95;
   }
   .site-header__tagline {
     display: block;
     font-family: var(--mono);
     font-weight: 400;
     font-size: 11px;
+    line-height: 1.3;
     letter-spacing: 0.06em;
-    margin-top: 4px;
+    margin-top: 6px;
   }
   .site-header__links {
     border-top: 1px solid #000;
@@ -214,8 +219,6 @@ const nav = [
     cursor: pointer;
     white-space: nowrap;
   }
-  .site-header__menu a:hover,
-  .site-header__menu button:hover,
   .site-header__menu a.is-current {
     background: var(--hover);
   }
@@ -223,9 +226,39 @@ const nav = [
     background: #000;
     color: var(--paper);
   }
-  .site-header__menu a.site-header__cta:hover {
-    background: #000;
-    color: var(--hover);
+  .site-header__menu a.site-header__cta {
+    gap: 5px;
+  }
+  /* hover 시 화살표가 오른쪽 위로 빠져나가고, 새 화살표가 왼쪽 아래에서 들어온다 */
+  .site-header__arrow {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    width: 1em;
+    height: 1.2em;
+  }
+  .site-header__arrow > span {
+    position: absolute;
+    left: 0;
+    top: 0.1em;
+    line-height: 1;
+    transition: transform 0.3s ease;
+  }
+  .site-header__arrow-b {
+    transform: translate(-120%, 120%);
+  }
+  .site-header__cta:hover .site-header__arrow-a,
+  .site-header__cta:focus-visible .site-header__arrow-a {
+    transform: translate(120%, -120%);
+  }
+  .site-header__cta:hover .site-header__arrow-b,
+  .site-header__cta:focus-visible .site-header__arrow-b {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-header__arrow > span {
+      transition: none;
+    }
   }
   .site-header a:focus-visible,
   .site-header button:focus-visible {

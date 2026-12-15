@@ -124,3 +124,11 @@ test('로고는 첫 화면에서만 h1이다', async ({ page }) => {
   await page.goto('/posts/');
   await expect(page.locator('header h1')).toHaveCount(0);
 });
+
+test('태그라인은 로고 글자 아래에 겹치지 않게 놓인다', async ({ page }) => {
+  await page.goto('/');
+  const logo = await page.locator('header .site-header__logo').boundingBox();
+  const tagline = await page.locator('header .site-header__tagline').boundingBox();
+  expect(logo && tagline).toBeTruthy();
+  expect(tagline!.y).toBeGreaterThanOrEqual(logo!.y + logo!.height);
+});
