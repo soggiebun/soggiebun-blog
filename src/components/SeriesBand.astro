@@ -74,7 +74,9 @@ const style = isList ? undefined : `--list-fr: ${Math.max(posts.length, 1)}fr`;
     text-decoration: none;
     transition:
       width 0.3s ease,
-      color 0.3s ease;
+      color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
     --fill-scale: 6;
   }
   /* hover 시 가운데 노란 원이 퍼져 박스를 채운다 */
@@ -99,6 +101,9 @@ const style = isList ? undefined : `--list-fr: ${Math.max(posts.length, 1)}fr`;
   .band__more:focus-visible {
     width: 88px;
     color: var(--ink);
+    border-color: var(--hover);
+    /* 바로 위 섹션 제목의 검은 밑줄을 같은 노란색으로 덮는다 */
+    box-shadow: 0 -1px 0 var(--hover);
   }
   .band__more:hover::before,
   .band__more:focus-visible::before {
@@ -196,6 +201,11 @@ const style = isList ? undefined : `--list-fr: ${Math.max(posts.length, 1)}fr`;
       padding: 0 26px;
       border-left: 0;
       border-top: 1px solid rgba(255, 247, 244, 0.2);
+      box-shadow: none;
+    }
+    .band__more:hover,
+    .band__more:focus-visible {
+      border-top-color: var(--hover);
     }
     .band__head {
       border-right: 0;

@@ -27,32 +27,13 @@ describe('TopicColumns', () => {
     });
     const essay = html.slice(html.indexOf('data-topic="essay"'));
     expect(essay).toContain('아직 글이 없어요');
-    expect(essay).toMatch(/>\s*0\s*</);
+    expect(essay).toMatch(/>\s*전체 0 →\s*</);
+    expect(html).toMatch(/href="\/topics\/study\/"[^>]*>\s*전체 1 →\s*</);
+    expect(html).not.toContain('공부 기록 전체 →');
     expect(html).toContain('datetime="2026-11-28T00:00:00+09:00"');
     expect(html).toContain('>2026.11.28</time> · 5 min');
-    // 글 수가 다른 칸도 "전체" 링크가 같은 줄에 오도록 빈 자리를 채운다(가장 긴 칸 1편 → 빈 칸은 안내 문구 1자리로 끝)
-    expect(html.match(/col__filler/g) ?? []).toHaveLength(0);
     expect(html).toContain('href="/posts/a-post/"');
     expect(html.indexOf('data-topic="study"')).toBeLessThan(html.indexOf('data-topic="essay"'));
-  });
-});
-
-describe('TopicColumns 줄 맞춤', () => {
-  it('가장 긴 칸에 맞춰 짧은 칸에 빈 자리를 채운다', async () => {
-    const c = await AstroContainer.create();
-    const html = await c.renderToString(TopicColumns, {
-      props: {
-        byTopic: { study: [post, post, post], devlog: [post], translation: [], essay: [post, post] },
-        counts: { study: 3, devlog: 1, translation: 0, essay: 2 },
-      },
-    });
-    const col = (id: string) => {
-      const i = html.indexOf(`data-topic="${id}"`);
-      const j = html.indexOf('data-topic=', i + 1);
-      return html.slice(i, j === -1 ? undefined : j);
-    };
-    const fillers = (id: string) => (col(id).match(/col__filler/g) ?? []).length;
-    expect([fillers('study'), fillers('devlog'), fillers('translation'), fillers('essay')]).toEqual([0, 2, 2, 1]);
   });
 });
 

@@ -11,9 +11,6 @@ export interface Props {
 }
 
 const { byTopic, counts } = Astro.props;
-// 칸마다 글 수가 달라도 "전체" 링크가 같은 줄에 오도록 가장 긴 칸 기준으로 빈 자리를 채운다.
-const slots = Math.max(1, ...TOPICS.map((t) => byTopic[t.id].length));
-const fillers = (n: number) => Array.from({ length: Math.max(0, slots - n) });
 ---
 
 <div class="cols" data-section="topics">
@@ -22,7 +19,7 @@ const fillers = (n: number) => Array.from({ length: Math.max(0, slots - n) });
       <div class="col" data-topic={t.id}>
         <div class="col__top">
           <TopicPill topic={t.id} />
-          <span class="col__count">{counts[t.id]}</span>
+          <a class="col__more" href={topicPath(t.id)} aria-label={`${t.label} 전체 ${counts[t.id]}편 보기`}>전체 {counts[t.id]} →</a>
         </div>
         <ul class="col__list">
           {byTopic[t.id].length === 0 ? (
@@ -37,9 +34,7 @@ const fillers = (n: number) => Array.from({ length: Math.max(0, slots - n) });
               </li>
             ))
           )}
-          {fillers(Math.max(1, byTopic[t.id].length)).map(() => <li class="col__filler" aria-hidden="true" />)}
         </ul>
-        <a class="col__more" href={topicPath(t.id)}>{t.label} 전체 →</a>
       </div>
     ))
   }
@@ -67,15 +62,11 @@ const fillers = (n: number) => Array.from({ length: Math.max(0, slots - n) });
     align-items: center;
     margin-bottom: 6px;
   }
-  .col__count,
   .col__meta,
   .col__more {
     font-family: var(--mono);
     font-size: 11px;
     letter-spacing: 0.08em;
-  }
-  .col__count {
-    color: #777;
   }
   .col__list {
     list-style: none;
@@ -88,9 +79,6 @@ const fillers = (n: number) => Array.from({ length: Math.max(0, slots - n) });
     height: calc(15px * 1.45 * 2 + 6px + 11px * 1.5);
     padding: 13px 0;
     border-bottom: 1px solid var(--rule);
-  }
-  .col__list li.col__filler {
-    border-bottom-color: transparent;
   }
   /* 칸끼리 구분선이 맞도록 제목은 2줄 높이로 고정하고 넘치면 말줄임 */
   .col__title {
@@ -120,8 +108,8 @@ const fillers = (n: number) => Array.from({ length: Math.max(0, slots - n) });
     color: #777;
   }
   .col__more {
-    display: block;
-    padding: 12px 0;
+    padding: 4px 0;
+    white-space: nowrap;
     color: #444;
     text-decoration: none;
   }
@@ -140,10 +128,6 @@ const fillers = (n: number) => Array.from({ length: Math.max(0, slots - n) });
   @media (max-width: 600px) {
     .cols {
       grid-template-columns: 1fr;
-    }
-    /* 한 칸씩 쌓이면 옆 칸과 맞출 일이 없으니 빈 자리를 숨긴다 */
-    .col__list li.col__filler {
-      display: none;
     }
     .col,
     .col:first-child,
