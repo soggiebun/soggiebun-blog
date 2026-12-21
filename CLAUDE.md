@@ -39,7 +39,7 @@ Astro 블로그. 한국어로 답한다.
 ## 세션 운영
 
 - 작업 한 건 = 세션 하나. 끝나면 `/commit` → `/clear`
-- 컨텍스트가 40% 안팎(statusline ⚠)이면 `/handoff` → `/clear`
+- 컨텍스트가 40% 안팎이면 `/handoff` → `/clear`
 - 메인 세션은 캡처 PNG를 직접 읽지 않는다. 확인은 `verifier`에게 맡긴다.
 - "이어서 해줘"를 받으면 `.claude/handoff.md` 전체를 읽는다.
 - 상태가 바뀌면(시작·선택 대기·검증·완료) Bash 도구로(권한 허용 규칙이 Bash 기준) `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/set-title.ps1 -Summary "<요약>"`을 실행한다. 서브에이전트는 이 명령을 실행하지 않는다.
