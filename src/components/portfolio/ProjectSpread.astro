@@ -1,7 +1,7 @@
 ---
 // 목록의 지면 하나. 12칸 격자이고, 없는 화면의 칸은 접혀 옆 칸이 그 자리를 채운다.
 import DeviceFrame from './DeviceFrame.astro';
-import { GRAY_PALETTE, paletteOf } from '../../lib/project-colors';
+import { GRAY_PALETTE, paletteOf, screenLine } from '../../lib/project-colors';
 import { spreadLayout, type Area, type SpreadLayout } from '../../lib/project-layout';
 import { projectYear, type Project } from '../../lib/projects';
 import { portfolioPath } from '../../lib/urls';
@@ -15,6 +15,8 @@ const { project, number } = Astro.props;
 const upcoming = project.status === 'upcoming';
 
 const palette = project.color && !upcoming ? paletteOf(project.color) : GRAY_PALETTE;
+
+const line = project.color && !upcoming ? screenLine(project.color) : null;
 
 const areaStyle = (area: Area) => `--area:${area.join(' / ')}`;
 
@@ -42,7 +44,10 @@ const style = [
   `--on-deep:${palette.onDeep}`,
   `--title:${palette.title}`,
   `--rows:${layout.rows.join(' ')}`,
-].join(';');
+  line && `--deep-screen-line:1px solid ${line}`,
+]
+  .filter(Boolean)
+  .join(';');
 ---
 
 <article class:list={['spread', `spread--${upcoming ? 'upcoming' : kind}`]} data-project={project.slug} style={style}>
@@ -142,6 +147,7 @@ const style = [
   .plate--deep {
     background: var(--deep);
     color: var(--on-deep);
+    --screen-line: var(--deep-screen-line);
   }
   .plate--pale {
     background: var(--pale);
@@ -163,7 +169,7 @@ const style = [
     --w: calc(var(--u) * 8);
   }
   .plate--web :global([data-device]) {
-    outline: 1px solid var(--deep);
+    outline: var(--screen-line, 1px solid var(--deep));
   }
   .plate--phone {
     --w: calc(var(--u) * 1.6);

@@ -101,5 +101,5 @@ test('화면 캡션에 개선 시안임을 밝힌다', () => {
 });
 
 test('첫 화면에 요약문을 두지 않는다', () => {
-  expect(data().deck).toBeUndefined();
+  expect(source()).not.toMatch(/^deck:/m);
 });

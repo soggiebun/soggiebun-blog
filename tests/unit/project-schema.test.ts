@@ -8,7 +8,6 @@ const full = () => ({
   color: '#22a6aa',
   platform: '웹',
   summary: '한 줄 설명',
-  deck: '요약문',
   outcome: '결과 한 줄',
   role: '백엔드',
   startDate: '2026-01-02',
@@ -121,8 +120,8 @@ test.each([
   expect(paths(without(path))).toContain(path);
 });
 
-test('공개는 요약문이 없어도 통과', () => {
-  expect(paths(without('deck'))).toEqual([]);
+test('없어진 요약문(deck)은 남아 있어도 오류 없이 버린다', () => {
+  expect(data({ ...full(), deck: '남은 글' })).not.toHaveProperty('deck');
 });
 
 test('접근은 구조도나 목업 중 하나만 있어도 통과, 둘 다 없으면 실패', () => {

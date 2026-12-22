@@ -197,15 +197,15 @@ test('맨 위: 영문 이름(없으면 제목)이 유일한 h1이고 표제는 �
 });
 
 for (const width of [1280, 768, 375]) {
-  test(`글자 크기: ${width}px에서 앱 이름 > 표제 > 요약문`, async ({ page }) => {
+  test(`글자 크기: ${width}px에서 앱 이름 > 표제`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const slug of ['web-full', 'web-min', 'mobile-full', 'mobile-min']) {
       await open(page, slug);
       const sizes = await page
-        .locator('main :is(h1, h1 + p, .deck)')
+        .locator('main :is(h1, h1 + p)')
         .evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
-      // web-min은 표제와 요약문이, mobile-min은 표제가 없다
-      expect(sizes, slug).toHaveLength({ 'web-full': 3, 'web-min': 1, 'mobile-full': 3, 'mobile-min': 2 }[slug]!);
+      // 최소 예시에는 표제가 없다
+      expect(sizes, slug).toHaveLength(slug.endsWith('full') ? 2 : 1);
       // 눈에 띄게 차이 나야 한다
       for (let i = 1; i < sizes.length; i++) expect(sizes[i - 1] / sizes[i], `${slug} ${sizes}`).toBeGreaterThan(1.1);
     }

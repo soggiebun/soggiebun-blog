@@ -57,14 +57,13 @@
 |---|---|
 | 앱 이름(영문, 가장 큰 글자) | Literata·SUIT 800. 웹앱형 최대 187px, 모바일앱형 `calc(var(--u) * 14.6)` / 27vw |
 | 표제(두 번째로 큰 글자) | Literata·SUIT 800, `clamp(50px, 5vw, 72px)` / 44px (제안값) |
-| 요약문 | SUIT 800, `clamp(22px, 2.5vw, 34px)` |
 | 구간 제목(과제·접근·결과) | Literata·SUIT 800, 48 / 40px |
 | 한 문장 | SUIT 800, 26 / 22px |
 | 작은 제목 | SUIT 800, 24 / 21px |
 | 본문 | SUIT, 19 / 17px, 줄 간격 1.75, 폭 640px |
 | 캡션 | DM Mono 13px, 가운데 |
 
-- **상세 위쪽의 순서 [결정, 2026.12.23]:** 영문 앱 이름 → 바로 아래 표제 → 요약문. 크기도 이 순서다. 예: `Booting` → `3초씩 나누고 / 하루 종일 같이`. 앱 이름이 `h1`이다.
+- **상세 위쪽의 순서 [결정, 2026.12.23]:** 영문 앱 이름 → 바로 아래 표제. 크기도 이 순서다. 요약문은 두지 않는다. 예: `Booting` → `3초씩 나누고 / 하루 종일 같이`. 앱 이름이 `h1`이다.
   - 영문 이름은 새 칸(제안: `titleEn`, 편집기 "영문 이름")에 넣고, 비면 제목을 쓴다. 표제가 비면 표제 줄을 내지 않는다.
   - 한글 이름은 정보 표의 "이름"에 남긴다.
   - Task 1, 2, 4, 5에서 표제를 가장 큰 글자로 보던 부분(`headlineLines`의 빈 값 처리, `h1`, 공유 이미지, 예시 자료, 테스트)은 이 결정에 맞춘다.
@@ -209,7 +208,7 @@ export type ProjectData = {
   title: string; status: 'draft' | 'upcoming' | 'published'; order?: number;
   kind: 'web' | 'mobile'; color?: Hex;
   platform?: string; headline?: string;
-  summary?: string; deck?: string; outcome?: string;   // 한 줄 설명, 요약문, 결과 한 줄
+  summary?: string; outcome?: string;   // 한 줄 설명, 결과 한 줄
   role?: string; startDate?: Date; endDate?: Date; tech: string[]; links: { label: string; url: string }[];
   screens: { web1?: Screen; web2?: Screen; phone1?: Screen; phone2?: Screen; phone3?: Screen };
   heroCaption?: string; cardImage?: Screen; objectImage?: string;
@@ -241,7 +240,7 @@ export function projectYear(p: Project): string;          // '2026', '2025–202
   - `어떤 색이어도 읽힌다`: `#000000`, `#ffffff`, `#777777`, `#ffd400`에서도 `onDeep`/`deep` ≥ 4.5, `#121212`/`pale` ≥ 4.5, `title`/`#fff7f4` ≥ 3
   - `대표색`: `#22a6aa`, `#22A6AA`는 통과, `22a6aa`, `teal`, `#fff`는 실패
   - `초안은 제목만 있어도 통과`, `공개 예정은 제목만 있어도 통과`
-  - `공개는 필수 칸이 비면 실패`: 완전한 자료에서 하나씩 뺀 `test.each`. 대상은 `color`, `platform`, `summary`, `deck`, `outcome`, `role`, `startDate`, `tech`, `problem.say`, `problem.body`, `problem.media`, `approach.say`, `approach.body`, `result.say`, `result.body`, `proof.body`. 오류의 `path`가 그 칸을 가리킨다.
+  - `공개는 필수 칸이 비면 실패`: 완전한 자료에서 하나씩 뺀 `test.each`. 대상은 `color`, `platform`, `summary`, `outcome`, `role`, `startDate`, `tech`, `problem.say`, `problem.body`, `problem.media`, `approach.say`, `approach.body`, `result.say`, `result.body`, `proof.body`. 오류의 `path`가 그 칸을 가리킨다.
   - `접근은 구조도나 목업 중 하나만 있어도 통과, 둘 다 없으면 실패`
   - `첫 화면`: 웹앱형은 `screens.web1`, 모바일앱형은 `screens.phone1`이 없으면 실패
   - `이미지가 있으면 대체 글 필수`, `글 없이 목업만 있는 구간은 실패`, `종료일이 시작일보다 빠르면 실패`
