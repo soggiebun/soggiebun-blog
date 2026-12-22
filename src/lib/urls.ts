@@ -11,6 +11,8 @@ export const seriesIndexPath = (): string => '/series/';
 export const ogImagePath = (slug?: string): string =>
   slug ? `/og/posts/${slug}.png` : '/og/default.png';
 
+export const projectOgPath = (slug: string): string => `/og/portfolio/${slug}.png`;
+
 export function absoluteUrl(path: string, siteUrl: string = SITE.url): string {
   return new URL(path, siteUrl).href;
 }

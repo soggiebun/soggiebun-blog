@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { renderOg, coverLines } from '../../src/lib/og';
+import { renderOg, coverLines, projectFontSize } from '../../src/lib/og';
+import { widestEms } from '../../src/lib/projects';
+import { projectOgPath } from '../../src/lib/urls';
 
 describe('coverLines', () => {
   test('\\n 개수만큼 줄이 생긴다', () => {
@@ -44,5 +46,37 @@ describe('renderOg', { timeout: 30_000 }, () => {
     );
     expectPng(await renderOg({ kind: 'post', topic: 'essay', coverText: '생각', title: '짧은 제목' }));
     expectPng(await renderOg({ kind: 'post', topic: 'study', coverText: '가나다라마바사아자차카타파하', title: '한글만 있는 제목입니다' }));
+  });
+});
+
+test('projectOgPath', () => {
+  expect(projectOgPath('kontrip')).toBe('/og/portfolio/kontrip.png');
+});
+
+describe('projectFontSize: 1200×630 안(폭 1072, 표제 높이 300)에 들어가는 글자 크기', () => {
+  test('짧은 표제는 글 이미지와 같은 96', () => {
+    expect(projectFontSize(['짧은 표제', '두 번째 줄'])).toBe(96);
+  });
+  test('긴 줄은 폭에 맞게 줄인다', () => {
+    const line = '예시로만든아주긴표제열네글자';
+    const size = projectFontSize([line]);
+    expect(size).toBeLessThan(96);
+    expect(size * widestEms([line])).toBeLessThanOrEqual(1072);
+  });
+  test('3~4줄은 높이에 맞게 줄인다', () => {
+    for (const lines of [['가', '나', '다'], ['가', '나', '다', '라']]) {
+      expect(projectFontSize(lines) * 1.1 * lines.length).toBeLessThanOrEqual(300);
+    }
+  });
+});
+
+describe('renderOg 프로젝트', { timeout: 30_000 }, () => {
+  test.each(['#22a6aa', '#0066cc', '#3182f6', '#f0603f'])('대표색 %s는 1200×630 PNG', async (color) => {
+    expectPng(
+      await renderOg({ kind: 'project', color, lines: ['예시 큰 표제', '두 번째 줄'], title: '예시 프로젝트', label: '예시 웹' }),
+    );
+  });
+  test('표제가 제목과 같아도 만든다', async () => {
+    expectPng(await renderOg({ kind: 'project', color: '#0066cc', lines: ['예시 웹앱'], title: '예시 웹앱', label: '예시 웹' }));
   });
 });
