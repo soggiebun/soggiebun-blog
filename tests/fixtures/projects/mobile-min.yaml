@@ -1,0 +1,33 @@
+title: 예시 모바일앱 최소
+status: published
+kind: mobile
+color: "#3182F6"
+platform: 예시 iOS · Android
+summary: 예시 한 줄 설명
+deck: 예시 요약문입니다. 화면 배치를 확인하려는 글이에요.
+outcome: 예시 결과 한 줄
+role: 예시 역할
+startDate: 2026-01-02
+tech:
+  - 예시 기술
+screens:
+  phone1:
+    image: /apple-touch-icon.png
+    alt: 예시 휴대폰 화면 1
+problem:
+  say: 예시 과제 한 문장
+  body: 예시 과제 본문입니다.
+  media:
+    image: /apple-touch-icon.png
+    alt: 예시 과제 화면
+approach:
+  say: 예시 접근 한 문장
+  body: 예시 접근 본문입니다.
+  media:
+    image: /apple-touch-icon.png
+    alt: 예시 접근 화면
+result:
+  say: 예시 결과 한 문장
+  body: 예시 결과 본문입니다.
+proof:
+  body: 예시 확인 방법 본문입니다.
