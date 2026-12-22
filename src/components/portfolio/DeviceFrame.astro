@@ -19,7 +19,6 @@ const { kind, src, alt, loading = 'lazy' } = Astro.props;
   .device {
     flex: none;
     width: var(--w);
-    overflow: hidden;
   }
   .device img {
     display: block;
@@ -29,12 +28,51 @@ const { kind, src, alt, loading = 'lazy' } = Astro.props;
     object-position: top;
   }
   .device--web {
+    overflow: hidden;
     aspect-ratio: 1440 / 900;
   }
+
+  /* 휴대폰: 바깥부터 금속 테두리 → 유리 가장자리 → 검은 베젤 → 화면. 치수는 모두 --w 비율이다.
+     모서리 반지름은 화면 0.106에 바깥 두께를 더해 동심으로 맞춘다. */
   .device--phone {
+    --rim: calc(var(--w) * 0.011);
+    --bezel: calc(var(--w) * 0.021);
+    --screen-r: calc(var(--w) * 0.106);
+    position: relative;
+    padding: calc(var(--rim) + var(--bezel));
+    border-radius: calc(var(--screen-r) + var(--rim) + var(--bezel));
+    background: #c3c6ca;
+    box-shadow:
+      inset 0 0 0 calc(var(--w) * 0.0025) #7d8086,
+      0 calc(var(--w) * 0.008) calc(var(--w) * 0.014) rgb(12 16 30 / 0.28),
+      0 calc(var(--w) * 0.04) calc(var(--w) * 0.07) calc(var(--w) * -0.012) rgb(12 16 30 / 0.34);
+  }
+  .device--phone img {
+    height: auto;
     aspect-ratio: 390 / 844;
-    border: max(4px, calc(var(--w) * 0.028)) solid var(--ink);
-    border-radius: calc(var(--w) * 0.135);
-    background: #fff;
+    border-radius: var(--screen-r);
+    background: #08090a;
+    box-shadow:
+      0 0 0 calc(var(--w) * 0.018) #08090a,
+      0 0 0 var(--bezel) #3a3d42;
+  }
+  /* 오른쪽 옆 버튼: 위가 음량, 아래가 전원 */
+  .device--phone::before,
+  .device--phone::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    width: calc(var(--w) * 0.009);
+    border-radius: 0 calc(var(--w) * 0.006) calc(var(--w) * 0.006) 0;
+    background: #8a8d93;
+    box-shadow: inset calc(var(--w) * -0.0025) 0 0 #64676d;
+  }
+  .device--phone::before {
+    top: 21%;
+    height: 12.5%;
+  }
+  .device--phone::after {
+    top: 37%;
+    height: 7.5%;
   }
 </style>

@@ -214,7 +214,7 @@ export default config({
         }),
         platform: fields.text({ label: '플랫폼', description: '공개 필수. 예: 웹, iOS · Android' }),
         summary: fields.text({ label: '한 줄 설명', description: '공개 필수. 소개 페이지 카드와 검색 결과에 써요.' }),
-        deck: longText('요약문', '공개 필수. 상세 페이지 위쪽에 나와요.'),
+        deck: longText('요약문', '선택. 상세 페이지 위쪽에 나와요. 비우면 이 줄이 나오지 않아요.'),
         outcome: fields.text({ label: '결과 한 줄', description: '공개 필수. 목록에 나와요.' }),
         role: fields.text({ label: '역할', description: '공개 필수' }),
         startDate: fields.date({ label: '시작일', description: '공개 필수' }),
@@ -226,15 +226,15 @@ export default config({
         }),
         headline: longText(
           '표제',
-          '앱 이름 바로 아래에 두 번째로 크게 나와요. 줄바꿈을 넣으면 그대로 지키고, 넣지 않으면 휴대폰에서만 띄어쓰기에서 줄이 나뉘어요. 비우면 나오지 않아요. 이모지와 한자는 공유 이미지에서 빈칸으로 나와요.',
+          '앱 이름 바로 아래에 두 번째로 크게 나와요. 한 줄에 6~16자, 두 줄 정도가 가장 잘 보여요. 줄바꿈을 넣으면 그대로 지키고, 넣지 않으면 휴대폰에서(아주 길면 넓은 화면에서도) 띄어쓰기에서 줄이 나뉘어요. 비우면 나오지 않아요. 이모지와 한자는 공유 이미지에서 빈칸으로 나와요.',
         ),
         links: fields.array(
           fields.object({
             label: fields.text({ label: '링크 이름' }),
             url: fields.text({
               label: '주소',
-              description: 'https://로 시작하는 전체 주소',
-              validation: { pattern: { regex: SOURCE_URL_RE, message: 'https://로 시작하는 전체 주소를 넣어 주세요' } },
+              description: 'http:// 또는 https://로 시작하는 전체 주소',
+              validation: { pattern: { regex: SOURCE_URL_RE, message: 'http:// 또는 https://로 시작하는 전체 주소를 넣어 주세요' } },
             }),
           }),
           { label: '링크', itemLabel: (props) => props.fields.label.value },
