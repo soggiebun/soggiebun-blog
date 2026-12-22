@@ -81,3 +81,21 @@ test.each([
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
   expect(svg.replace('http://www.w3.org/2000/svg', '')).not.toMatch(/<script|<image|https?:\/\//);
 });
+
+test.each([
+  ['phone1', '교환독서와 가족의 오늘 영상이 보이는 챌린지 화면 개선 시안'],
+  ['phone2', '엄마의 쪽지에 가족이 영상으로 답한 채팅 화면 개선 시안'],
+  ['phone3', '가족 네 명이 읽은 쪽수가 보이는 교환독서 상세 화면 개선 시안'],
+] as const)('%s 화면', (key, alt) => {
+  const image = `/images/portfolio/booting/screens/${key}/image.webp`;
+  expect(data().screens[key]).toEqual({ image, alt });
+
+  // 손실 WebP 머리: 26바이트부터 폭, 28바이트부터 높이(각 14비트)
+  const file = readFileSync(`public${image}`);
+  expect(file.toString('latin1', 8, 16)).toBe('WEBPVP8 ');
+  expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff]).toEqual([1170, 2532]);
+});
+
+test('화면 캡션에 개선 시안임을 밝힌다', () => {
+  expect(data().heroCaption).toContain('개선 시안');
+});
