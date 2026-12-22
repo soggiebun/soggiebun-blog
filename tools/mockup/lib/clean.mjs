@@ -12,8 +12,23 @@ const raw = (x, blur) => {
 };
 const isFrame = (f) => /^\d{4}\.png$/.test(f);
 
-/** dir의 프레임을 다듬어 out에 쓴다. quads: 화면 네 귀퉁이, denoise: 잡음 제거 세기. */
-export async function clean(dir, plate, out, { quads, denoise = 4.5 }) {
+/** 밝은 곳을 사방으로 r만큼 넓힌다. sharp의 dilate는 거꾸로 좁혀서 쓰지 않는다. */
+export function grow(m, w, h, r) {
+  const pass = (src, n, lines, step, skip) => {
+    const out = new Uint8Array(src.length);
+    for (let l = 0; l < lines; l++)
+      for (let i = 0; i < n; i++) {
+        let v = 0;
+        for (let k = Math.max(0, i - r); k <= Math.min(n - 1, i + r); k++) v = Math.max(v, src[l * skip + k * step]);
+        out[l * skip + i * step] = v;
+      }
+    return out;
+  };
+  return pass(pass(m, w, h, 1, w), h, w, w, 1);
+}
+
+/** dir의 프레임을 다듬어 out에 쓴다. quads: 화면 네 귀퉁이, quiet: 멈춘 구간의 프레임 번호, denoise: 잡음 제거 세기. */
+export async function clean(dir, plate, out, { quads, quiet, denoise = 4.5 }) {
   for (const d of [out, `${out}-n`]) {
     fs.rmSync(d, { recursive: true, force: true });
     fs.mkdirSync(d, { recursive: true });
@@ -25,14 +40,13 @@ export async function clean(dir, plate, out, { quads, denoise = 4.5 }) {
   const files = fs.readdirSync(dir).filter(isFrame).sort();
   const key = new Map(files.map((f) => [f, crypto.createHash('md5').update(fs.readFileSync(path.join(dir, f))).digest('hex')]));
   const first = new Map();
-  const count = {};
   for (const [f, k] of key) {
     if (!first.has(k)) first.set(k, f);
-    count[k] = (count[k] ?? 0) + 1;
   }
-  // 움직이는 프레임만 잡음을 줄인다(같은 프레임이 이어지는 멈춤 구간은 이미 고품질)
+  // 움직이는 프레임만 잡음을 줄인다(멈춘 구간은 높은 표본으로 찍어 이미 깨끗하다)
   ffmpeg('-i', path.join(dir, '%04d.png'), '-start_number', '0', '-vf', `nlmeans=s=${denoise}:p=5:r=11`, path.join(`${out}-n`, '%04d.png'));
-  const source = (k, f) => path.join(count[k] > 1 ? dir : `${out}-n`, f);
+  const calm = new Set(quiet.map((i) => key.get(files[i])));
+  const source = (k, f) => path.join(calm.has(k) ? dir : `${out}-n`, f);
 
   // 밝기 배율(판과의 비율의 중앙값)과 픽셀별 변화량
   const gain = new Map();
@@ -59,11 +73,15 @@ export async function clean(dir, plate, out, { quads, denoise = 4.5 }) {
     for (let i = p * 3; i < p * 3 + 3; i++) v = Math.max(v, sq[i] / N - (sum[i] / N) ** 2);
     m[p] = Math.max(0, Math.min(255, ((Math.sqrt(Math.max(0, v)) - T) / T) * 255));
   }
+  // 그림자 가장자리의 잡음은 점점이 흩어져 있으므로 뭉개서 지우고, 덩어리로 움직인 곳만 남긴다
+  const soft = await sharp(m, { raw: { width: w, height: h, channels: 1 } }).blur(4).extractChannel(0).raw().toBuffer();
+  for (let p = 0; p < w * h; p++) m[p] = soft[p] > 110 ? 255 : 0;
   // 화면 안은 늘 프레임 값을 쓴다
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%"/>${quads.map((q) => `<polygon fill="#fff" points="${q.join(' ')}"/>`).join('')}</svg>`;
   const scr = await sharp(Buffer.from(svg)).extractChannel(0).raw().toBuffer();
   for (let p = 0; p < w * h; p++) m[p] = Math.max(m[p], scr[p]);
-  const mask = await sharp(m, { raw: { width: w, height: h, channels: 1 } }).dilate(3).blur(5).extractChannel(0).raw().toBuffer();
+  // 번지는 폭(흐림 5)보다 넉넉히 넓혀야 판에 있는 조각의 윤곽이 남지 않는다
+  const mask = await sharp(grow(m, w, h, 14), { raw: { width: w, height: h, channels: 1 } }).blur(5).extractChannel(0).raw().toBuffer();
 
   for (const [k, f] of first) {
     const { data } = await raw(source(k, f));

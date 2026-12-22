@@ -55,7 +55,7 @@ await withStage(async (page) => {
       continue;
     }
     await still(page, s, plate, { label: slot });
-    await clean(work(slot, 'frames'), plate, work(slot, 'clean'), { quads: r.quads, denoise: s.denoise });
+    await clean(work(slot, 'frames'), plate, work(slot, 'clean'), { quads: r.quads, quiet: r.quiet, denoise: s.denoise });
     const file = outputOf(slug, slot, 'video');
     encode(work(slot, 'clean'), file);
     console.log(`${slot} ${s.type} ${s.size.join('×')} ${s.dur.toFixed(1)}초 ${(fs.statSync(file).size / 1e6).toFixed(2)}MB, 걸린 시간 ${took()} → ${short(file)}`);

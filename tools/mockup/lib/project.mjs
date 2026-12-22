@@ -55,6 +55,8 @@ export function mixProblems(kind, shots) {
 }
 
 const SHOT_KEYS = ['type', 'surface', 'props', 'shadow', 'screens', 'arrange', 'focus'];
+/** 특정 유형에서만 쓰는 항목. */
+const ONLY = { surface: 'material', props: 'material', shadow: 'shadow', arrange: 'lineup', focus: 'macro' };
 const LIFT_KEYS = ['kind', 'x', 'y', 'w', 'h', 'r', 'z', 'on', 'tap', 'sample', 'bar'];
 
 /** 설정의 잘못을 모두 모아 돌려준다. 비어 있으면 통과. */
@@ -111,6 +113,13 @@ export function checkProject(p, screens) {
     if (s.arrange) known(s.arrange, ARRANGES, at, '배열');
     for (const x of s.props ?? []) known(x, PROPS, at, '소품');
     for (const x of s.screens ?? []) has(x, at);
+    for (const [k, type] of Object.entries(ONLY))
+      if (s[k] !== undefined && s.type !== type && TYPES.includes(s.type)) out.push(`${at}: ${k}는 ${type}에서만 써요 (지금 ${s.type})`);
+    if (s.focus) {
+      const name = s.screens?.[0] ?? (p.kind === 'web' ? 'web-1' : 'phone-1');
+      const [W, H] = SCREEN[kindOf(name)] ?? [0, 0];
+      if (!(s.focus[0] >= 0 && s.focus[0] <= W && s.focus[1] >= 0 && s.focus[1] <= H)) out.push(`${at}: focus가 화면 밖이에요 → ${s.focus}`);
+    }
     if (s.screens && !s.screens.length) out.push(`${at}: screens가 비어 있어요`);
   }
 

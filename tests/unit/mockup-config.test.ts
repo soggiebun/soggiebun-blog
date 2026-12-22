@@ -8,7 +8,7 @@ import { deltaE, worldOf } from '../../tools/mockup/stage/worlds.js';
 
 const ROOT = join(process.cwd(), 'tools/mockup/projects');
 const KINDS = ['web', 'mobile'] as const;
-const BRANDS = ['#22a6aa', '#0066cc', '#3182f6', '#f0603f'];
+const BRANDS = ['#22a6aa', '#1d1d1f', '#3182f6', '#f0603f'];
 const ratio = (text: string) => {
   const [w, h] = text.split('/').map(Number);
   return w / h;
@@ -186,6 +186,11 @@ describe('설정 검사', () => {
     expect(errors((p) => (p.shots.intro = { type: 'clay' }))).toContain('intro');
     expect(errors((p) => (p.shots.problem.sufrace = 'oak'))).toContain('sufrace');
   });
+  test('그 유형에서 쓰지 않는 항목을 알려 준다', () => {
+    expect(errors((p) => (p.shots.choice1.props = ['mug']))).toMatch(/choice1.*props.*clay/);
+    expect(errors((p) => (p.shots.goals.shadow = 'leaves'))).toMatch(/goals.*shadow.*object/);
+    expect(errors((p) => (p.shots.choice2.focus = [2000, 10]))).toMatch(/choice2.*focus.*화면 밖/);
+  });
   test('영상은 6~10.2초이고, 화면 분해가 아니면 두 장이 필요하다', () => {
     expect(errors((p) => (p.play.problem = ['web-1']))).toContain('두 장');
     expect(errors((p) => (p.play.problem = ['web-1', { screen: 'web-2', seconds: 9 }]))).toContain('10.2');
@@ -203,13 +208,22 @@ test('출력 경로는 편집기와 같고 견본은 public에 넣지 않는다'
 });
 
 describe('대표색 바닥', () => {
+  test('거의 검은 대표색에서는 기기와 자판이 바닥과 구분되고 가장자리 빛을 더한다', () => {
+    const { brand } = worldOf('#1d1d1f');
+    expect(deltaE(brand.device, brand.floor)).toBeGreaterThan(8);
+    expect(deltaE(brand.key, brand.device)).toBeGreaterThan(5);
+    // 뒤쪽(sky)이 앞쪽(low)보다 밝아 가장자리에 빛이 걸린다
+    expect(deltaE(brand.sky, brand.low!)).toBeGreaterThan(40);
+    expect(worldOf('#22a6aa').brand.low).toBeUndefined();
+  });
   test.each(BRANDS)('%s: 재질 색을 따로 재어 두었다', (color) => {
     expect(worldOf(color).measured).toBe(true);
   });
 });
 
 describe('저장소에 있는 설정', () => {
-  const slugs = existsSync(ROOT) ? readdirSync(ROOT) : [];
+  // project.json을 쓰기 전에 캡처나 시안만 먼저 넣은 앱은 건너뛴다
+  const slugs = readdirSync(ROOT).filter((slug) => existsSync(join(ROOT, slug, 'project.json')));
   test('견본 설정이 있다', () => {
     expect(slugs).toEqual(expect.arrayContaining(['sample-web', 'sample-mobile']));
   });

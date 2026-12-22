@@ -8,7 +8,7 @@ const PAPER = '#fff7f4';
  */
 const FLOOR = {
   '#22a6aa': '#34a9ad',
-  '#0066cc': '#0267ca',
+  '#1d1d1f': '#1b1b1d',
   '#3182f6': '#2e8eff',
   '#f0603f': '#ff6a45',
 };
@@ -70,22 +70,29 @@ export function worldOf(color, given) {
   const deep = color.toLowerCase();
   const floor = given ?? FLOOR[deep] ?? floorGuess(deep);
   const pale = mix(PAPER, deep, 0.16);
+  // 거의 검은 대표색: 기기와 자판을 바닥보다 밝게 해서 묻히지 않게 한다(대표색은 그대로)
+  const dark = lab(deep)[0] < 20;
   return {
     deep,
     pale,
+    dark,
+    /** 실물 소품의 대표색. 거의 검은 색은 그대로 쓰면 결이 사라지고 새까맣게 찍혀 조금 밝힌다 */
+    goods: dark ? mix(deep, '#ffffff', 0.13) : deep,
     measured: deep in FLOOR,
     /** 대표색 한 가지로 된 점토 */
     brand: {
       floor,
-      device: mix(floor, '#ffffff', 0.05),
-      key: mix(floor, '#ffffff', 0.13),
-      sky: mix('#ffffff', deep, 0.14),
-      fill: 0.38,
+      device: mix(floor, '#ffffff', dark ? 0.2 : 0.05),
+      key: mix(floor, '#ffffff', dark ? 0.36 : 0.13),
+      // 검은 바닥에서는 하늘빛을 뒤쪽에 몰아 기기와 소품의 가장자리를 살린다
+      sky: dark ? '#ffffff' : mix('#ffffff', deep, 0.14),
+      ...(dark && { low: '#3c3c40' }),
+      fill: dark ? 0.66 : 0.38,
       accent: mix(deep, '#ffffff', 0.72),
     },
     /** 밝은 점토. 대표색은 소품 끝(accent)에 */
     light: { floor: '#f0e8e4', device: '#e4dbd7', key: '#f3ece9', sky: '#fff6f2', fill: 0.62, accent: deep },
     /** 미색 바탕의 단독 오브제. finish가 바탕을 종이색으로 맞춘다 */
-    paper: { floor: '#ffffff', device: floor, key: mix(floor, '#ffffff', 0.12), sky: '#ffffff', fill: 0.62, accent: deep },
+    paper: { floor: '#ffffff', device: mix(deep, '#000000', 0.12), key: mix(deep, '#ffffff', dark ? 0.16 : 0.04), sky: '#ffffff', fill: 0.62, accent: deep },
   };
 }

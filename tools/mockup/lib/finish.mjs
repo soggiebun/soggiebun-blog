@@ -1,11 +1,11 @@
-// 정지 이미지 마감: 단독 오브제는 바탕을 종이색으로 바꾸고, 나머지는 옅은 입자를 얹어 WebP로 저장한다
+// 정지 이미지 마감: 단독 오브제는 바탕을 종이색으로 바꾸고, 점토처럼 매끈한 장면에는 옅은 입자를 얹어 색 띠를 막는다
 import fs from 'node:fs';
 import path from 'node:path';
 import { sharp } from './deps.mjs';
 
 const PAPER = [255, 247, 244];
 
-export async function finish(png, file, { cut = false } = {}) {
+export async function finish(png, file, { cut = false, surface } = {}) {
   const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width: w, height: h } = info;
   if (cut) {
@@ -27,7 +27,7 @@ export async function finish(png, file, { cut = false } = {}) {
           data[i] = Math.round((1 - (1 - Math.min(1, data[i] / (b - 1.5))) * e) * PAPER[k]);
         }
       }
-  } else
+  } else if (!surface)
     for (let i = 0; i < data.length; i += 3) {
       const g = (Math.random() + Math.random() - 1) * 5;
       for (let k = 0; k < 3; k++) data[i + k] = Math.max(0, Math.min(255, data[i + k] + g));

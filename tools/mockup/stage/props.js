@@ -91,16 +91,16 @@ function mapTexture(W) {
       c.lineTo(...points.at(-1));
       c.stroke();
     };
-    curve([[-50, 720], [300, 640], [620, 800], [1000, 640], [1350, 700], [1650, 520], [2100, 560]], 92, mix('#f3ecdf', W.deep, 0.32));
+    curve([[-50, 720], [300, 640], [620, 800], [1000, 640], [1350, 700], [1650, 520], [2100, 560]], 92, mix('#f3ecdf', W.goods, 0.32));
     const roads = [];
     for (let i = 0; i < 13; i++) roads.push([[i * 170 + R() * 60, -20], [i * 170 + R() * 120 - 40, 450], [i * 168 + R() * 120, 900], [i * 172 + R() * 90, 1400]]);
     for (let i = 0; i < 9; i++) roads.push([[-20, i * 165 + R() * 60], [500, i * 160 + R() * 110], [1300, i * 162 + R() * 110], [2080, i * 165 + R() * 80]]);
     roads.forEach((r, i) => curve(r, i % 4 ? 9 : 22, '#d9cfbd'));
     roads.forEach((r, i) => curve(r, i % 4 ? 6 : 16, '#fffdf8'));
     const route = [[170, 760], [330, 470], [520, 330], [900, 420], [1400, 560], [1760, 760], [1900, 1010]];
-    curve(route, 17, W.deep);
+    curve(route, 17, W.goods);
     for (const [x, y] of route.filter((_, i) => i !== 1 && i !== 5)) {
-      c.fillStyle = W.deep;
+      c.fillStyle = W.goods;
       c.beginPath();
       c.arc(x, y, 34, 0, 7);
       c.fill();
@@ -181,14 +181,14 @@ export const GOODS = {
     );
   },
   async notebook(p, W) {
-    const cover = await linen(W.deep, 0.6);
+    const cover = await linen(W.goods, 0.6);
     const [w, h] = [7.4, 10.2];
     return group(
       mesh(wrapUV(slab(w, h, 0.28, 0.09, 0.03), 3), cover),
       mesh(slab(w - 0.3, h - 0.3, 0.2, 0.56, 0.02), mat('#f5f0e6', { roughness: 0.9 }), [0.02, 0, 0.09]),
       mesh(wrapUV(slab(w, h, 0.28, 0.1, 0.04), 3), cover, [0, 0, 0.64]),
       mesh(wrapUV(new RoundedBoxGeometry(0.2, h - 0.06, 0.72, 4, 0.09), 3), cover, [-w / 2 + 0.06, 0, 0.37]),
-      mesh(new RoundedBoxGeometry(0.26, h + 0.05, 0.8, 3, 0.03), mat(mix(W.deep, '#000000', 0.45), { roughness: 0.8 }), [w / 2 - 0.9, 0, 0.37]),
+      mesh(new RoundedBoxGeometry(0.26, h + 0.05, 0.8, 3, 0.03), mat(mix(W.goods, '#000000', 0.45), { roughness: 0.8 }), [w / 2 - 0.9, 0, 0.37]),
     );
   },
   notepad() {
@@ -217,7 +217,7 @@ export const GOODS = {
     const L = 9.4;
     const lay = (r1, r2, len, x, color, seg = 6, o = {}) => mesh(new THREE.CylinderGeometry(r1, r2, len, seg), mat(color, { roughness: 0.5, ...o }), [x, 0, 0.21], [0, 0, 90]);
     return group(
-      lay(0.22, 0.22, L, 0, W.deep, 6, { clearcoat: 0.4 }),
+      lay(0.22, 0.22, L, 0, W.goods, 6, { clearcoat: 0.4 }),
       mesh(new THREE.ConeGeometry(0.215, 0.9, 24), mat('#dcb98a'), [L / 2 + 0.45, 0, 0.21], [0, 0, -90]),
       mesh(new THREE.ConeGeometry(0.075, 0.3, 16), mat('#2b2b2d'), [L / 2 + 0.79, 0, 0.21], [0, 0, -90]),
       lay(0.225, 0.225, 0.5, -L / 2 - 0.2, '#c9c6c0', 32, { metalness: 0.9, roughness: 0.3 }),
@@ -236,8 +236,8 @@ export const GOODS = {
   async steamer() {
     // 뚜껑을 연 나무 찜기. 둥근 테, 겹친 띠, 바닥 살
     const [R, h] = [4.9, 2.7];
-    const body = await wood('#e9c795');
-    const dark = await wood('#c79a62');
+    const body = await wood('#fff1da');
+    const dark = await wood('#e2bf90');
     const ring = (r, t, z, len) => {
       const s = new THREE.Shape();
       s.absarc(0, 0, r, 0, Math.PI * 2, false);
@@ -245,7 +245,7 @@ export const GOODS = {
       o.absarc(0, 0, r - t, 0, Math.PI * 2, true);
       s.holes.push(o);
       const g = new THREE.ExtrudeGeometry(s, { depth: len - 0.06, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 96 });
-      return [wrapUV(g, 9), [0, 0, z + 0.03]];
+      return [wrapUV(g, 5), [0, 0, z + 0.03]];
     };
     const [g1, p1] = ring(R - 0.18, 0.2, 0, h);
     const [g2, p2] = ring(R, 0.17, 0, 1.05);
@@ -283,7 +283,7 @@ export const GOODS = {
       g.rotation.z = rad(turn);
       return g;
     };
-    return group(await fold(W.deep, 7.2, 5.6, 0, 4, 0), await fold('#f1e6d6', 5.6, 4.2, 0.98, 9, -13));
+    return group(await fold(W.goods, 7.2, 5.6, 0, 4, 0), await fold('#f1e6d6', 5.6, 4.2, 0.98, 9, -13));
   },
   paperbox() {
     // 뚜껑을 연 빈 종이 상자
@@ -342,11 +342,11 @@ export const GOODS = {
       g.rotation.z = rad(turn);
       return g;
     };
-    return group(await one(7, 9.8, 0.72, W.deep, 0, 0), await one(6, 8.4, 0.55, '#efe5d6', 0.98, 11));
+    return group(await one(7, 9.8, 0.72, W.goods, 0, 0), await one(6, 8.4, 0.55, '#efe5d6', 0.98, 11));
   },
   mug() {
     const glaze = mat('#f4efe7', { roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.18 });
-    const inner = mat('#efe8de', { roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+    const inner = mat('#f7f2ea', { roughness: 0.85 });
     const [R, h, t] = [2.25, 4.5, 0.2];
     const out = [[0, 0], [R - 0.35, 0], [R - 0.08, 0.12], [R, 0.45], [R, h - 0.08], [R - 0.06, h], [R - t / 2, h + 0.02]];
     const hole = [[R - t / 2, h + 0.02], [R - t, h - 0.05], [R - t, 0.7], [R - 0.7, 0.3], [0, 0.26]];

@@ -68,11 +68,11 @@ export async function still(page, s, file, { draft = false, spp = draft ? 60 : (
  * 영상 프레임. 끊겨도 이어서 찍는다(장면이 바뀌면 처음부터). 멈춘 구간은 한 장을 높은 표본으로 찍어 복사한다.
  * budget(초)을 넘기면 멈추고 false를 돌려준다.
  */
-export async function frames(page, s, dir, { spp = 64, hold = 260, budget = Infinity, label = '' } = {}) {
+export async function frames(page, s, dir, { spp = 64, hold = s.spp ?? 260, budget = Infinity, label = '' } = {}) {
   const t0 = Date.now();
   const code = ['mock.js', 'props.js', 'kit.js'].map((f) => fs.readFileSync(path.join(ROOT, 'stage', f)));
   const shots = Object.values(s.urls).map((u) => fs.readFileSync(path.join(ROOT, u)));
-  const hash = [JSON.stringify([s, spp, hold]), ...code, ...shots].reduce((h, x) => h.update(x), crypto.createHash('md5')).digest('hex');
+  const hash = [JSON.stringify([{ ...s, denoise: undefined }, spp, hold]), ...code, ...shots].reduce((h, x) => h.update(x), crypto.createHash('md5')).digest('hex');
   const mark = path.join(dir, 'scene.txt');
   if (!fs.existsSync(mark) || fs.readFileSync(mark, 'utf8') !== hash) fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
@@ -82,16 +82,18 @@ export async function frames(page, s, dir, { spp = 64, hold = 260, budget = Infi
   const file = (i) => path.join(dir, `${String(i).padStart(4, '0')}.png`);
   const total = Math.round(s.dur * FPS);
   let held = null;
+  const quiet = []; // 멈춘 구간의 프레임 번호
   for (let i = 0; i < total; i++) {
-    const quiet = await page.evaluate((t) => window.seek(t), i / FPS);
+    const calm = await page.evaluate((t) => window.seek(t), i / FPS);
+    if (calm) quiet.push(i);
     if (!fs.existsSync(file(i))) {
-      if (quiet && held !== null) fs.copyFileSync(file(held), file(i));
+      if (calm && held !== null) fs.copyFileSync(file(held), file(i));
       else {
         if ((Date.now() - t0) / 1000 > budget) return { done: false, at: i, total, quads };
-        await shoot(page, quiet ? hold : spp, file(i));
+        await shoot(page, calm ? hold : spp, file(i));
       }
     }
-    held = quiet ? i : null;
+    held = calm ? i : null;
   }
-  return { done: true, total, quads };
+  return { done: true, total, quads, quiet };
 }

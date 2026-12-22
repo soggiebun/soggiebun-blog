@@ -198,9 +198,12 @@ function onTable(screens, o = {}) {
 /* ---------- 여덟 유형 ---------- */
 const KEY = { from: [-16, 14, 28], size: 4.5, e: 3.2 };
 
+/** 거의 검은 바닥: 어두운 색을 누르지 않는 톤으로 찍고, 점토에 옅은 윤기를 준다. */
+const INK = { linear: true, sheen: 0.55, exposure: 0.84 };
+
 /** 점토 세트: 대표색 한 가지로 된 바닥과 도형 소품. */
 function clay({ W, screens, aspect, kind }) {
-  const base = { world: W.brand };
+  const base = { world: W.brand, ...(W.dark && INK) };
   const web = kindOf(screens[0]) === 'web';
   if (screens.length === 1 && web && aspect > 1.5)
     return {
@@ -299,32 +302,33 @@ function foot(devices) {
 /** 빛과 그림자: 단순한 벽이나 바닥에 창살, 나뭇잎 그림자. */
 function shadow({ W, screens, aspect, shot }) {
   const gobo = shot.shadow ?? 'window';
-  const wall = mix(W.deep, '#ffffff', 0.34);
+  const wall = mix(W.deep, '#ffffff', W.dark ? 0.6 : 0.34);
+  const denoise = 8; // 번지는 그림자는 영상에서 잡음이 잘 보인다
   const world = { ...W.light, floor: wall, wall, sky: '#eef3ff', fill: 0.4, device: '#e6e3e0', key: '#f6f4f2', plaster: true };
   if (aspect > 1.2) {
     const devices = [];
     const web = kindOf(screens[0]) === 'web';
-    if (web) devices.push(flat(screens[0], { open: 107, glow: 0.34, p: [screens.length > 1 ? -2.6 : 0, 0.6] }));
+    if (web) devices.push(flat(screens[0], { open: 107, glow: 0.16, p: [screens.length > 1 ? -2.6 : 0, 0.6] }));
     const rest = web ? screens.slice(1) : screens;
     const x0 = web ? 8.4 : -(rest.length - 1) * 3.1;
-    rest.forEach((s, i) => devices.push(upright(s, x0 + i * 6.2, web ? -2.4 : 4.6, { lean: 9, yaw: web ? -9 : 0, glow: 0.34 })));
+    rest.forEach((s, i) => devices.push(upright(s, x0 + i * 6.2, web ? -2.4 : 4.6, { lean: 9, yaw: web ? -9 : 0, glow: 0.16 })));
     const cam = fit(devices.flatMap(screenCorners), {
       dir: [web ? 3 : 2.4, -30, web ? 5.6 : 4], up: [0, 0, 1], fov: 24, fill: web ? [0.62, 0.6] : [0.74, 0.7], center: [web ? 0 : 0.12, 0.06],
     }, aspect);
     return {
-      world, wall: 6.6, cam, devices,
+      world, denoise, spp: 420, wall: 6.6, cam, devices,
       key: { from: [-44, -32, 29], to: [0, 3, 4.5], size: 0.5, e: 3.5, color: '#ffeccf' },
       gobo: { t: gobo, at: 0.55, s: web ? 1 : 0.6 },
       props: rest.map((s, i) => ({ t: 'box', s: [4.6, 2, 2.6], p: [x0 + i * 6.2 + (web ? 0.4 : 0), (web ? -2.4 : 4.6) + 1.95], a: web ? -9 : 0, color: W.deep })),
     };
   }
-  const devices = onTable(screens, { glow: 0.3, open: 122, shell: '#d9d8d6', key: '#efeeec' });
+  const devices = onTable(screens, { glow: 0.18, open: 122, shell: '#d9d8d6', key: '#efeeec' });
   const web = kindOf(screens[0]) === 'web';
   const cam = fit(devices.flatMap(screenCorners), {
     dir: web ? [2, -19, 24] : [1, -7, 22], roll: 9, fov: 21, fill: web ? [0.8, 0.6] : [0.6, 0.7], center: [0.04, web ? 0.15 : 0],
   }, aspect);
   return {
-    world, cam, devices, key: { from: [-44, 28, 37], size: 0.5, e: 3.4, color: '#ffeccf' }, gobo: { t: gobo, at: 0.55, s: web ? 0.9 : 0.5 }, props: [],
+    world, denoise, spp: 420, cam, devices, key: { from: [-44, 28, 37], size: 0.5, e: 3.4, color: '#ffeccf' }, gobo: { t: gobo, at: 0.55, s: web ? 0.9 : 0.5 }, props: [],
   };
 }
 
@@ -359,7 +363,7 @@ function exploded({ W, screens, aspect, lifts }) {
   const [w, h] = SCREEN[web ? 'web' : 'phone'];
   const list = lifts[screens[0]] ?? [];
   const lifted = list.flatMap((l, i) => {
-    const z = depthOf(list.slice(0, i + 1), i) * gap * (1 + 0.16 * ((i * 2) % 3)) + d.explode.body + (l.z / 100) * 1.6;
+    const z = depthOf(list.slice(0, i + 1), i) * gap * (1 + 0.16 * ((i * 2) % 3)) + d.explode.body + (l.z / 100) * 2.4;
     return [[l.x, l.y], [l.x + l.w, l.y], [l.x + l.w, l.y + l.h], [l.x, l.y + l.h]].map(([x, y]) => [(x - w / 2) / 100, (h / 2 - y) / 100, z]);
   });
   const points = [...bodyCorners(d), ...(lifted.length ? lifted : bodyCorners(d).map((p) => add(p, [0, 0, top])))];
@@ -367,7 +371,7 @@ function exploded({ W, screens, aspect, lifts }) {
     dir: aspect > 1.2 ? [-10, -21, 19] : [-15, -21, 23], up: [0, 0, 1], fov: 13, fill: aspect > 2 ? [0.9, 0.96] : [0.86, 0.88],
   }, aspect);
   return {
-    world: { ...W.light, floor: '#f1e9e5', fill: 0.72 }, cam, key: { from: [-8, 16, 34], size: 8, e: 2.9 }, devices: [d], props: [],
+    world: { ...W.light, floor: '#f1e9e5', fill: 0.72 }, cam, denoise: 8, key: { from: [-8, 16, 34], size: 8, e: 2.9 }, devices: [d], props: [],
   };
 }
 /** 조각이 몇 겹인지. on이 없는 조각이 1층이다. i를 주면 그 조각의 층. */
@@ -381,7 +385,8 @@ export function depthOf(list, i) {
 function reflection({ W, screens, aspect }) {
   const web = kindOf(screens[0]) === 'web';
   const world = {
-    floor: '#07080a', wall: mix(W.deep, '#000000', 0.06), device: '#24262b', key: '#33363d', sky: '#dfe6ff', fill: 0.2, accent: W.deep, gloss: true,
+    floor: '#07080a', wall: W.dark ? mix(W.deep, '#ffffff', 0.36) : mix(W.deep, '#000000', 0.06),
+    device: W.dark ? '#b9bbc0' : '#24262b', key: W.dark ? '#d3d5d9' : '#33363d', sky: W.dark ? '#f4f2ef' : '#dfe6ff', fill: 0.2, accent: W.deep, gloss: true,
   };
   const devices = [];
   const props = [];
@@ -421,7 +426,7 @@ function lineup({ W, screens, aspect, shot }) {
     const cam = fit((crop ? devices.slice(1, -1) : devices).flatMap(bodyCorners), {
       dir: [0, -3, 60], fov: 11.2, fill: crop ? [0.6, 0.72] : [0.94, 0.74],
     }, aspect);
-    return { world: W.brand, cam, devices, props: [], key: { from: [-20, 16, 30], size: 5, e: 3.4 } };
+    return { world: W.brand, cam, devices, props: [], key: { from: [-20, 16, 30], size: 5, e: 3.4 }, ...(W.dark && INK) };
   }
   if (how === 'lean') {
     const a = 11;
@@ -480,7 +485,7 @@ function lineup({ W, screens, aspect, shot }) {
   }, aspect);
   const edge = (devices.length * 6.4) / 2;
   return {
-    world: W.brand, wall: 8, cam, devices, key: { from: [-20, -18, 24], to: [0, 0, 3], size: 4.5, e: 3.4 },
+    world: W.brand, ...(W.dark && INK), wall: 8, cam, devices, key: { from: [-20, -18, 24], to: [0, 0, 3], size: 4.5, e: 3.4 },
     props: [
       ...devices.flatMap((d, i) => (d.t === 'phone' ? [{ t: 'box', s: [5.2, 4, up[i % 5]], p: [d.p[0], 0] }] : [])),
       { t: 'arch', s: [6.4, 11, 1.6, 1.4], p: [-edge - 4.9, 5.5] }, { t: 'ball', s: [1.5], p: [-edge - 2, -3.4] },
@@ -494,8 +499,8 @@ function object({ W, screens, aspect }) {
   const web = kindOf(screens[0]) === 'web';
   const devices = [
     web
-      ? { t: 'laptop', open: 118, a: 14, p: [0, 0], screen: screens[0], glow: 0.12 }
-      : { t: 'phone', screen: screens[0], p: [0, 0], glow: 0.1 },
+      ? { t: 'laptop', open: 118, a: 14, p: [0, 0], screen: screens[0], glow: 0.02 }
+      : { t: 'phone', screen: screens[0], p: [0, 0], glow: 0.02 },
   ];
   const cam = fit(devices.flatMap(bodyCorners), web
     ? { dir: [8, -32, 31], fov: 30, fill: [0.78, 0.8] }
@@ -529,6 +534,6 @@ export function sceneOf(p, slot, { video = false } = {}) {
     W, screens: screensOf(p, slot), aspect: SLOTS[p.kind][slot].size[0] / SLOTS[p.kind][slot].size[1], kind: p.kind, shot, lifts,
   });
   if (play.length) s.devices[0].play = play;
-  s.world = { deep: W.deep, pale: W.pale, ...s.world };
+  s.world = { deep: W.deep, goods: W.goods, pale: W.pale, ...s.world };
   return { type: shot.type, size, dur: play.reduce((a, x) => a + x.t, 0), lifts, ...s };
 }

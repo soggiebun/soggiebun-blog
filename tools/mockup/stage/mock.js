@@ -167,9 +167,12 @@ class Screen {
 }
 
 /* ---------- 기기 ---------- */
+/** 기기의 금속 테두리. 검은 바닥에서는 비칠 것이 없어 어두워지므로 제 색을 더 낸다. */
+const steel = (S) => mat('#c9ccd1', { metalness: S.sheen ? 0.45 : 0.92, roughness: 0.3 });
+
 /** 휴대폰: 금속 테두리 → 검은 유리(베젤) → 화면. 비율은 lib/phone.mjs의 평면 틀과 같다. 카메라 구멍은 화면 그림에 있다. */
 function phone(d, S) {
-  const metal = d.body ? mat(d.body, { roughness: 0.5 }) : mat('#c9ccd1', { metalness: 0.92, roughness: 0.3 });
+  const metal = d.body ? mat(d.body, { roughness: 0.5 }) : steel(S);
   const glass = d.body ? metal : mat('#08090a', { roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06 });
   const dark = mat('#17181b', { roughness: 0.6 });
   const g = group(
@@ -209,7 +212,7 @@ function laptop(d, S) {
   const lid = group(
     mesh(slab(15.1, 9.8, 0.42, 0.2, 0.05), shell, [0, 4.95, -0.2]),
     mesh(slab(14.96, 9.66, 0.36, 0.02, 0.008), mat('#0b0b0d', { roughness: 0.45 }), [0, 4.95, 0]),
-    mesh(new THREE.CylinderGeometry(0.17, 0.17, 9, 32), shell, [0, 0, -0.1], [0, 0, 90]),
+    mesh(new THREE.CylinderGeometry(0.17, 0.17, 14.2, 32), shell, [0, 0, -0.1], [0, 0, 90]),
   );
   lid.position.set(0, 0, 0.34);
   lid.rotation.x = rad(180 - (d.open ?? 112));
@@ -220,10 +223,13 @@ function laptop(d, S) {
   g.add(lid);
   return { g, s };
 }
+/** 얇은 화면. 휴대폰처럼 금속 테두리 안에 검은 유리가 있다. */
 function panel(d, S) {
-  const g = group(mesh(slab(15, 9.6, 0.36, 0.34, 0.05), mat(d.body ?? '#0b0b0d', { roughness: 0.4, clearcoat: 0.3 })));
+  const metal = d.body ? mat(d.body, { roughness: 0.5 }) : steel(S);
+  const g = group(mesh(slab(15.06, 9.66, 0.38, 0.34, 0.06), metal));
+  if (!d.body) g.add(mesh(slab(14.94, 9.54, 0.33, 0.06, 0.02), mat('#08090a', { roughness: 0.2, clearcoat: 0.8 }), [0, 0, 0.288]));
   const s = new Screen('web', d, S);
-  s.home = 0.344;
+  s.home = 0.35;
   g.add(s.g);
   return { g, s };
 }
@@ -242,6 +248,8 @@ window.setup = async (S, w, h) => {
   renderer.setPixelRatio(1);
   renderer.setSize(w, h);
   renderer.toneMappingExposure = S.exposure ?? 1;
+  // Neutral은 아주 어두운 색을 더 검게 누른다. 검은 바닥은 그대로 찍는다
+  renderer.toneMapping = S.linear ? THREE.LinearToneMapping : THREE.NeutralToneMapping;
   pt.textureSize.set(S.texture ?? 2048, S.texture ?? 2048);
   pt.tiles.setScalar(w * h > 5e5 ? 2 : 1);
   pt.bounces = W.gloss ? 6 : 5;
@@ -254,12 +262,12 @@ window.setup = async (S, w, h) => {
   scene.environmentIntensity = W.fill ?? 0.5;
   scene.background = new THREE.Color(W.wall ?? W.floor);
 
-  const clay = mat(W.floor);
+  const clay = mat(W.floor, S.sheen ? { roughness: S.sheen } : {});
   if (S.surface) {
     if (S.cloth) scene.add(ground(mat('#d9cdbd'), 1)); // 천 가장자리 밖
     scene.add(await FLOORS[S.surface](S));
   } else if (W.gloss) scene.add(ground(mat(W.floor, { roughness: 0.07, clearcoat: 1, clearcoatRoughness: 0.03 }), 1));
-  else scene.add(ground(W.plaster ? await plaster(W.floor) : mat(W.floor, { roughness: 0.9 }), 16));
+  else scene.add(ground(W.plaster ? await plaster(W.floor) : mat(W.floor, { roughness: 0.9, specularIntensity: S.sheen ? 0.3 : 1 }), 16)); // 검은 바닥은 반사광에 뿌예지지 않게
   if (S.wall !== undefined) {
     const wall = ground(W.plaster ? await plaster(W.wall) : mat(W.wall ?? W.floor, { roughness: 0.9 }), 16);
     wall.position.y = S.wall;
@@ -288,10 +296,9 @@ window.setup = async (S, w, h) => {
     if (d.explode) spread(s, 1);
   }
   const V = (p) => new THREE.Vector3(...p);
-  const to = V(S.key.to ?? [0, 0, 0]);
-  const from = V(S.key.from);
-  const far = from.distanceTo(to);
-  const light = new THREE.RectAreaLight(S.key.color ?? '#fff', (S.key.e * far * far) / S.key.size ** 2, S.key.size, S.key.size);
+  const k = S.key;
+  const [from, to] = [V(k.from), V(k.to ?? [0, 0, 0])];
+  const light = new THREE.RectAreaLight(k.color ?? '#fff', (k.e * from.distanceTo(to) ** 2) / k.size ** 2, k.size, k.size);
   light.position.copy(from);
   light.lookAt(to);
   scene.add(light);
