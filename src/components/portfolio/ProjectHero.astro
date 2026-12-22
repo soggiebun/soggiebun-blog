@@ -255,6 +255,10 @@ const second = mobile ? screens.phone2 : screens.phone1;
     gap: var(--info-gap);
     align-items: start;
   }
+  /* 표제도 요약문도 없으면 정보 표가 두 열을 다 쓴다. */
+  .hero--web:not(.has-headline) .spec:only-child {
+    grid-column: 1 / -1;
+  }
   /* 표제가 있으면 정보 표를 표제 옆에서 시작해 앱 화면이 아래로 밀리지 않게 한다. */
   @media (min-width: 761px) {
     .hero--web.has-headline {
@@ -282,6 +286,10 @@ const second = mobile ? screens.phone2 : screens.phone1;
     }
     .hero--web.has-headline :is(.deck, .spec) {
       align-self: start;
+    }
+    /* 요약문이 없으면 표제 아래에 띄울 것이 없다. */
+    .hero--web.has-headline .headline:not(:has(+ .info > .deck)) {
+      margin-bottom: 0;
     }
   }
   .shot {

@@ -214,7 +214,7 @@ export default config({
         }),
         platform: fields.text({ label: '플랫폼', description: '공개 필수. 예: 웹, iOS · Android' }),
         summary: fields.text({ label: '한 줄 설명', description: '공개 필수. 소개 페이지 카드와 검색 결과에 써요.' }),
-        deck: longText('요약문', '공개 필수. 상세 페이지 위쪽에 나와요.'),
+        deck: longText('요약문', '선택. 상세 페이지 위쪽에 나와요. 비우면 이 줄이 나오지 않아요.'),
         outcome: fields.text({ label: '결과 한 줄', description: '공개 필수. 목록에 나와요.' }),
         role: fields.text({ label: '역할', description: '공개 필수' }),
         startDate: fields.date({ label: '시작일', description: '공개 필수' }),

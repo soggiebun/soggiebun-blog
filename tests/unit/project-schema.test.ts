@@ -105,7 +105,6 @@ test.each([
   'color',
   'platform',
   'summary',
-  'deck',
   'outcome',
   'role',
   'startDate',
@@ -120,6 +119,10 @@ test.each([
   'proof.body',
 ])('공개는 필수 칸이 비면 실패: %s', (path) => {
   expect(paths(without(path))).toContain(path);
+});
+
+test('공개는 요약문이 없어도 통과', () => {
+  expect(paths(without('deck'))).toEqual([]);
 });
 
 test('접근은 구조도나 목업 중 하나만 있어도 통과, 둘 다 없으면 실패', () => {

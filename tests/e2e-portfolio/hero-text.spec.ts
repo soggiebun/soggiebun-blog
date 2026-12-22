@@ -129,3 +129,82 @@ test('한 줄 표제: 짧으면 넓은 화면에서 한 줄이고, 길면 띄어
   expect(await rowsOf(page, 'main h1 + p')).toBeGreaterThan(2);
   await expectTextFits(page);
 });
+
+/** 요약문이 없을 때 서버가 내는 화면과 같게 요약문 요소를 뺀다. */
+const dropDeck = (page: Page) => page.locator('main .deck').evaluate((el) => el.remove());
+
+/** 맨 위 글 영역의 자리. 빈 요소와, 마지막 글 아래에 남은 여백을 함께 잰다. */
+const heroBoxes = (page: Page) =>
+  page.evaluate(() => {
+    const top = document.querySelector<HTMLElement>('[data-hero] .top')!;
+    const box = (selector: string) => top.querySelector(selector)?.getBoundingClientRect().toJSON() as DOMRect | undefined;
+    const headline = top.querySelector<HTMLElement>('h1 + .headline');
+    return {
+      empty: [...top.querySelectorAll('div, p, dl, dt, dd')]
+        .filter((el) => !el.children.length && !el.textContent!.trim() && !el.closest('[data-device]'))
+        .map((el) => el.outerHTML),
+      top: top.getBoundingClientRect().toJSON() as DOMRect,
+      paddingBottom: parseFloat(getComputedStyle(top).paddingBottom),
+      h1: box('h1')!,
+      headline: box('h1 + .headline'),
+      headlineGap: headline ? parseFloat(getComputedStyle(headline).marginBottom) : 0,
+      deck: box('.deck'),
+      info: box('.info'),
+      spec: box('dl')!,
+    };
+  });
+
+for (const width of [1280, 768, 375]) {
+  test(`요약문 없음: ${width}px에서 표제만 있으면 빈 자리 없이 이름 > 표제`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of ['web-full', 'mobile-full']) {
+      // 정보 표보다 짧은 표제와 긴 표제를 모두 본다
+      for (const headline of ['짧은 표제', '첫 줄\n둘째 줄\n셋째 줄\n넷째 줄']) {
+        const at = `${slug} ${headline}`;
+        await page.goto(`/portfolio/${slug}/`);
+        await setHero(page, 'Booting', headline);
+        const before = await heroBoxes(page);
+        await dropDeck(page);
+        const after = await heroBoxes(page);
+        expect(after.empty, at).toEqual([]);
+        const sizes = await sizesOf(page);
+        expect(sizes, at).toHaveLength(2);
+        expect(sizes[0] / sizes[1], `${at} ${sizes}`).toBeGreaterThan(1.1);
+        await expectTextFits(page);
+        if (slug === 'web-full' && width > 760) {
+          // 표는 표제와 같은 높이에서 시작하고, 둘 중 긴 쪽 아래에는 위쪽 영역의 여백만 남는다
+          expect(after.spec.top, at).toBeCloseTo(after.headline!.top, 0);
+          const lowest = Math.max(after.spec.bottom, after.headline!.bottom);
+          expect(after.top.bottom - lowest, at).toBeCloseTo(after.paddingBottom, 0);
+        } else {
+          // 한 줄로 쌓이는 화면: 표가 요약문 자리에서 시작한다
+          expect(after.spec.top - after.headline!.bottom, at).toBeCloseTo(before.deck!.top - before.headline!.bottom, 0);
+          // 모바일앱형의 넓은 화면은 영역 높이가 정해져 있다
+          if (slug === 'web-full' || width <= 760) {
+            expect(after.top.bottom - after.spec.bottom, at).toBeCloseTo(after.paddingBottom, 0);
+          }
+        }
+      }
+    }
+  });
+
+  test(`요약문 없음: ${width}px에서 표제도 없으면 정보 표가 이름 아래에서 폭을 다 쓴다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of ['web-min', 'mobile-min']) {
+      await page.goto(`/portfolio/${slug}/`);
+      // web-min은 예시에 요약문이 없다
+      if (slug === 'mobile-min') await dropDeck(page);
+      await expect(page.locator('main :is(.deck, .headline)')).toHaveCount(0);
+      const boxes = await heroBoxes(page);
+      expect(boxes.empty, slug).toEqual([]);
+      expect(boxes.spec.top, slug).toBeGreaterThan(boxes.h1.bottom);
+      // 반쪽만 찬 줄이 남지 않는다
+      expect(boxes.spec.width, slug).toBeCloseTo(boxes.info!.width, 0);
+      expect(boxes.spec.left, slug).toBeCloseTo(boxes.info!.left, 0);
+      if (slug === 'web-min' || width <= 760) {
+        expect(boxes.top.bottom - boxes.spec.bottom, slug).toBeCloseTo(boxes.paddingBottom, 0);
+      }
+      await expectTextFits(page);
+    }
+  });
+}

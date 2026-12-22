@@ -22,7 +22,7 @@ test('상세: 제목, 설명, 공유 이미지', async ({ page, request }) => {
 test('공유 이미지: 이름이 제목과 같고 표제가 없으면 제목은 한 번만 나온다', async ({ request }) => {
   const served = await (await request.get('/og/portfolio/web-min.png')).body();
   const card = (sub: string | null) =>
-    renderOg({ kind: 'project', color: '#0066CC', name: '예시 웹앱 최소', sub, label: '예시 웹' });
+    renderOg({ kind: 'project', color: '#1D1D1F', name: '예시 웹앱 최소', sub, label: '예시 웹' });
   expect(served.equals(await card(null))).toBe(true);
   expect(served.equals(await card('예시 웹앱 최소'))).toBe(false);
 });

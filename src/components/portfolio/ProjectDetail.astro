@@ -3,7 +3,7 @@
 import NextProjects from './NextProjects.astro';
 import ProjectHero from './ProjectHero.astro';
 import StorySection from './StorySection.astro';
-import { GRAY_PALETTE, paletteOf } from '../../lib/project-colors';
+import { GRAY_PALETTE, paletteOf, screenLine } from '../../lib/project-colors';
 import { sectionsOf, type Project } from '../../lib/projects';
 
 export interface Props {
@@ -13,6 +13,7 @@ export interface Props {
 
 const { project, next } = Astro.props;
 const palette = project.color ? paletteOf(project.color) : GRAY_PALETTE;
+const line = project.color ? screenLine(project.color) : null;
 const sections = sectionsOf(project);
 const jumps = [
   { id: 'problem', label: '과제' },
@@ -25,7 +26,10 @@ const style = [
   `--pale:${palette.pale}`,
   `--on-deep:${palette.onDeep}`,
   `--title:${palette.title}`,
-].join(';');
+  line && `--screen-line:1px solid ${line}`,
+]
+  .filter(Boolean)
+  .join(';');
 ---
 
 <main class="detail" style={style}>
