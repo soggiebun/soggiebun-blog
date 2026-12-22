@@ -1,0 +1,13 @@
+{
+  "name": "portfolio-mockup",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "포트폴리오 목업 제작 도구 (블로그 빌드와 무관)",
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0",
+    "three": "^0.180.0",
+    "three-gpu-pathtracer": "^0.0.23",
+    "three-mesh-bvh": "^0.7.8"
+  }
+}
