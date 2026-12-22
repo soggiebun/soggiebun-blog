@@ -43,6 +43,26 @@ test('메뉴는 글, 시리즈, 포트폴리오, 소개 순서이고 포트폴�
   await expect(page.locator('header [aria-current="page"]')).toHaveAttribute('href', '/portfolio/');
 });
 
+for (const width of [375, 360]) test(`${width}px에서 현재 메뉴 항목이 처음부터 다 보인다`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 800 });
+  const menu = page.locator('.site-header__links-scroll');
+  for (const path of ['/portfolio/', '/about/']) {
+    await page.goto(path);
+    const current = page.locator('header [aria-current="page"]');
+    await expect(current).toHaveAttribute('href', path);
+    await expect
+      .poll(async () => {
+        const [item, view] = [await boxOf(current), await boxOf(menu)];
+        return item.x >= view.x - 0.5 && item.x + item.width <= view.x + view.width + 0.5;
+      }, path)
+      .toBe(true);
+  }
+  // 이미 다 보이는 항목이면 밀지 않는다
+  await page.goto('/posts/');
+  await page.evaluate(() => document.fonts.ready);
+  expect(await menu.evaluate((el) => el.scrollLeft)).toBe(0);
+});
+
 test('제목은 soggiebun 하나이고 직군이 보인다', async ({ page }) => {
   await expect(page).toHaveTitle('포트폴리오 | soggiebun');
   expect(await page.evaluate(() => [...document.querySelectorAll('h1')].map((h) => h.textContent))).toEqual(['soggiebun']);

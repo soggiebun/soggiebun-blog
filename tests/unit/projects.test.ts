@@ -123,13 +123,16 @@ test('fitText: 여러 줄은 줄마다, 한 줄은 단어마다 나누고 가장
     multiline: true,
     ems: widestEms(['3초씩 나누고', '하루 종일 같이']),
     wideEms: widestEms(['3초씩 나누고', '하루 종일 같이']),
+    twoEms: widestEms(['3초씩 나누고', '하루 종일 같이']),
   });
   expect(fitText([' 한 줄로  쓴 표제 '])).toEqual({
     parts: ['한', '줄로', '쓴', '표제'],
     multiline: false,
     ems: widestEms(['줄로', '표제']),
     wideEms: widestEms(['한 줄로 쓴 표제']),
+    twoEms: widestEms(['한 줄로', '쓴 표제']),
   });
+  expect(fitText(['Booting']).twoEms).toBe(widestEms(['Booting']));
 });
 
 test('projectYear', () => {

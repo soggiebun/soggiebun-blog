@@ -149,6 +149,8 @@ test('구조도: 목업보다 먼저 나오고, 좁은 화면에서는 상자 �
   const approach = section(page, 'approach');
   const box = approach.getByRole('region', { name: /구조도/ });
   expect((await boxOf(box)).width).toBeCloseTo(880, 0);
+  // 밀 것이 없으면 상자는 탭 순서에 들지 않는다. 안의 링크만 든다.
+  await expect(box).not.toHaveAttribute('tabindex');
   expect((await boxOf(box)).y).toBeLessThan((await boxOf(approach.locator('[data-shot]'))).y);
 
   await page.setViewportSize({ width: 375, height: 800 });
@@ -158,6 +160,7 @@ test('구조도: 목업보다 먼저 나오고, 좁은 화면에서는 상자 �
   const link = box.getByRole('link');
   await expect(link).toHaveAttribute('href', '/apple-touch-icon.png');
 
+  await expect(box).toHaveAttribute('tabindex', '0');
   await box.focus();
   await expect(box).toBeFocused();
   // 초점이 옮겨진 바로 그 순간의 키는 브라우저가 흘릴 수 있어 밀릴 때까지 누른다
@@ -177,7 +180,7 @@ test('맨 위: 영문 이름(없으면 제목)이 유일한 h1이고 표제는 �
   for (const [slug, name, headline] of [
     ['web-full', 'ExampleLongWebAppName', '예시 큰 표제 예시로만든아주긴표제열네글자 셋째 줄 넷째 줄'],
     ['web-min', '예시 웹앱 최소', null],
-    ['mobile-full', 'Example', '예시 큰 표제 두 번째 줄'],
+    ['mobile-full', 'Example', '예시 표제를 한 줄로 아주 길게 써서 넓은 화면에서도 두 줄로 나뉘는지 보는 글'],
     ['mobile-min', 'Example Mobile App', null],
   ] as const) {
     await open(page, slug);
@@ -216,7 +219,7 @@ for (const width of [1280, 768, 375]) {
       ['web-full', 'h1 + p', 4, 4],
       ['web-min', 'h1', 3, words],
       ['mobile-full', 'h1', 1, 1],
-      ['mobile-full', 'h1 + p', 2, 2],
+      ['mobile-full', 'h1 + p', 14, width > 760 ? 2 : 4],
       ['mobile-min', 'h1', 3, words],
     ] as const) {
       const at = `${slug} ${selector}`;
@@ -443,6 +446,8 @@ test('자바스크립트가 없으면 정지 화면만 보인다', async ({ brow
   await open(page, 'web-full');
   await expect(section(page, 'problem').locator('video')).toHaveAttribute('poster', '/apple-touch-icon.png');
   await expect(section(page, 'problem').locator('button')).toBeHidden();
+  // 밀 수 있는지 잴 수 없으므로 구조도 상자는 늘 탭 순서에 든다
+  await expect(section(page, 'approach').getByRole('region', { name: /구조도/ })).toHaveAttribute('tabindex', '0');
   await context.close();
 });
 
