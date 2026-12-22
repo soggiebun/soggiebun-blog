@@ -1,0 +1,47 @@
+{
+  "kind": "mobile",
+  "color": "#f0603f",
+  "lifts": {
+    "phone-1": [
+      { "kind": "box", "x": 24, "y": 136, "w": 342, "h": 250, "r": 20, "z": 20, "tap": true },
+      { "kind": "dome", "x": 210, "y": 166, "w": 140, "h": 140, "z": 52, "on": 0 },
+      { "kind": "box", "x": 24, "y": 414, "w": 58, "h": 58, "r": 14, "z": 14 },
+      { "kind": "box", "x": 24, "y": 496, "w": 58, "h": 58, "r": 14, "z": 14 },
+      { "kind": "box", "x": 24, "y": 578, "w": 58, "h": 58, "r": 14, "z": 14 },
+      { "kind": "box", "x": 24, "y": 660, "w": 58, "h": 58, "r": 14, "z": 14 },
+      { "kind": "dome", "x": 49, "y": 775, "w": 22, "h": 22, "z": 8 }
+    ],
+    "phone-2": [
+      { "kind": "box", "x": 69, "y": 130, "w": 252, "h": 252, "r": 126, "z": 30 },
+      { "kind": "box", "x": 188, "y": 166, "w": 100, "h": 100, "r": 50, "z": 24, "on": 0 },
+      { "kind": "box", "x": 24, "y": 724, "w": 342, "h": 60, "r": 16, "z": 20, "tap": true }
+    ],
+    "phone-3": [
+      { "kind": "box", "x": 48, "y": 294, "w": 28, "h": 76, "r": 6, "z": 22, "bar": true },
+      { "kind": "box", "x": 91, "y": 246.5, "w": 28, "h": 123.5, "r": 6, "z": 22, "bar": true },
+      { "kind": "box", "x": 134, "y": 275, "w": 28, "h": 95, "r": 6, "z": 22, "bar": true },
+      { "kind": "box", "x": 177, "y": 208.5, "w": 28, "h": 161.5, "r": 6, "z": 22, "bar": true },
+      { "kind": "box", "x": 220, "y": 256, "w": 28, "h": 114, "r": 6, "z": 22, "bar": true },
+      { "kind": "box", "x": 263, "y": 180, "w": 28, "h": 190, "r": 6, "z": 40, "bar": true },
+      { "kind": "box", "x": 306, "y": 227.5, "w": 28, "h": 142.5, "r": 6, "z": 22, "bar": true },
+      { "kind": "box", "x": 24, "y": 420, "w": 165, "h": 146, "r": 18, "z": 20, "tap": true },
+      { "kind": "box", "x": 201, "y": 420, "w": 165, "h": 146, "r": 18, "z": 11 },
+      { "kind": "box", "x": 24, "y": 582, "w": 165, "h": 146, "r": 18, "z": 11 },
+      { "kind": "box", "x": 201, "y": 582, "w": 165, "h": 146, "r": 18, "z": 11 },
+      { "kind": "dome", "x": 49, "y": 775, "w": 22, "h": 22, "z": 8 }
+    ]
+  },
+  "play": {
+    "goals": ["phone-1", "phone-2", "phone-3"],
+    "approach": ["phone-3", "phone-2"]
+  },
+  "shots": {
+    "problem": { "type": "material", "surface": "teddy", "props": ["book", "mug"], "screens": ["phone-1"] },
+    "goals": { "type": "clay" },
+    "approach": { "type": "shadow", "shadow": "window" },
+    "choice1": { "type": "macro", "screens": ["phone-2"] },
+    "choice2": { "type": "lineup", "arrange": "lean" },
+    "result": { "type": "reflection", "screens": ["phone-1"] },
+    "objectImage": { "type": "object", "screens": ["phone-1"] }
+  }
+}
