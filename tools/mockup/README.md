@@ -2,14 +2,33 @@
 
 앱 화면 캡처를 3D 장면에 놓고 사진처럼 찍는다. 블로그 빌드와는 무관하다.
 
-- 어떤 칸에 어떤 유형을 쓰는지, 색, 비율, 용량은 포트폴리오 계획의 "스타일 기준"을 따른다.
+- 어떤 칸에 어떤 유형을 쓰는지와 색은 [포트폴리오 계획](../../docs/superpowers/plans/2026-12-23-portfolio-base.md)의 "스타일 기준"을 따른다.
 - 결과를 사용자에게 보여 주고 승인받은 뒤에 최종본을 찍는다.
 
 ## 준비
 
 - 저장소 맨 위에서 `npm ci`, 이 폴더에서 `npm ci`를 한 번씩 한다. `playwright`와 `sharp`는 블로그 것을 쓴다.
-- 그래픽 카드가 있는 컴퓨터에서 쓴다. **한 번에 하나만 돌린다.**
+- 그래픽 카드가 있는 컴퓨터에서 쓴다. **한 번에 하나만 돌린다.** 작업 폴더가 다른 앱 세션과도 겹치면 안 된다. 다른 곳에서 찍고 있으면 도구가 알리고 멈춘다. 끝난 뒤에 다시 실행한다.
 - 중간 파일은 `.work/`에 생긴다(git에 올라가지 않는다). 지워도 된다.
+
+## 칸과 규격
+
+`shots`, `play`, 명령에 쓰는 칸 이름이다. 적은 순서대로 페이지에 놓인다.
+
+| 칸 이름 | 뜻 | 웹앱형 `web` | 모바일앱형 `mobile` |
+|---|---|---|---|
+| `problem` | 과제 | 1920×1080 | 1280×1600 |
+| `goals` | 목표와 제약 | 1280×1280 | 1920×1080 |
+| `approach` | 접근 | 1920×1080 | 1280×1600 |
+| `choice1` | 선택 1 | 1280×1600 | 1280×960 |
+| `choice2` | 선택 2 | 1280×960 | 1920×1080 |
+| `gallery` | 화면 모음 | 1920×800 | 없음 |
+| `result` | 결과 | 1920×1080 | 1920×1080 |
+| `objectImage` | 다음 프로젝트 | 1280×1280 | 1280×1280 |
+
+- **영상:** 앱마다 두 개. 웹앱형은 `problem`(1280×720)과 `choice1`(720×900), 모바일앱형은 `goals`(1280×720)와 `approach`(720×900)다. 6~10.2초, 30fps, 소리 없음.
+- **용량:** 이미지는 한 장 250KB, 영상은 하나 1.1MB 이하를 목표로 한다. 품질 89는 낮추지 않는다. 담요나 나무처럼 재질이 복잡한 컷은 450KB까지 괜찮다.
+- **섞는 규칙:** 한 앱에 다섯 가지 이상의 유형을 쓴다. 같은 유형을 이어 놓지 않는다. 점토 세트는 한 번만 쓴다. `objectImage`는 세지 않는다. `check`가 확인한다.
 
 ## 순서
 
@@ -31,7 +50,10 @@ node cli.mjs video <slug> [칸…]
 - 최종본은 `public/images/portfolio/<slug>/<칸>/media/image.webp`, `video.mp4`, `objectImage.webp`로 저장된다. 편집기가 쓰는 경로와 같다.
 - `sample-`로 시작하는 이름은 `public/`이 아니라 `.work/out/`에 저장된다.
 - 영상 칸의 `still` 결과가 정지 화면(포스터)이다. 둘 다 찍는다.
-- 영상은 끊겨도 같은 명령을 다시 실행하면 이어서 찍는다. `MAX=500 node cli.mjs video …`처럼 초를 주면 그 시간에 멈춘다. 장면이나 캡처를 바꾸면 처음부터 다시 찍는다.
+- 영상은 끊겨도 같은 명령을 다시 실행하면 이어서 찍는다. `MAX`에 초를 주면 그 시간에 멈춘다.
+  - Bash: `MAX=500 node cli.mjs video <slug>`
+  - PowerShell: `$env:MAX=500; node cli.mjs video <slug>` (끝나면 `Remove-Item Env:MAX`)
+- 장면, 캡처, 재질 사진을 바꾸면 영상을 처음부터 다시 찍는다.
 - 화면이 소품에 가려지거나 소품을 놓을 자리가 없으면 "확인:"으로 알려 준다.
 
 ## 캡처
@@ -213,4 +235,4 @@ node lib/floor.mjs '#22a6aa'
 | `lib/project.mjs` | 설정 검사와 출력 경로 |
 | `lib/render.mjs`, `clean.mjs`, `encode.mjs`, `finish.mjs` | 찍기 → 다듬기 → mp4, WebP |
 
-테스트: `npx vitest run tests/unit/mockup-config.test.ts tests/unit/mockup-phone.test.ts` (저장소 맨 위에서). `projects/`에 있는 모든 설정도 함께 검사한다.
+테스트: `npx vitest run tests/unit/mockup` (저장소 맨 위에서). `mockup-config.test.ts`(설정과 배치), `mockup-phone.test.ts`(휴대폰 화면), `mockup-clean.test.ts`(영상 다듬기), `mockup-stage.test.ts`(서버와 잠금)가 있다. `projects/`에 있는 모든 설정도 함께 검사한다.

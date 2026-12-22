@@ -1,7 +1,7 @@
 // project.json 읽기, 검사, 출력 경로
 import fs from 'node:fs';
 import path from 'node:path';
-import { ARRANGES, GOBOS, PROPS, SCREEN, SLOTS, SURFACES, TYPES, kindOf, playOf } from '../stage/scenes.js';
+import { ARRANGES, GOBOS, PROPS, SCREEN, SLOTS, SURFACES, TYPES, kindOf, playOf, screensOf } from '../stage/scenes.js';
 
 export { playOf };
 export const ROOT = path.resolve(import.meta.dirname, '..');
@@ -20,6 +20,7 @@ function pngSize(file) {
 
 /** 프로젝트 설정과 캡처 목록. screens는 { 'web-1': { w, h } } 꼴이다. */
 export function loadProject(slug) {
+  if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`slug는 영문 소문자, 숫자, 붙임표(-)로만 적어요: ${slug}`);
   const dir = path.join(ROOT, 'projects', slug);
   const file = path.join(dir, 'project.json');
   if (!fs.existsSync(file)) throw new Error(`설정이 없어요: ${file}`);
@@ -112,12 +113,13 @@ export function checkProject(p, screens) {
     if (s.shadow) known(s.shadow, GOBOS, at, '그림자');
     if (s.arrange) known(s.arrange, ARRANGES, at, '배열');
     for (const x of s.props ?? []) known(x, PROPS, at, '소품');
-    for (const x of s.screens ?? []) has(x, at);
+    // 적은 화면과, 적지 않아 기본값으로 쓰이는 화면을 함께 본다
+    const used = TYPES.includes(s.type) && s.screens?.length !== 0 ? screensOf(p, slot) : [];
+    for (const x of new Set([...(s.screens ?? []), ...used])) has(x, at);
     for (const [k, type] of Object.entries(ONLY))
       if (s[k] !== undefined && s.type !== type && TYPES.includes(s.type)) out.push(`${at}: ${k}는 ${type}에서만 써요 (지금 ${s.type})`);
     if (s.focus) {
-      const name = s.screens?.[0] ?? (p.kind === 'web' ? 'web-1' : 'phone-1');
-      const [W, H] = SCREEN[kindOf(name)] ?? [0, 0];
+      const [W, H] = SCREEN[kindOf(used[0])] ?? [0, 0];
       if (!(s.focus[0] >= 0 && s.focus[0] <= W && s.focus[1] >= 0 && s.focus[1] <= H)) out.push(`${at}: focus가 화면 밖이에요 → ${s.focus}`);
     }
     if (s.screens && !s.screens.length) out.push(`${at}: screens가 비어 있어요`);

@@ -17,7 +17,13 @@ const fail = (text) => {
 if (!['still', 'video', 'check'].includes(mode) || !slug)
   fail('사용법: node cli.mjs still <slug> [칸…] [--draft]\n        node cli.mjs video <slug> [칸…]\n        node cli.mjs check <slug>');
 
-const { project, screens } = loadProject(slug);
+let loaded;
+try {
+  loaded = loadProject(slug);
+} catch (e) {
+  fail(e.message);
+}
+const { project, screens } = loaded;
 const problems = checkProject(project, screens);
 if (problems.length) fail(`${slug}/project.json을 고쳐 주세요\n- ${problems.join('\n- ')}`);
 if (mode === 'check') {

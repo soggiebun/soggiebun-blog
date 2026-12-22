@@ -103,6 +103,33 @@ describe('장면', () => {
     expect(s.dur).toBeCloseTo(7.2);
   });
 
+  test.each([2, 3, 4])('서로 기댄 휴대폰 %i대는 옆 기기와 바닥에 닿고, 뜨거나 파고들지 않는다', (n) => {
+    const screens = Array.from({ length: n }, (_, i) => `phone-${i + 1}`);
+    const p = { ...good(), kind: 'mobile', play: {}, shots: { choice2: { type: 'lineup', arrange: 'lean', screens } } };
+    const phones = sceneOf(p, 'choice2').devices.map((d: any) => ({ x: d.p[0], z: d.p[2], a: ((d.spin ?? 0) * Math.PI) / 180 }));
+    phones.sort((a: any, b: any) => a.x - b.x);
+    const [w, h, r] = [2.08, 4.35, 0.575]; // 기기 반폭, 반높이, 모서리 반지름(mock.js의 phone)
+    // 기기 둘레의 점
+    const edge = (d: any) =>
+      Array.from({ length: 4000 }, (_, i) => {
+        const t = (i / 4000) * Math.PI * 2;
+        const far = (1 / Math.max(Math.abs(Math.cos(t)) / w, Math.abs(Math.sin(t)) / h)) * 1;
+        const [cx, cy] = [Math.max(-(w - r), Math.min(w - r, Math.cos(t) * far)), Math.max(-(h - r), Math.min(h - r, Math.sin(t) * far))];
+        const [dx, dy] = [Math.cos(t) * far - cx, Math.sin(t) * far - cy];
+        const k = r / Math.hypot(dx, dy);
+        const [x, y] = [cx + dx * k, cy + dy * k];
+        return [d.x + x * Math.cos(d.a) - y * Math.sin(d.a), d.z + x * Math.sin(d.a) + y * Math.cos(d.a)];
+      });
+    // 점에서 기기 둘레까지의 거리(안쪽은 음수)
+    const gap = (d: any, [px, pz]: number[]) => {
+      const [X, Z] = [px - d.x, pz - d.z];
+      const [x, y] = [Math.abs(X * Math.cos(d.a) + Z * Math.sin(d.a)) - (w - r), Math.abs(-X * Math.sin(d.a) + Z * Math.cos(d.a)) - (h - r)];
+      return Math.hypot(Math.max(x, 0), Math.max(y, 0)) + Math.min(Math.max(x, y), 0) - r;
+    };
+    for (const d of phones) expect(Math.abs(Math.min(...edge(d).map((q) => q[1])))).toBeLessThan(0.03);
+    for (let i = 1; i < n; i++) expect(Math.abs(Math.min(...edge(phones[i]).map((q) => gap(phones[i - 1], q))))).toBeLessThan(0.015);
+  });
+
   test('모르는 유형은 이름을 알려 준다', () => {
     expect(() => sceneOf({ ...good(), shots: { goals: { type: 'neon' } } }, 'goals')).toThrow('neon');
   });
@@ -162,6 +189,23 @@ describe('설정 검사', () => {
     expect(errors(() => {}, rest)).toContain('web-2');
     expect(errors((p) => (p.shots.result.screens = ['phone-9']))).toContain('phone-9');
     expect(errors((p) => (p.lifts['web-7'] = []))).toContain('web-7');
+  });
+  test('screens를 적지 않아 기본값으로 쓰이는 화면도 없으면 알려 준다', () => {
+    const without = (name: string) => Object.fromEntries(Object.entries(SCREENS).filter(([n]) => n !== name));
+    // lineup 기본값은 다섯 장, 모바일은 세 장
+    expect(errors(() => {}, without('phone-3'))).toMatch(/shots\.gallery.*phone-3\.png/);
+    // 나머지 유형은 web-1 또는 phone-1
+    const noPlay = (p: ReturnType<typeof good>) => {
+      p.play = {};
+      p.lifts = {};
+    };
+    expect(errors(noPlay, without('web-1'))).toMatch(/shots\.goals.*web-1\.png/);
+    expect(errors(noPlay, without('phone-1'))).toMatch(/shots\.choice1.*phone-1\.png/);
+    const p = { ...good(), kind: 'mobile', play: {}, lifts: {}, shots: { choice2: { type: 'lineup' } } };
+    expect(checkProject(p, without('phone-2')).join('\n')).toMatch(/shots\.choice2.*phone-2\.png/);
+  });
+  test('slug는 영문 소문자, 숫자, 붙임표만 받는다', () => {
+    for (const slug of ['../demo', 'Demo', 'a/b', '']) expect(() => loadProject(slug), slug).toThrow('slug');
   });
   test('화면은 다섯 장보다 많아도 된다', () => {
     expect(

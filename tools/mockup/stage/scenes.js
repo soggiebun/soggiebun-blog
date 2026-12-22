@@ -218,7 +218,7 @@ function clay({ W, screens, aspect, kind }) {
     };
   if (screens.length === 1 && !web && aspect > 1.5)
     return {
-      ...base, key: KEY, cam: { pos: [1.2, -7, 26], at: [1.2, 0.4, 0], up: [0, 1, 0], fov: 21, roll: -24 },
+      ...base, key: KEY, cam: { pos: [0.7, -8.3, 26], at: [0.7, -0.9, 0], up: [0, 1, 0], fov: 24, roll: -24 },
       devices: [flat(screens[0], { p: [-1.6, 0.2], glow: 0.16 })],
       props: [
         { t: 'box', s: [7, 5, 3], p: [5, 7.6], a: 10 }, { t: 'tube', s: [1.1, 1, 0.25], p: [4.2, 0.4] },
@@ -399,7 +399,7 @@ function reflection({ W, screens, aspect }) {
     props.push({ t: 'box', s: [3.2, 1.6, 3], p: [x + 0.35, y + 1.72], a: -10, color: W.deep, gloss: true });
   });
   const cam = fit(devices.flatMap(screenCorners), {
-    dir: [2, -30, 4.2], up: [0, 0, 1], fov: 22, fill: web ? [0.62, 0.56] : [0.7, 0.72], center: [0, web ? 0.2 : 0.15],
+    dir: [2, -30, 4.2], up: [0, 0, 1], fov: 22, fill: web ? [0.62, 0.56] : [0.8, 0.84], center: [0, web ? 0.2 : 0.08],
   }, aspect);
   return {
     world, wall: 13, cam, devices, props, key: { from: [-18, -14, 24], to: [0, 0, 4], size: 6, e: 2.9 },
@@ -429,15 +429,16 @@ function lineup({ W, screens, aspect, shot }) {
     return { world: W.brand, cam, devices, props: [], key: { from: [-20, 16, 30], size: 5, e: 3.4 }, ...(W.dark && INK) };
   }
   if (how === 'lean') {
-    const a = 11;
+    const a = 16;
     const [s, c] = [Math.sin(a * D), Math.cos(a * D)];
-    const z = 4.35 * c + 2.08 * s - 0.1;
+    // 둥근 모서리(0.575)까지 셈해 바닥과 옆 기기에 꼭 닿게 한다
+    const z = 3.775 * c + 1.505 * s + 0.575;
     const devices = phones.map((name, i) => {
       if (i === (phones.length === 2 ? -1 : 1)) return { t: 'phone', screen: name, rot: [88, 0, 0], p: [0, 0, 4.37], glow: 0.34 };
       const side = i === 0 ? -1 : 1;
-      const gap = phones.length === 2 ? 0.2 : 2.08;
-      const far = Math.max(0, i - 2) * 5.2;
-      return { t: 'phone', screen: name, rot: [88, 0, 0], spin: side * a, p: [side * (gap + 2.08 * c + 4.35 * s - 0.1 + far), -0.02, z], glow: 0.34 };
+      const gap = phones.length === 2 ? 0 : 2.08;
+      const far = (Math.max(0, i - 2) * 4.16) / c;
+      return { t: 'phone', screen: name, rot: [88, 0, 0], spin: side * a, p: [side * (gap + 1.505 * c + 3.775 * s + 0.575 + far), -0.02, z], glow: 0.34 };
     });
     const cam = fit(devices.flatMap(bodyCorners), {
       dir: [-3, -40, 5], up: [0, 0, 1], fov: 20, fill: [0.86, 0.74], center: [0, -0.02],
@@ -512,7 +513,7 @@ const BUILD = { clay, material, shadow, macro, exploded, reflection, lineup, obj
 const MANY = ['material', 'shadow', 'lineup', 'reflection', 'clay'];
 
 /** 그 칸에 쓸 화면. 적지 않으면 유형과 틀에 맞는 기본값. */
-function screensOf(p, slot) {
+export function screensOf(p, slot) {
   const { type, screens } = p.shots[slot];
   const first = playOf(p, slot)[0]?.screen;
   const base = screens ?? (type === 'lineup' ? (p.kind === 'web' ? ['web-1', 'web-2', 'phone-1', 'phone-2', 'phone-3'] : ['phone-1', 'phone-2', 'phone-3']) : [p.kind === 'web' && (first === undefined || type !== 'clay') && SLOTS[p.kind][slot] !== TALL ? 'web-1' : 'phone-1']);

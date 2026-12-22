@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { sceneOf } from '../stage/scenes.js';
 import { chromium } from './deps.mjs';
+import { lock } from './lock.mjs';
 import { ROOT, WORK } from './project.mjs';
 import { serve } from './server.mjs';
 
@@ -11,6 +12,7 @@ const FPS = 30;
 
 /** 브라우저 하나를 띄우고 fn(page)를 부른 뒤 닫는다. */
 export async function withStage(fn) {
+  const unlock = lock();
   const server = await serve();
   fs.mkdirSync(WORK, { recursive: true });
   const browser = await chromium.launchPersistentContext(path.join(WORK, 'profile'), {
@@ -19,7 +21,8 @@ export async function withStage(fn) {
     args: ['--use-angle=' + (process.platform === 'win32' ? 'd3d11' : 'default'), '--enable-gpu', '--force_high_performance_gpu', '--ignore-gpu-blocklist'],
   }).catch((e) => {
     server.close();
-    throw new Error(`브라우저를 띄우지 못했어요. 목업 도구가 이미 돌고 있는지 확인해 주세요(한 번에 하나만 찍어요)\n${e.message.split('\n')[0]}`);
+    unlock();
+    throw new Error(`브라우저를 띄우지 못했어요.\n${e.message.split('\n')[0]}`);
   });
   try {
     const page = browser.pages()[0] ?? (await browser.newPage());
@@ -31,6 +34,7 @@ export async function withStage(fn) {
   } finally {
     await browser.close();
     server.close();
+    unlock();
   }
 }
 
@@ -71,8 +75,9 @@ export async function still(page, s, file, { draft = false, spp = draft ? 60 : (
 export async function frames(page, s, dir, { spp = 64, hold = s.spp ?? 260, budget = Infinity, label = '' } = {}) {
   const t0 = Date.now();
   const code = ['mock.js', 'props.js', 'kit.js'].map((f) => fs.readFileSync(path.join(ROOT, 'stage', f)));
+  const photos = fs.readdirSync(path.join(ROOT, 'assets')).sort().map((f) => fs.readFileSync(path.join(ROOT, 'assets', f)));
   const shots = Object.values(s.urls).map((u) => fs.readFileSync(path.join(ROOT, u)));
-  const hash = [JSON.stringify([{ ...s, denoise: undefined }, spp, hold]), ...code, ...shots].reduce((h, x) => h.update(x), crypto.createHash('md5')).digest('hex');
+  const hash = [JSON.stringify([{ ...s, denoise: undefined }, spp, hold]), ...code, ...photos, ...shots].reduce((h, x) => h.update(x), crypto.createHash('md5')).digest('hex');
   const mark = path.join(dir, 'scene.txt');
   if (!fs.existsSync(mark) || fs.readFileSync(mark, 'utf8') !== hash) fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
