@@ -120,7 +120,7 @@ const publishedSchema = fields(false).superRefine((value, ctx) => {
     if (!ok) ctx.addIssue({ code: 'custom', path: path.split('.'), message });
   };
 
-  for (const key of ['color', 'platform', 'summary', 'deck', 'outcome', 'role', 'startDate'] as const) {
+  for (const key of ['color', 'platform', 'summary', 'outcome', 'role', 'startDate'] as const) {
     need(data[key], key);
   }
   need(data.tech.length > 0, 'tech', '공개하려면 기술을 하나 이상 넣어 주세요');

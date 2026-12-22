@@ -204,7 +204,8 @@ for (const width of [1280, 768, 375]) {
       const sizes = await page
         .locator('main :is(h1, h1 + p, .deck)')
         .evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
-      expect(sizes, slug).toHaveLength(slug.endsWith('full') ? 3 : 2);
+      // web-min은 표제와 요약문이, mobile-min은 표제가 없다
+      expect(sizes, slug).toHaveLength({ 'web-full': 3, 'web-min': 1, 'mobile-full': 3, 'mobile-min': 2 }[slug]!);
       // 눈에 띄게 차이 나야 한다
       for (let i = 1; i < sizes.length; i++) expect(sizes[i - 1] / sizes[i], `${slug} ${sizes}`).toBeGreaterThan(1.1);
     }
