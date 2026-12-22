@@ -32,7 +32,7 @@ screens:
   phone3:
     image: /images/portfolio/booting/screens/phone3/image.webp
     alt: 가족 네 명이 읽은 쪽수가 보이는 교환독서 상세 화면 개선 시안
-heroCaption: 가족과 함께 하는 목표를 모아 보고 바로 영상을 찍는 첫 화면 (개선 시안)
+heroCaption: 가족과 함께 하는 목표를 모아 보고 바로 영상을 찍는 첫 화면 (개선 시안)
 problem:
   say: 전화는 너무 본격적이고, 카톡은 놓치기 쉬웠다.
   body: |-

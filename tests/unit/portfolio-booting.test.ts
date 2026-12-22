@@ -96,8 +96,8 @@ test.each([
   expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff]).toEqual([1170, 2532]);
 });
 
-test('화면 캡션에 개선 시안임을 밝힌다', () => {
-  expect(data().heroCaption).toContain('개선 시안');
+test('화면 캡션에 개선 시안임을 밝히고, 그 말은 줄이 나뉘지 않는다', () => {
+  expect(data().heroCaption).toMatch(/\(개선\u00a0시안\)$/);
 });
 
 test('첫 화면에 요약문을 두지 않는다', () => {
