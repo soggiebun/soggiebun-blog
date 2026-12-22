@@ -474,3 +474,22 @@ test('다음 프로젝트: 뒤의 두 개, 공개 예정은 링크 없이', asyn
     '/portfolio/',
   );
 });
+
+// 아래 구간은 가운데 640px 기둥이다. 첫 화면 글과 조금만 어긋나는 중간 폭에서는 같은 왼쪽 선에 맞춘다.
+for (const width of [375, 761, 768, 900, 1024, 1440]) {
+  test(`왼쪽 선: ${width}px에서 첫 화면 글과 아래 구간의 자리`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of ['web-full', 'mobile-full']) {
+      await open(page, slug);
+      const gut = (await boxOf(page.locator('[data-hero] .back'))).x;
+      const content = await page.evaluate(() => document.querySelector('main')!.clientWidth);
+      const expected = width > 900 ? (content - 640) / 2 : gut;
+      const columns = page.locator('main :is([data-section] h2, [data-section] h3, [data-section] p, [data-shot="mid"])');
+      const lefts = await columns.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left));
+      expect(lefts.length, slug).toBeGreaterThan(5);
+      for (const left of lefts) expect(left, slug).toBeCloseTo(expected, 0);
+      // 넓은 화면의 바로 가기는 왼쪽 여백에 따로 선다
+      if (width <= 1100) expect((await boxOf(page.locator('.jump'))).x, slug).toBeCloseTo(width > 760 ? expected : 16, 0);
+    }
+  });
+}
