@@ -155,6 +155,9 @@ const heroBoxes = (page: Page) =>
     };
   });
 
+/** 웹앱형 정보 표의 줄 수: 넓으면 한 줄, 중간 폭은 두 칸씩, 휴대폰은 한 칸씩 */
+const specRowsAt = (width: number, items: number) => (width > 1180 ? 1 : width > 760 ? Math.ceil(items / 2) : items);
+
 const REAL_HEADLINE = '책/강의 목차를 보고, 공부 계획을 짜주는 어플리케이션';
 
 for (const width of [1440, 1280, 768, 375]) {
@@ -173,10 +176,7 @@ for (const width of [1440, 1280, 768, 375]) {
         if (slug === 'web-full') {
           expect(boxes.spec!.width, at).toBeCloseTo(boxes.rowWidth, 0);
           expect(boxes.top.bottom - boxes.spec!.bottom, at).toBeCloseTo(boxes.paddingBottom, 0);
-          // 넓으면 여러 열로 낮게 깔고, 휴대폰에서는 한 줄에 한 칸이다
-          if (width >= 1280) expect(boxes.specRows, at).toBe(1);
-          else if (width > 760) expect(boxes.specRows, at).toBe(2);
-          else expect(boxes.specRows, at).toBe(boxes.items);
+          expect(boxes.specRows, at).toBe(specRowsAt(width, boxes.items));
         } else {
           expect(boxes.specRows, at).toBe(boxes.items);
           // 넓은 화면의 모바일앱형은 영역 높이가 정해져 있다
@@ -198,7 +198,7 @@ for (const width of [1440, 1280, 768, 375]) {
       // 넓은 화면의 모바일앱형은 표가 왼쪽 글 열에 머문다
       if (slug === 'mobile-min' && width > 760) continue;
       expect(boxes.spec!.width, slug).toBeCloseTo(boxes.rowWidth, 0);
-      expect(boxes.specRows, slug).toBe(width > 760 ? 1 : boxes.items);
+      expect(boxes.specRows, slug).toBe(slug === 'web-min' ? specRowsAt(width, boxes.items) : boxes.items);
       expect(boxes.top.bottom - boxes.spec!.bottom, slug).toBeCloseTo(boxes.paddingBottom, 0);
     }
   });
@@ -210,5 +210,86 @@ for (const width of [1440, 1280, 768, 375]) {
     const boxes = await heroBoxes(page);
     expect(boxes.empty).toEqual([]);
     expect(boxes.top.bottom - boxes.headline!.bottom).toBeCloseTo(boxes.paddingBottom, 0);
+  });
+}
+
+/** 정보 표의 값을 바꾼다. 칸은 항목 이름으로 찾고, 값이 null이면 칸을 뺀다. */
+const setSpec = (page: Page, values: Record<string, string | null>) =>
+  page.locator('main dl').evaluate((dl, values) => {
+    for (const dt of dl.querySelectorAll('dt')) {
+      const value = values[dt.textContent!];
+      if (value === null) dt.parentElement!.remove();
+      else if (value !== undefined) dt.nextElementSibling!.textContent = value;
+    }
+  }, values);
+
+/** 표의 줄마다 칸의 왼쪽 끝과 오른쪽 끝, 칸마다 값이 차지한 줄 수와 폭 */
+const specLayout = (page: Page) =>
+  page.locator('main dl').evaluate((dl) => {
+    const cells = [...dl.querySelectorAll('dt')].map((dt) => {
+      const dd = dt.nextElementSibling!;
+      const box = dt.parentElement!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(dd);
+      return {
+        label: dt.textContent!,
+        left: box.left,
+        right: box.right,
+        top: Math.round(box.top),
+        width: box.width,
+        // 링크는 링크마다 상자가 따로 잡혀 링크의 자리로 센다
+        lines: new Set(
+          (dd.querySelector('a') ? [...dd.querySelectorAll('a')].map((a) => a.getBoundingClientRect()) : [...range.getClientRects()]).map((r) =>
+            Math.round(r.top),
+          ),
+        ).size,
+      };
+    });
+    const table = dl.getBoundingClientRect();
+    const rows = [...new Set(cells.map((c) => c.top))].map((top) => cells.filter((c) => c.top === top));
+    return {
+      cells,
+      left: table.left,
+      right: table.right,
+      rows: rows.map((row) => ({ count: row.length, left: row[0].left, right: row[row.length - 1].right })),
+    };
+  });
+
+const TECH = ['React', 'TypeScript', 'TanStack Query', 'Supabase', 'PostgreSQL', 'Vite', 'Tailwind CSS', 'Vercel'];
+
+for (const width of [761, 768, 1024, 1180, 1181, 1280, 1440]) {
+  test(`정보 표 배치: ${width}px에서 3~5칸 모두 줄이 오른쪽 끝까지 차고 값이 꺾이지 않는다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [slug, removed] of [
+      ['web-full', []],
+      ['web-full', ['링크']],
+      ['web-full', ['이름', '링크']],
+      ['web-min', []],
+    ] as const) {
+      for (const techs of [3, 8]) {
+        await page.goto(`/portfolio/${slug}/`);
+        await setSpec(page, {
+          이름: '떡집 대목 장부',
+          역할: '1인 기획·개발 (Claude Code 활용)',
+          기술: TECH.slice(0, techs).join(', '),
+          ...Object.fromEntries(removed.map((label) => [label, null])),
+        });
+        await page.evaluate(() => document.fonts.ready);
+        const layout = await specLayout(page);
+        const at = `${slug} ${layout.cells.map((c) => c.label)} 기술 ${techs}`;
+        expect(layout.rows.length, at).toBe(specRowsAt(width, layout.cells.length));
+        for (const row of layout.rows) {
+          expect(row.left, at).toBeCloseTo(layout.left, 0);
+          expect(row.right, at).toBeCloseTo(layout.right, 0);
+        }
+        for (const cell of layout.cells) if (cell.label !== '기술') expect(cell.lines, `${at} ${cell.label}`).toBeLessThanOrEqual(1);
+        // 한 줄로 놓을 때는 기술이 가장 넓다
+        if (width > 1180) {
+          const tech = layout.cells.find((c) => c.label === '기술')!;
+          for (const cell of layout.cells) if (cell !== tech) expect(tech.width, `${at} ${cell.label}`).toBeGreaterThan(cell.width * 1.3);
+        }
+        await expectTextFits(page);
+      }
+    }
   });
 }

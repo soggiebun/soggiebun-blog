@@ -30,8 +30,6 @@ const { kind, src, alt, loading = 'lazy' } = Astro.props;
   .device--web {
     overflow: hidden;
     aspect-ratio: 1440 / 900;
-    /* 대표색 면이 거의 검정이면 바깥에서 --screen-line(outline 값)을 준다. */
-    outline: var(--screen-line, 0 none);
   }
 
   /* 휴대폰: 바깥부터 금속 테두리 → 유리 가장자리 → 검은 베젤 → 화면. 치수는 모두 --w 비율이다.
