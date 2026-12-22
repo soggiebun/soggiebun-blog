@@ -15,3 +15,6 @@ playwright-report/
 .claude/worktrees/
 .claude/handoff.md
 src/pages/variants/
+
+# 목업 도구의 중간 파일
+tools/mockup/.work/
