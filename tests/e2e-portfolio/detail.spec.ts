@@ -43,14 +43,15 @@ test('순서: 비운 구간은 제목도 없고, 모바일앱형에는 화면 �
   await expect(page.getByRole('heading', { name: '화면 모음' })).toHaveCount(0);
 });
 
-test('정보: 역할, 기간, 기술, 링크', async ({ page }) => {
+test('정보: 이름(표제가 제목과 다를 때만), 역할, 기간, 기술, 링크', async ({ page }) => {
   await open(page, 'web-full');
   const spec = page.locator('main dl');
-  await expect(spec.locator('dt')).toHaveText(['역할', '기간', '기술', '링크']);
-  await expect(spec.locator('dd').nth(0)).toHaveText('예시 역할');
-  await expect(spec.locator('dd').nth(1)).toHaveText('2025.03.01 ~ 2026.01.02');
-  await expect(spec.locator('dd').nth(2)).toHaveText('예시 기술 1, 예시 기술 2, 예시 기술 3');
-  const links = spec.locator('dd').nth(3).locator('a');
+  await expect(spec.locator('dt')).toHaveText(['이름', '역할', '기간', '기술', '링크']);
+  await expect(spec.locator('dd').nth(0)).toHaveText('예시 웹앱 전체');
+  await expect(spec.locator('dd').nth(1)).toHaveText('예시 역할');
+  await expect(spec.locator('dd').nth(2)).toHaveText('2025.03.01 ~ 2026.01.02');
+  await expect(spec.locator('dd').nth(3)).toHaveText('예시 기술 1, 예시 기술 2, 예시 기술 3');
+  const links = spec.locator('dd').nth(4).locator('a');
   await expect(links).toHaveText(['예시 링크 ↗', '예시 저장소 ↗']);
   await expect(links.first()).toHaveAttribute('href', 'https://example.com/');
   await expect(links.first()).toHaveAttribute('target', '_blank');
@@ -157,6 +158,7 @@ test('구조도: 목업보다 먼저 나오고, 좁은 화면에서는 상자 �
   await page.setViewportSize({ width: 375, height: 800 });
   await expect(box.locator('img')).toHaveCSS('width', '640px');
   await expectNoOverflow(page);
+  await expect(box.locator('img')).toHaveAttribute('loading', 'lazy');
   const link = box.getByRole('link');
   await expect(link).toHaveAttribute('href', '/apple-touch-icon.png');
 
@@ -178,13 +180,21 @@ test('구조도: 목업보다 먼저 나오고, 좁은 화면에서는 상자 �
 for (const width of [1280, 768, 375]) {
   test(`표제: ${width}px에서 화면 안에 들어오고 페이지가 넘치지 않는다`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const [slug, count] of [['web-full', 4], ['web-min', 1], ['mobile-full', 2], ['mobile-min', 1]] as const) {
+    // *-full은 줄바꿈이 있는 표제(줄 수), *-min은 줄바꿈이 없는 표제(단어 수)다.
+    for (const [slug, count, rows] of [
+      ['web-full', 4, 4],
+      ['web-min', 3, width > 760 ? 1 : 3],
+      ['mobile-full', 2, 2],
+      ['mobile-min', 3, width > 760 ? 1 : 3],
+    ] as const) {
       await open(page, slug);
       await page.evaluate(() => document.fonts.ready);
       await expectNoOverflow(page);
       const lines = page.locator('main h1 span');
       await expect(lines).toHaveCount(count);
-      // 글자 자체의 자리를 잰다. 한 줄이 두 줄로 꺾이면 사각형이 둘이 된다.
+      const tops = await lines.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+      expect(new Set(tops).size, slug).toBe(rows);
+      // 글자 자체의 자리를 잰다. 줄이나 단어가 중간에서 꺾이면 사각형이 둘이 된다.
       const rects = await lines.evaluateAll((els) =>
         els.map((el) => {
           const range = document.createRange();

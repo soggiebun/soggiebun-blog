@@ -110,19 +110,15 @@ function lineEms(line: string): number {
   return [...line].reduce((sum, char) => sum + width(char) - 0.04, 0);
 }
 
-/** 시안의 가장 큰 표제(1160px 폭에 187px 글자)에서 한 줄에 들어가는 폭(em). */
-const FULL_ROW_EMS = 6.25;
+/** 큰 표제를 화면 폭에 맞출 때 쓰는, 가장 넓은 글의 폭(em). */
+export function widestEms(texts: string[]): number {
+  return Math.max(...texts.map(lineEms));
+}
 
-/**
- * 표제를 화면 폭에 맞출 때 쓰는 폭(em).
- * `joined`: 모든 줄을 이어도 넓은 화면의 한 줄에 최대 크기로 들어가면 그 폭, 아니면 null.
- */
-export function headlineSize(lines: string[]): { longest: number; joined: number | null } {
-  const joined = lineEms(lines.join(' '));
-  return {
-    longest: Math.max(...lines.map(lineEms)),
-    joined: lines.length > 1 && joined <= FULL_ROW_EMS ? joined : null,
-  };
+/** 표제가 제목과 다르면(줄바꿈·공백은 무시) 따로 보여 줄 제목, 같으면 null. */
+export function nameBesideHeadline(p: Pick<Project, 'title' | 'headline'>): string | null {
+  const bare = (text: string) => text.replace(/\s+/g, '');
+  return bare(headlineLines(p).join('')) === bare(p.title) ? null : p.title;
 }
 
 /** 기간의 연도(Asia/Seoul): `2026`, `2025–2026`, 진행 중이면 `2026–`. 시작일이 없으면 빈 글. */

@@ -2,7 +2,7 @@ import { test, expect } from 'vitest';
 import { projectSchema, type ProjectData } from '../../src/lib/project-schema';
 import {
   headlineLines,
-  headlineSize,
+  nameBesideHeadline,
   nextProjects,
   paragraphs,
   projectYear,
@@ -11,6 +11,7 @@ import {
   visibleProjects,
   type Project,
   type SectionKey,
+  widestEms,
 } from '../../src/lib/projects';
 
 const project = (slug: string, over: Record<string, unknown> = {}): Project => ({
@@ -127,15 +128,15 @@ test('projectYear: 연도는 Asia/Seoul 기준', () => {
   expect(projectYear(project('a', { startDate: at, endDate: at }))).toBe('2026');
 });
 
-test('headlineSize: 가장 긴 줄의 폭(em)을 어림한다', () => {
-  expect(headlineSize(['두 번째', '프로젝트']).longest).toBeCloseTo(3.34, 2); // 실제 글꼴로 잰 폭 3.34em
-  expect(headlineSize(['예시로만든아주긴표제열네글자']).longest).toBeCloseTo(14 * 0.835, 2);
+test('widestEms: 가장 넓은 글의 폭(em)을 어림한다', () => {
+  expect(widestEms(['두 번째', '프로젝트'])).toBeCloseTo(3.34, 2); // 실제 글꼴로 잰 폭 3.34em
+  expect(widestEms(['예시로만든아주긴표제열네글자'])).toBeCloseTo(14 * 0.835, 2);
   // 실제 폭 3.26em보다 작게 어림하면 화면을 넘친다
-  expect(headlineSize(['Kontrip']).longest).toBeGreaterThanOrEqual(3.26);
+  expect(widestEms(['Kontrip'])).toBeGreaterThanOrEqual(3.26);
 });
 
-test('headlineSize: 짧은 표제만 넓은 화면에서 한 줄로 잇는다', () => {
-  expect(headlineSize(['첫 번째', '프로젝트']).joined).toBeCloseTo(6.2, 1);
-  expect(headlineSize(['예시 큰 표제', '두 번째 줄']).joined).toBeNull();
-  expect(headlineSize(['프로젝트']).joined).toBeNull();
+test('nameBesideHeadline: 표제가 제목과 다를 때만 제목을 돌려준다', () => {
+  expect(nameBesideHeadline({ title: '떡집 대목 장부', headline: '명절 주문을\n한 장부로' })).toBe('떡집 대목 장부');
+  expect(nameBesideHeadline({ title: '떡집 대목 장부', headline: '떡집\n대목장부 ' })).toBeNull();
+  expect(nameBesideHeadline({ title: '떡집 대목 장부' })).toBeNull();
 });

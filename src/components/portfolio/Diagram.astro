@@ -11,9 +11,8 @@ const { diagram } = Astro.props;
 
 <figure class="diagram">
   <div class="box" role="region" aria-label={`구조도: ${diagram.caption ?? diagram.alt}`} tabindex="0">
-    {/* 높이를 미리 알 수 없어, 바로 가기로 뛰었을 때 자리가 밀리지 않게 미리 받는다. */}
     <a href={diagram.image} aria-label={`${diagram.alt} (원본 보기)`}>
-      <img src={diagram.image} alt="" decoding="async" />
+      <img src={diagram.image} alt="" loading="lazy" decoding="async" />
     </a>
   </div>
   {diagram.caption && <figcaption>{diagram.caption}</figcaption>}

@@ -223,7 +223,7 @@ export default config({
           description: '공개하려면 하나 이상',
           itemLabel: (props) => props.value,
         }),
-        headline: longText('표제', '큰 표제 문구. 줄바꿈이 그대로 표제의 줄바꿈이 돼요. 비우면 제목을 써요.'),
+        headline: longText('표제', '큰 표제 문구. 줄바꿈을 넣으면 그대로 지키고, 넣지 않으면 휴대폰에서만 띄어쓰기에서 줄이 나뉘어요. 비우면 제목을 써요.'),
         links: fields.array(
           fields.object({
             label: fields.text({ label: '링크 이름' }),
