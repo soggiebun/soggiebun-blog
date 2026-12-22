@@ -120,3 +120,8 @@ test('projectYear', () => {
   expect(year('2026-03-01')).toBe('2026–');
   expect(year()).toBe('');
 });
+
+test('projectYear: 연도는 Asia/Seoul 기준', () => {
+  const at = new Date('2025-12-31T16:00:00Z'); // 서울은 2026.01.01 01시
+  expect(projectYear(project('a', { startDate: at, endDate: at }))).toBe('2026');
+});

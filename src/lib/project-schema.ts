@@ -62,14 +62,9 @@ function fields(lenient: boolean) {
 
   const text = optional(z.string());
   const alt = z.string({ error: '이미지를 넣었으면 대체 글도 써 주세요' });
-  /** 이미지가 빠진 묶음은 없는 것으로 본다. */
-  const picture = <T extends z.ZodRawShape>(extra: T) =>
-    optional(
-      z.preprocess(
-        (v) => (v && typeof v === 'object' && !('image' in v) ? undefined : v),
-        z.object({ image: z.string(), alt, ...extra }).optional(),
-      ),
-    );
+  const image = z.string({ error: '이미지를 넣어 주세요' });
+  // 이미지가 빠진 묶음은 초안·공개 예정이면 버려지고, 공개면 오류다. 완전히 빈 묶음은 clean이 이미 지웠다.
+  const picture = <T extends z.ZodRawShape>(extra: T) => optional(z.object({ image, alt, ...extra }));
   const screen = picture({});
   const diagram = picture({ caption: text });
   const media = picture({ caption: text, video: text });
@@ -143,7 +138,11 @@ const publishedSchema = fields(false).superRefine((value, ctx) => {
   need(data.result.body, 'result.body');
   need(data.proof.body, 'proof.body');
 
-  for (const key of ['goals', 'choice1', 'choice2', 'gallery'] as const) {
+  const mobile = data.kind === 'mobile';
+  need(!mobile || Object.keys(data.gallery).length === 0, 'gallery', '모바일앱형에는 화면 모음이 없어요');
+
+  const textWithPicture = ['goals', 'choice1', 'choice2', ...(mobile ? [] : ['gallery' as const])] as const;
+  for (const key of textWithPicture) {
     const section: { title?: string; body?: string; diagram?: Diagram; media?: Media } = data[key];
     const hasPicture = section.diagram || section.media;
     need(!hasPicture || section.title || section.body, `${key}.body`, '목업이나 구조도만 둘 수 없어요. 글도 써 주세요');

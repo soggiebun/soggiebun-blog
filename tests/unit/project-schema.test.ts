@@ -204,3 +204,35 @@ test('링크', () => {
   }
   expect(paths({ ...full(), links: [{ label: '링크' }] })).toEqual(['links.0.url']);
 });
+
+test.each([
+  ['result.media.image', { result: { say: '한 문장', body: '본문', media: { alt: '화면', video: '/a.mp4' } } }],
+  ['cardImage.image', { cardImage: { alt: '화면' } }],
+  ['gallery.media.image', { gallery: { media: { video: '/a.mp4' } } }],
+  ['choice1.diagram.image', { choice1: { body: '본문', diagram: { alt: '구조' } } }],
+])('이미지가 빠진 묶음은 공개면 실패, 초안이면 버린다: %s', (path, over) => {
+  const r = parse({ ...full(), ...over });
+  expect(r.success).toBe(false);
+  if (!r.success) {
+    // 대체 글까지 빠진 묶음은 대체 글 오류도 함께 나온다.
+    expect(r.error.issues.map((i) => [i.path.join('.'), i.message])).toContainEqual([path, '이미지를 넣어 주세요']);
+  }
+  const draft = data({ ...full(), ...over, status: 'draft' }) as Record<string, any>;
+  const [head, ...rest] = path.split('.').slice(0, -1);
+  expect(rest.reduce((v, k) => v?.[k], draft[head])).toBeUndefined();
+});
+
+test('모바일앱형은 화면 모음이 있으면 공개만 실패', () => {
+  const input = { ...full(), kind: 'mobile', screens: { phone1: shot }, gallery: { body: '본문' } };
+  expect(paths(input)).toEqual(['gallery']);
+  expect(paths({ ...input, gallery: { media: shot } })).toEqual(['gallery']);
+  expect(data({ ...input, status: 'draft' }).gallery).toEqual({ body: '본문' });
+});
+
+test('영상과 캡션은 결과에 남는다', () => {
+  const media = { ...shot, video: '/a.mp4', caption: '목업 설명' };
+  const diagram = { ...shot, caption: '구조 설명' };
+  const d = data({ ...full(), approach: { say: '한 문장', body: '본문', media, diagram } });
+  expect(d.approach.media).toEqual(media);
+  expect(d.approach.diagram).toEqual(diagram);
+});
