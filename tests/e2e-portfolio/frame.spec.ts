@@ -69,3 +69,25 @@ for (const width of [1440, 768, 375]) {
     }
   });
 }
+
+// 웹 화면은 창까지 그려진 1440×900 이미지라 잘리면 창이 끊겨 보인다. 겹친 휴대폰은 창의 오른쪽 아래만 덮는다.
+for (const width of [320, 375, 760]) {
+  test(`웹 화면: ${width}px 상세 첫 화면에서 1440:900 그대로 보이고 휴대폰은 오른쪽 아래만 덮는다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of ['web-full', 'web-min']) {
+      await page.goto(`/portfolio/${slug}/`);
+      await page.evaluate(() => document.fonts.ready);
+      const screen = (await page.locator('[data-hero] [data-device="web"] img').boundingBox())!;
+      expect(screen.width / screen.height, slug).toBeCloseTo(1440 / 900, 2);
+      expect(screen.x, slug).toBeGreaterThanOrEqual(0);
+      expect(screen.x + screen.width, slug).toBeLessThanOrEqual(width + 0.5);
+      if (slug === 'web-min') continue;
+      const phone = (await page.locator('[data-hero] [data-device="phone"]').boundingBox())!;
+      expect((phone.x - screen.x) / screen.width, slug).toBeGreaterThanOrEqual(0.7);
+      expect((phone.y - screen.y) / screen.height, slug).toBeGreaterThanOrEqual(0.4);
+      // 캡션은 휴대폰에 가리지 않는다
+      const caption = (await page.locator('[data-hero] figcaption').boundingBox())!;
+      expect(caption.x + caption.width, slug).toBeLessThanOrEqual(phone.x);
+    }
+  });
+}

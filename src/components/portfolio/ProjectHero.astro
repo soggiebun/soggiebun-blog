@@ -380,18 +380,15 @@ const second = mobile ? screens.phone2 : screens.phone1;
     }
     .shot {
       margin: -27cqw 0 0 16px;
-      padding-bottom: 28cqw;
+      padding-bottom: 16cqw;
     }
-    .shot :global([data-device='web']) {
-      aspect-ratio: auto;
-      height: 72cqw;
-    }
+    /* 웹 화면은 1440:900 그대로 보이고, 휴대폰은 창의 오른쪽 아래만 덮는다. */
     .over {
-      --w: 34cqw;
-      right: 16px;
+      --w: 24cqw;
+      right: 8px;
     }
     .hero--web:not(.is-solo) figcaption {
-      max-width: 50cqw;
+      max-width: 64cqw;
     }
 
     .hero--mobile .top {
