@@ -32,7 +32,7 @@
 | 앱 | 대표색 `deep` | 근거 | 큰 면 위 글자 `onDeep` (대비) | 옅은 면 `pale` |
 |---|---|---|---|---|
 | Kontrip | `#22A6AA` 청록 | `kontrip-frontend/src/styles/brand-tokens.css`의 `--kontrip-teal`, `--kontrip-primary-cta` | `#121212` (6.34) | `#DCEAE8` |
-| Currculator | `#0066CC` 파랑 | `src/app/globals.css`의 `--color-primary` | `#FFFFFF` (5.57) | `#D6E0EE` |
+| Currculator | `#1D1D1F` 먹색 | 앱의 글자색. 사용자가 직접 선택(2026.12.23) | `#FFFFFF` (16.83) | `#DBD4D2` |
 | 떡집 대목 장부 | `#3182F6` 밝은 파랑 | 앱 아이콘 `public/icon-512.png`의 바탕색, 토큰 `--blue-500` | `#121212` (5.04) | `#DEE4F4` |
 | 부팅 | `#F0603F` 코랄 | `MOBILE-DESIGN.md`의 로고 코랄 | `#121212` (5.75) | `#FDDFD7` |
 
