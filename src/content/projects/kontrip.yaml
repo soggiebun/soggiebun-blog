@@ -9,7 +9,6 @@ headline: |-
   드라마 속 장면에서
   실제 그 장소로
 summary: 드라마와 영화 촬영지를 지도에서 찾고 여행 일정으로 묶는 웹 서비스
-deck: Kontrip은 드라마와 영화 속 장소를 지도에서 찾고, 가고 싶은 곳을 모아 여행 일정을 짜는 웹 서비스입니다. 장소를 어떤 순서로 보여 줄지 정하고, 관광 정보가 늦게 와도 장소 화면이 열리게 만들었습니다.
 outcome: 촬영지 찾기부터 여행 일정 짜기까지 한국어와 영어로 제공
 role: 기획 · 백엔드 · 프론트엔드 · 데이터베이스
 startDate: 2026-05-25
@@ -37,12 +36,12 @@ screens:
   phone3:
     image: /images/portfolio/kontrip/screens/phone3/image.webp
     alt: 휴대폰으로 연 여행 일정 화면. 날짜별로 들를 곳이 보인다
-heroCaption: 지도에서 촬영지를 찾는 화면. 작품과 장소는 예시입니다
+heroCaption: "지도에서 촬영지를 찾는 화면. 장소 사진 출처: 한국관광공사"
 objectImage: /images/portfolio/kontrip/objectImage.webp
 problem:
   say: 한국어를 모르는 팬은 드라마 속 그 장소가 어디인지 찾기 어렵습니다.
   body: |-
-    Kontrip에서는 작품으로 촬영지를 찾고, 반대로 장소를 눌러 그곳에서 찍은 작품을 볼 수 있습니다. 마음에 드는 곳은 1일차, 2일차로 나누어 여행 일정에 담습니다. 화면은 한국어와 영어로 볼 수 있습니다.
+    Kontrip은 드라마와 영화 속 장소를 지도에서 찾고, 가고 싶은 곳을 모아 여행 일정을 짜는 웹 서비스입니다. 작품으로 촬영지를 찾고, 반대로 장소를 눌러 그곳에서 찍은 작품을 볼 수 있습니다. 마음에 드는 곳은 1일차, 2일차로 나누어 여행 일정에 담습니다. 화면은 한국어와 영어로 볼 수 있습니다.
   media:
     image: /images/portfolio/kontrip/problem/media/image.webp
     alt: 종이 지도 위에 놓인 노트북. 지도에서 장소를 고르자 여행 일정 화면으로 넘어간다
