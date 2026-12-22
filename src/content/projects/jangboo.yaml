@@ -22,10 +22,10 @@ tech:
 screens:
   web1:
     image: /images/portfolio/jangboo/screens/web1/image.webp
-    alt: 손님별 주문표. 줄마다 시간, 이름, 주문한 떡과 포장 여부, 결제 상태가 있다
+    alt: 손님별 주문표의 개선 시안. 주문마다 떡별 포장 여부와 결제 상태가 있고, 포장이 끝난 주문의 '가져감' 단추에 커서가 있다
   web2:
     image: /images/portfolio/jangboo/screens/web2/image.webp
-    alt: 떡 종류와 크기별로 앞으로 만들 양을 모은 표
+    alt: 떡마다 앞으로 만들 양과 크기별 남은 개수를 보는 화면의 개선 시안. 송편 2되를 눌러 그 주문 4건이 떠 있다
   phone1:
     image: /images/portfolio/jangboo/screens/phone1/image.webp
     alt: 휴대폰 주문 카드의 개선 시안. 첫 주문은 떡 세 개 중 두 개가 포장된 상태다
@@ -35,7 +35,7 @@ screens:
   phone3:
     image: /images/portfolio/jangboo/screens/phone3/image.webp
     alt: 떡마다 앞으로 만들 양을 보는 휴대폰 화면의 개선 시안
-heroCaption: 컴퓨터 화면은 지금 앱, 휴대폰 화면은 개선 시안입니다. 이름과 전화번호는 지어낸 예시입니다.
+heroCaption: 화면은 앱의 개선 시안입니다. 이름과 전화번호는 지어낸 예시입니다.
 problem:
   say: 장부가 엑셀이라 부모님은 직접 쓸 수 없었습니다.
   body: |-
