@@ -33,7 +33,7 @@ async function setHero(page: Page, name: string, headline?: string) {
 }
 
 const sizesOf = (page: Page) =>
-  page.locator('main :is(h1, h1 + p, .deck)').evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+  page.locator('main :is(h1, h1 + p)').evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
 /** 글자가 놓인 줄 수 */
 const rowsOf = (page: Page, selector: string) =>
   page.locator(`${selector} span`).evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size);
@@ -42,7 +42,7 @@ const LONG_NAME = 'Example Application Name That Goes On And On Forever';
 const LONG_LINE = '예시 표제를 한 줄로 아주 길게 써서 넓은 화면에서도 두 줄로 나뉘는지 보는 글';
 
 for (const width of [1280, 768, 375, 320]) {
-  test(`맨 위 글자: ${width}px에서 이름과 표제가 아무리 길어도 요약문은 17px 이상, 이름 > 표제 > 요약문`, async ({ page }) => {
+  test(`맨 위 글자: ${width}px에서 이름과 표제가 아무리 길어도 이름 21px, 표제 19px 이상이고 이름 > 표제`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const slug of ['web-full', 'mobile-full']) {
       await page.goto(`/portfolio/${slug}/`);
@@ -57,10 +57,10 @@ for (const width of [1280, 768, 375, 320]) {
         await setHero(page, name, headline);
         const at = `${slug} ${name} / ${headline}`;
         const sizes = await sizesOf(page);
-        expect(sizes, at).toHaveLength(3);
-        expect(sizes[2], at).toBeGreaterThanOrEqual(17);
+        expect(sizes, at).toHaveLength(2);
+        expect(sizes[0], at).toBeGreaterThanOrEqual(21);
+        expect(sizes[1], at).toBeGreaterThanOrEqual(19);
         expect(sizes[0] / sizes[1], `${at} ${sizes}`).toBeGreaterThan(1.1);
-        expect(sizes[1] / sizes[2], `${at} ${sizes}`).toBeGreaterThan(1.1);
         await expectTextFits(page);
         // 넓은 화면의 모바일앱형은 오른쪽 기기를 침범하지 않는다
         if (slug === 'mobile-full' && width > 760) {
@@ -95,8 +95,8 @@ for (const width of [1280, 768, 375, 320]) {
         const ctx = document.createElement('canvas').getContext('2d')!;
         ctx.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
         const tail = baseline + ctx.measureText(h1.textContent!).actualBoundingBoxDescent;
-        // 모바일앱형은 요약문이 먼저 온다. 요약문이 없는 초안에서도 표가 닿지 않아야 하므로 바로 아래 자리를 잰다.
-        document.querySelectorAll('main :is(.deck, h1 + .headline)').forEach((el) => ((el as HTMLElement).style.display = 'none'));
+        // 표제가 없을 때도 표가 닿지 않아야 하므로 표제를 숨기고 바로 아래 자리를 잰다.
+        document.querySelectorAll('main h1 + .headline').forEach((el) => ((el as HTMLElement).style.display = 'none'));
         return document.querySelector('main dl')!.getBoundingClientRect().top - tail;
       });
       expect(gap, `${slug} ${name}`).toBeGreaterThanOrEqual(8);
@@ -112,8 +112,8 @@ test('한 줄 표제: 짧으면 넓은 화면에서 한 줄이고, 길면 띄어
     await page.goto('/portfolio/mobile-full/');
     await expect(headline).not.toHaveClass(/is-multiline/);
     expect(await rowsOf(page, 'main h1 + p'), `${width}`).toBe(2);
-    // 요약문의 크기는 줄지 않는다
-    expect((await sizesOf(page))[2]).toBeCloseTo(Math.max(22, width * 0.025), 0);
+    // 긴 표제는 한 줄에 맞추려고 작아지지 않고, 두 줄로 나뉘는 크기를 지킨다
+    expect((await sizesOf(page))[1]).toBeGreaterThanOrEqual(Math.min(42, Math.max(27.5, width * 0.03125)));
     for (const slug of ['web-full', 'mobile-full']) {
       await page.goto(`/portfolio/${slug}/`);
       await setHero(page, 'Booting', '하루를 셋으로 나누기');
@@ -130,81 +130,85 @@ test('한 줄 표제: 짧으면 넓은 화면에서 한 줄이고, 길면 띄어
   await expectTextFits(page);
 });
 
-/** 요약문이 없을 때 서버가 내는 화면과 같게 요약문 요소를 뺀다. */
-const dropDeck = (page: Page) => page.locator('main .deck').evaluate((el) => el.remove());
-
 /** 맨 위 글 영역의 자리. 빈 요소와, 마지막 글 아래에 남은 여백을 함께 잰다. */
 const heroBoxes = (page: Page) =>
   page.evaluate(() => {
     const top = document.querySelector<HTMLElement>('[data-hero] .top')!;
     const box = (selector: string) => top.querySelector(selector)?.getBoundingClientRect().toJSON() as DOMRect | undefined;
-    const headline = top.querySelector<HTMLElement>('h1 + .headline');
+    const table = top.querySelector<HTMLElement>('dl');
+    const css = getComputedStyle(top);
+    const labels = [...top.querySelectorAll('dt')];
     return {
       empty: [...top.querySelectorAll('div, p, dl, dt, dd')]
         .filter((el) => !el.children.length && !el.textContent!.trim() && !el.closest('[data-device]'))
         .map((el) => el.outerHTML),
       top: top.getBoundingClientRect().toJSON() as DOMRect,
-      paddingBottom: parseFloat(getComputedStyle(top).paddingBottom),
+      rowWidth: top.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight),
+      paddingBottom: parseFloat(css.paddingBottom),
       h1: box('h1')!,
       headline: box('h1 + .headline'),
-      headlineGap: headline ? parseFloat(getComputedStyle(headline).marginBottom) : 0,
-      deck: box('.deck'),
-      info: box('.info'),
-      spec: box('dl')!,
+      spec: box('dl'),
+      specGap: table ? parseFloat(getComputedStyle(table).marginTop) : 0,
+      items: labels.length,
+      /** 정보 표의 줄 수 */
+      specRows: new Set(labels.map((el) => Math.round(el.getBoundingClientRect().top))).size,
     };
   });
 
-for (const width of [1280, 768, 375]) {
-  test(`요약문 없음: ${width}px에서 표제만 있으면 빈 자리 없이 이름 > 표제`, async ({ page }) => {
+const REAL_HEADLINE = '책/강의 목차를 보고, 공부 계획을 짜주는 어플리케이션';
+
+for (const width of [1440, 1280, 768, 375]) {
+  test(`정보 표: ${width}px에서 표제 바로 아래에 오고, 웹앱형은 전체 폭을 쓴다`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const slug of ['web-full', 'mobile-full']) {
-      // 정보 표보다 짧은 표제와 긴 표제를 모두 본다
-      for (const headline of ['짧은 표제', '첫 줄\n둘째 줄\n셋째 줄\n넷째 줄']) {
+      for (const headline of [REAL_HEADLINE, '짧은 표제', '첫 줄\n둘째 줄', '첫 줄\n둘째 줄\n셋째 줄\n넷째 줄']) {
         const at = `${slug} ${headline}`;
         await page.goto(`/portfolio/${slug}/`);
         await setHero(page, 'Booting', headline);
-        const before = await heroBoxes(page);
-        await dropDeck(page);
-        const after = await heroBoxes(page);
-        expect(after.empty, at).toEqual([]);
-        const sizes = await sizesOf(page);
-        expect(sizes, at).toHaveLength(2);
-        expect(sizes[0] / sizes[1], `${at} ${sizes}`).toBeGreaterThan(1.1);
+        const boxes = await heroBoxes(page);
+        expect(boxes.empty, at).toEqual([]);
         await expectTextFits(page);
-        if (slug === 'web-full' && width > 760) {
-          // 표는 표제와 같은 높이에서 시작하고, 둘 중 긴 쪽 아래에는 위쪽 영역의 여백만 남는다
-          expect(after.spec.top, at).toBeCloseTo(after.headline!.top, 0);
-          const lowest = Math.max(after.spec.bottom, after.headline!.bottom);
-          expect(after.top.bottom - lowest, at).toBeCloseTo(after.paddingBottom, 0);
+        expect(boxes.spec!.top - boxes.headline!.bottom, at).toBeCloseTo(boxes.specGap, 0);
+        expect(boxes.specGap, at).toBeGreaterThan(0);
+        if (slug === 'web-full') {
+          expect(boxes.spec!.width, at).toBeCloseTo(boxes.rowWidth, 0);
+          expect(boxes.top.bottom - boxes.spec!.bottom, at).toBeCloseTo(boxes.paddingBottom, 0);
+          // 넓으면 여러 열로 낮게 깔고, 휴대폰에서는 한 줄에 한 칸이다
+          if (width >= 1280) expect(boxes.specRows, at).toBe(1);
+          else if (width > 760) expect(boxes.specRows, at).toBe(2);
+          else expect(boxes.specRows, at).toBe(boxes.items);
         } else {
-          // 한 줄로 쌓이는 화면: 표가 요약문 자리에서 시작한다
-          expect(after.spec.top - after.headline!.bottom, at).toBeCloseTo(before.deck!.top - before.headline!.bottom, 0);
-          // 모바일앱형의 넓은 화면은 영역 높이가 정해져 있다
-          if (slug === 'web-full' || width <= 760) {
-            expect(after.top.bottom - after.spec.bottom, at).toBeCloseTo(after.paddingBottom, 0);
-          }
+          expect(boxes.specRows, at).toBe(boxes.items);
+          // 넓은 화면의 모바일앱형은 영역 높이가 정해져 있다
+          if (width <= 760) expect(boxes.top.bottom - boxes.spec!.bottom, at).toBeCloseTo(boxes.paddingBottom, 0);
         }
       }
     }
   });
 
-  test(`요약문 없음: ${width}px에서 표제도 없으면 정보 표가 이름 아래에서 폭을 다 쓴다`, async ({ page }) => {
+  test(`정보 표: ${width}px에서 표제가 없으면 이름 아래에 온다`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const slug of ['web-min', 'mobile-min']) {
       await page.goto(`/portfolio/${slug}/`);
-      // web-min은 예시에 요약문이 없다
-      if (slug === 'mobile-min') await dropDeck(page);
-      await expect(page.locator('main :is(.deck, .headline)')).toHaveCount(0);
+      await expect(page.locator('main h1 + .headline')).toHaveCount(0);
       const boxes = await heroBoxes(page);
       expect(boxes.empty, slug).toEqual([]);
-      expect(boxes.spec.top, slug).toBeGreaterThan(boxes.h1.bottom);
-      // 반쪽만 찬 줄이 남지 않는다
-      expect(boxes.spec.width, slug).toBeCloseTo(boxes.info!.width, 0);
-      expect(boxes.spec.left, slug).toBeCloseTo(boxes.info!.left, 0);
-      if (slug === 'web-min' || width <= 760) {
-        expect(boxes.top.bottom - boxes.spec.bottom, slug).toBeCloseTo(boxes.paddingBottom, 0);
-      }
+      expect(boxes.spec!.top, slug).toBeGreaterThan(boxes.h1.bottom);
       await expectTextFits(page);
+      // 넓은 화면의 모바일앱형은 표가 왼쪽 글 열에 머문다
+      if (slug === 'mobile-min' && width > 760) continue;
+      expect(boxes.spec!.width, slug).toBeCloseTo(boxes.rowWidth, 0);
+      expect(boxes.specRows, slug).toBe(width > 760 ? 1 : boxes.items);
+      expect(boxes.top.bottom - boxes.spec!.bottom, slug).toBeCloseTo(boxes.paddingBottom, 0);
     }
+  });
+
+  test(`정보 표: ${width}px에서 웹앱형은 표를 지워도 표제 아래에 남는 여백이 없다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/portfolio/web-full/');
+    await page.locator('main dl').evaluate((el) => el.remove());
+    const boxes = await heroBoxes(page);
+    expect(boxes.empty).toEqual([]);
+    expect(boxes.top.bottom - boxes.headline!.bottom).toBeCloseTo(boxes.paddingBottom, 0);
   });
 }

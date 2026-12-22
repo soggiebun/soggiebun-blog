@@ -1,15 +1,13 @@
 ---
-// 상세 위쪽. 크기는 앱 이름 > 표제 > 요약문.
+// 상세 위쪽. 앱 이름, 표제, 정보 표 순서이고 크기는 앱 이름 > 표제.
 // 웹앱형은 대표색 면 위에 글, 모바일앱형은 미색 위 글과 오른쪽 대표색 면.
 import DeviceFrame from './DeviceFrame.astro';
-import Lines from './Lines.astro';
 import { formatDate } from '../../lib/format';
 import {
   displayName,
   fitText,
   headlineLines,
   nameBesideTitleEn,
-  paragraphs,
   type FitText,
   type Project,
 } from '../../lib/projects';
@@ -59,34 +57,25 @@ const second = mobile ? screens.phone2 : screens.phone1;
       )
     }
     {
-      (project.deck || hasSpec) && (
-        <div class="info">
-          {project.deck && (
-            <div class="deck">
-              {paragraphs(project.deck).map((p) => <p><Lines text={p} /></p>)}
+      hasSpec && (
+        <dl class="spec">
+          {spec.map((row) => (
+            <div class="row">
+              <dt>{row.label}</dt>
+              <dd>{row.text}</dd>
+            </div>
+          ))}
+          {project.links.length > 0 && (
+            <div class="row">
+              <dt>링크</dt>
+              <dd class="links">
+                {project.links.map((link) => (
+                  <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>
+                ))}
+              </dd>
             </div>
           )}
-          {hasSpec && (
-            <dl class="spec">
-              {spec.map((row) => (
-                <>
-                  <dt>{row.label}</dt>
-                  <dd>{row.text}</dd>
-                </>
-              ))}
-              {project.links.length > 0 && (
-                <>
-                  <dt>링크</dt>
-                  <dd class="links">
-                    {project.links.map((link) => (
-                      <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>
-                    ))}
-                  </dd>
-                </>
-              )}
-            </dl>
-          )}
-        </div>
+        </dl>
       )
     }
     {
@@ -135,22 +124,21 @@ const second = mobile ? screens.phone2 : screens.phone1;
   }
   /*
    * 가장 긴 줄(--*-wide-ems)이 자리(--row)에 들어가도록 글자를 줄인다. 앞 글자가 줄면 다음 글자도 따라 줄어 순서가 남는다.
-   * 요약문은 17px, 표제는 19px, 이름은 21px보다 작아지지 않는다. 그래도 넘치는 글은 띄어쓰기에서 줄을 나눈다.
+   * 표제는 19px, 이름은 21px보다 작아지지 않는다. 그래도 넘치는 글은 띄어쓰기에서 줄을 나눈다.
    */
   .hero {
     --name-max: min(calc(var(--hero-u) * 14.6), 187px);
     --head-max: clamp(50px, 5cqw, 72px);
-    --deck-max: clamp(22px, 2.5cqw, 34px);
     --name: max(21px, min(var(--name-max), calc(var(--row) / var(--name-wide-ems))));
     --name-top: var(--hero-u);
     --head: var(--name);
   }
   .has-headline {
-    --head-room: var(--head-row, var(--row));
-    /* 한 줄로는 요약문까지 줄여야 할 만큼 긴 표제는, 요약문이 줄지 않는 크기까지 키워 두 줄로 나눈다. */
+    /* 한 줄에 넣으면 너무 작아지는 긴 표제는, 아래 크기까지 키워 두 줄로 나눈다. */
+    --head-wrap: clamp(27.5px, 3.125cqw, 42.5px);
     --head-fit: max(
-      calc(var(--head-room) / var(--head-wide-ems)),
-      min(calc(var(--deck-max) * 1.25), calc(var(--head-room) / var(--head-two-ems)))
+      calc(var(--row) / var(--head-wide-ems)),
+      min(var(--head-wrap), calc(var(--row) / var(--head-two-ems)))
     );
     --head: max(19px, min(var(--head-max), var(--head-fit), calc(var(--name) * 0.8)));
   }
@@ -174,7 +162,7 @@ const second = mobile ? screens.phone2 : screens.phone1;
     margin: var(--name-top) 0 max(var(--name-gap, 0px), calc(0.2em + 8px)) -0.03em;
   }
   .headline {
-    max-width: var(--head-room);
+    max-width: var(--row);
     text-wrap: balance;
     font-size: var(--head);
     line-height: 1.15;
@@ -182,20 +170,15 @@ const second = mobile ? screens.phone2 : screens.phone1;
   .is-multiline span {
     display: block;
   }
-  .deck {
-    display: grid;
-    gap: 0.6em;
-    font-size: max(17px, min(var(--deck-max), calc(var(--head) * 0.8)));
-    font-weight: 800;
-    line-height: 1.4;
-    letter-spacing: -0.025em;
-  }
   .spec {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
     font-size: 15px;
     line-height: 1.5;
+  }
+  .row {
+    display: contents;
   }
   .spec dt,
   .spec dd {
@@ -233,7 +216,6 @@ const second = mobile ? screens.phone2 : screens.phone1;
   /* 웹앱형 */
   .hero--web {
     --row: calc(100cqw - 2 * var(--gut));
-    --info-gap: 56px;
   }
   .hero--web:not(.has-headline) {
     --name-gap: calc(var(--hero-u) * 3.4);
@@ -246,50 +228,24 @@ const second = mobile ? screens.phone2 : screens.phone1;
   .hero--web.is-bare .top {
     padding-bottom: calc(var(--hero-u) * 5);
   }
-  .hero--web .headline {
-    margin-bottom: calc(var(--hero-u) * 1.8);
+  .hero--web .headline + .spec {
+    margin-top: calc(var(--hero-u) * 1.8);
   }
-  .hero--web .info {
-    display: grid;
-    grid-template-columns: 7fr 5fr;
-    gap: var(--info-gap);
-    align-items: start;
-  }
-  /* 표제도 요약문도 없으면 정보 표가 두 열을 다 쓴다. */
-  .hero--web:not(.has-headline) .spec:only-child {
-    grid-column: 1 / -1;
-  }
-  /* 표제가 있으면 정보 표를 표제 옆에서 시작해 앱 화면이 아래로 밀리지 않게 한다. */
+  /* 넓은 화면의 웹앱형은 정보 표의 칸을 옆으로 깔아 낮춘다. 폭이 모자라면 열이 줄어든다. */
   @media (min-width: 761px) {
-    .hero--web.has-headline {
-      --head-row: calc((var(--row) - var(--info-gap)) * 7 / 12);
+    .hero--web .spec {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      column-gap: 24px;
     }
-    .hero--web.has-headline .top {
-      display: grid;
-      grid-template: auto auto auto 1fr / minmax(0, 7fr) minmax(0, 5fr);
-      column-gap: var(--info-gap);
+    .hero--web .row {
+      display: block;
     }
-    .hero--web.has-headline .info {
-      display: contents;
+    .hero--web .spec dt {
+      padding-bottom: 0;
     }
-    .hero--web.has-headline .back {
-      justify-self: start;
-    }
-    .hero--web.has-headline :is(.back, h1) {
-      grid-column: 1 / -1;
-    }
-    .hero--web.has-headline :is(.headline, .deck) {
-      grid-column: 1;
-    }
-    .hero--web.has-headline .spec {
-      grid-area: 3 / 2 / span 2;
-    }
-    .hero--web.has-headline :is(.deck, .spec) {
-      align-self: start;
-    }
-    /* 요약문이 없으면 표제 아래에 띄울 것이 없다. */
-    .hero--web.has-headline .headline:not(:has(+ .info > .deck)) {
-      margin-bottom: 0;
+    .hero--web .spec dd {
+      padding-top: 0;
+      border-top: 0;
     }
   }
   .shot {
@@ -342,9 +298,7 @@ const second = mobile ? screens.phone2 : screens.phone1;
   .hero--mobile .fit {
     color: var(--title);
   }
-  .hero--mobile .info {
-    display: grid;
-    gap: 24px;
+  .hero--mobile .spec {
     width: calc(var(--hero-u) * 46);
     margin-top: calc(var(--hero-u) * 3);
   }
@@ -371,7 +325,6 @@ const second = mobile ? screens.phone2 : screens.phone1;
   @media (max-width: 1000px) {
     .hero--web {
       --name-max: calc(var(--hero-u) * 14);
-      --info-gap: 32px;
     }
   }
   @media (max-width: 760px) {
@@ -392,15 +345,11 @@ const second = mobile ? screens.phone2 : screens.phone1;
     .headline {
       text-wrap: wrap;
     }
-    .hero--web .headline {
-      margin-bottom: 6cqw;
+    .hero--web .headline + .spec {
+      margin-top: 6cqw;
     }
     .hero--web .top {
       padding-bottom: 34cqw;
-    }
-    .hero--web .info {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 24px;
     }
     .shot {
       margin: -27cqw 0 0 16px;
@@ -428,7 +377,7 @@ const second = mobile ? screens.phone2 : screens.phone1;
       left: 0;
       height: 100cqw;
     }
-    .hero--mobile .info {
+    .hero--mobile .spec {
       width: auto;
       margin-top: 7cqw;
     }
