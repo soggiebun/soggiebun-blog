@@ -120,17 +120,27 @@ export function widestEms(texts: string[]): number {
   return Math.max(...texts.map(lineEms));
 }
 
-/**
- * 나뉘면 안 되는 조각과 그 폭. 줄바꿈을 넣은 글은 줄마다(늘 지킨다),
- * 한 줄인 글은 단어마다(좁은 화면에서만 띄어쓰기에서 나뉜다) 한 조각이다.
- * `ems`는 가장 넓은 조각, `wideEms`는 나누지 않았을 때 가장 넓은 줄의 폭이다.
- */
-export function fitText(lines: string[]): { parts: string[]; multiline: boolean; ems: number; wideEms: number } {
+export type FitText = {
+  /** 나뉘면 안 되는 조각. 줄바꿈을 넣은 글은 줄마다, 한 줄인 글은 단어마다. */
+  parts: string[];
+  multiline: boolean;
+  /** 가장 넓은 조각의 폭(em) */
+  ems: number;
+  /** 나누지 않았을 때 가장 넓은 줄의 폭 */
+  wideEms: number;
+  /** 한 줄인 글을 띄어쓰기에서 두 줄로 고르게 나눴을 때 넓은 줄의 폭. 나눌 수 없으면 `wideEms`와 같다. */
+  twoEms: number;
+};
+
+/** 큰 글자를 자리에 맞출 때 쓰는 조각과 폭. */
+export function fitText(lines: string[]): FitText {
   const multiline = lines.length > 1;
   const words = lines.map((line) => line.split(/\s+/).filter(Boolean));
   const rows = words.map((row) => row.join(' '));
   const parts = multiline ? rows : words[0];
-  return { parts, multiline, ems: widestEms(parts), wideEms: widestEms(rows) };
+  const wideEms = widestEms(rows);
+  const halves = multiline ? [] : parts.slice(1).map((_, i) => [parts.slice(0, i + 1).join(' '), parts.slice(i + 1).join(' ')]);
+  return { parts, multiline, ems: widestEms(parts), wideEms, twoEms: Math.min(wideEms, ...halves.map(widestEms)) };
 }
 
 /** 영문 이름이 제목과 다르면(대소문자·공백은 무시) 따로 보여 줄 제목, 같거나 없으면 null. */

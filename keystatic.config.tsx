@@ -226,15 +226,15 @@ export default config({
         }),
         headline: longText(
           '표제',
-          '앱 이름 바로 아래에 두 번째로 크게 나와요. 줄바꿈을 넣으면 그대로 지키고, 넣지 않으면 휴대폰에서만 띄어쓰기에서 줄이 나뉘어요. 비우면 나오지 않아요. 이모지와 한자는 공유 이미지에서 빈칸으로 나와요.',
+          '앱 이름 바로 아래에 두 번째로 크게 나와요. 한 줄에 6~16자, 두 줄 정도가 가장 잘 보여요. 줄바꿈을 넣으면 그대로 지키고, 넣지 않으면 휴대폰에서(아주 길면 넓은 화면에서도) 띄어쓰기에서 줄이 나뉘어요. 비우면 나오지 않아요. 이모지와 한자는 공유 이미지에서 빈칸으로 나와요.',
         ),
         links: fields.array(
           fields.object({
             label: fields.text({ label: '링크 이름' }),
             url: fields.text({
               label: '주소',
-              description: 'https://로 시작하는 전체 주소',
-              validation: { pattern: { regex: SOURCE_URL_RE, message: 'https://로 시작하는 전체 주소를 넣어 주세요' } },
+              description: 'http:// 또는 https://로 시작하는 전체 주소',
+              validation: { pattern: { regex: SOURCE_URL_RE, message: 'http:// 또는 https://로 시작하는 전체 주소를 넣어 주세요' } },
             }),
           }),
           { label: '링크', itemLabel: (props) => props.fields.label.value },

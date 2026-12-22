@@ -61,7 +61,8 @@ describe('projectFontSize: 앱 이름 한 줄이 폭 1072 안에 들어가는 �
     for (const name of ['예시로만든아주긴이름열네글자', 'ExampleLongWebAppName']) {
       const size = projectFontSize(name);
       expect(size).toBeLessThan(96);
-      expect(size * widestEms([name])).toBeLessThanOrEqual(1072);
+      // 공유 이미지에는 자간이 없다. widestEms가 뺀 0.04em을 글자마다 되돌린 폭으로 비교한다.
+      expect(size * (widestEms([name]) + 0.04 * name.length)).toBeLessThanOrEqual(1072);
     }
   });
 });

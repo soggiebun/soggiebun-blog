@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { renderOg } from '../../src/lib/og';
 import { absoluteUrl } from '../../src/lib/urls';
 
 const meta = (page: Page, selector: string) => page.locator(`head meta${selector}`);
@@ -16,6 +17,28 @@ test('상세: 제목, 설명, 공유 이미지', async ({ page, request }) => {
   const image = await request.get('/og/portfolio/web-full.png');
   expect(image.status()).toBe(200);
   expect(image.headers()['content-type']).toBe('image/png');
+});
+
+test('공유 이미지: 이름이 제목과 같고 표제가 없으면 제목은 한 번만 나온다', async ({ request }) => {
+  const served = await (await request.get('/og/portfolio/web-min.png')).body();
+  const card = (sub: string | null) =>
+    renderOg({ kind: 'project', color: '#0066CC', name: '예시 웹앱 최소', sub, label: '예시 웹' });
+  expect(served.equals(await card(null))).toBe(true);
+  expect(served.equals(await card('예시 웹앱 최소'))).toBe(false);
+});
+
+test('공개 예정은 공유 이미지가 없다', async ({ request }) => {
+  expect((await request.get('/og/portfolio/upcoming.png')).status()).toBe(404);
+});
+
+test('목록과 상세의 canonical은 자기 주소다', async ({ page }) => {
+  for (const path of ['/portfolio/', '/portfolio/web-full/', '/portfolio/mobile-min/']) {
+    // 슬래시 없이 들어와도 같은 주소를 가리킨다
+    for (const url of [path, path.slice(0, -1)]) {
+      await page.goto(url);
+      await expect(page.locator('link[rel="canonical"]'), url).toHaveAttribute('href', absoluteUrl(path));
+    }
+  }
 });
 
 test('상세: 빵 부스러기는 홈 → 포트폴리오 → 제목', async ({ page }) => {
