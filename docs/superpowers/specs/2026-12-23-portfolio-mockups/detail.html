@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포트폴리오 · soggiebun</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="stylesheet" href="base.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+/* ---------- 블로그 헤더·푸터 (저장소 컴포넌트와 같은 값) ---------- */
+.site-header { position: sticky; top: 0; z-index: 50; background: var(--paper); transition: transform .25s ease; }
+.site-header.is-collapsed { transform: translateY(-100%); }
+.site-header__wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+.site-header__masthead { height: 85px; display: flex; align-items: center; }
+.site-header__logo { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 30px; letter-spacing: -.03em; line-height: 1.2; }
+.site-header__logo a { text-decoration: none; }
+.site-header__tagline { display: block; font-family: var(--mono); font-size: 11px; line-height: 1.3; letter-spacing: .06em; margin-top: 6px; }
+.site-header__links { border-top: 1px solid #000; border-bottom: 1px solid #000; height: 33px; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
+.site-header__links-row { display: flex; justify-content: space-between; align-items: stretch; height: 100%; }
+.site-header__topics { position: relative; display: flex; align-items: center; gap: 10px; flex: none; }
+.site-header__topics-btn { all: unset; cursor: pointer; font-weight: 500; padding: 4px 2px; }
+.site-header__count { opacity: .55; }
+.site-header__dropdown { position: absolute; top: 100%; left: -1px; margin: 0; padding: 0; list-style: none; min-width: 220px; background: var(--paper); border: 1px solid #000; z-index: 60; }
+.site-header__dropdown[hidden] { display: none; }
+.site-header__dropdown li + li { border-top: 1px solid var(--rule); }
+.site-header__dropdown a { display: flex; align-items: center; gap: 10px; padding: 10px 14px; text-decoration: none; }
+.site-header__dropdown a:hover, .site-header__dropdown a:focus-visible { background: var(--pill-bg); }
+.site-header__dot { width: 9px; height: 9px; flex: none; }
+.site-header__topic-name { flex: 1; }
+.site-header__topic-count { opacity: .6; }
+.site-header__links-scroll { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.site-header__links-scroll::-webkit-scrollbar { display: none; }
+.site-header__menu { display: flex; height: 100%; margin: 0; padding: 0; list-style: none; width: max-content; }
+.site-header__menu li { border-left: 1px solid #000; height: 100%; }
+.site-header__menu a, .site-header__menu button { all: unset; box-sizing: border-box; display: flex; align-items: center; height: 100%; padding: 0 14px; cursor: pointer; white-space: nowrap; }
+.site-header__menu a.is-current { background: var(--hover); }
+.site-header__menu a.site-header__cta { background: #000; color: var(--paper); gap: 5px; }
+.site-header__arrow { position: relative; display: inline-block; overflow: hidden; width: 1em; height: 1.2em; }
+.site-header__arrow > span { position: absolute; left: 0; top: .1em; line-height: 1; transition: transform .3s ease; }
+.site-header__arrow-b { transform: translate(-120%, 120%); }
+.site-header__cta:hover .site-header__arrow-a, .site-header__cta:focus-visible .site-header__arrow-a { transform: translate(120%, -120%); }
+.site-header__cta:hover .site-header__arrow-b, .site-header__cta:focus-visible .site-header__arrow-b { transform: none; }
+.site-header a:focus-visible, .site-header button:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.site-header__cta:focus-visible { outline-color: var(--hover) !important; }
+.site-footer { border-top: 1px solid var(--ink); margin-top: 72px; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
+.site-footer__inner { max-width: 1240px; margin: 0 auto; padding: 22px 40px 34px; display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+.site-footer nav { display: flex; gap: 18px; }
+.site-footer a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- 지면 공통 ---------- */
+:root {
+  --u: min(1vw, 15px);                               /* 표제와 화면이 함께 커지는 단위 */
+  --gut: max(40px, calc((100vw - 1240px) / 2 + 40px)); /* 블로그 본문 왼쪽 선 */
+  --navy: #2f3a8f; --navy-pale: #dcdff4;
+  --red: #d9381e;  --red-pale: #fbe3dc;
+  --yellow: #f2cf6b;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+main { overflow-x: clip; }
+[data-view][hidden] { display: none; }
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+h1, h2, h3 { word-break: keep-all; }
+img { display: block; }
+.view-title:focus { outline: none; }
+.mega { font-family: var(--serif); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.mega span { display: block; white-space: nowrap; }
+.note { font-family: var(--mono); font-size: 12px; line-height: 1.5; letter-spacing: .02em; }
+
+.phone { width: var(--pw); box-sizing: border-box; border: calc(var(--pw) * .028) solid var(--ink); border-radius: calc(var(--pw) * .13); overflow: hidden; background: #fff; aspect-ratio: 390 / 832; }
+.phone img { width: 100%; }
+.web { border: 1px solid var(--ink); overflow: hidden; background: #fff; }
+.web img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.crop { position: relative; overflow: hidden; }
+.crop img { position: absolute; max-width: none; }
+
+.facts { display: grid; grid-template-columns: auto auto 1fr; gap: 12px 28px; }
+.facts dt { font-family: var(--mono); font-size: 12px; line-height: 1.5; letter-spacing: .02em; }
+.facts dd { font-size: 16px; font-weight: 600; line-height: 1.5; }
+.facts .res { grid-column: 1 / -1; padding-top: 12px; border-top: 1px solid currentColor; }
+.facts .res dd { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.go { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.go svg { transition: transform .35s var(--ease); }
+a.go:hover svg, .feat:hover .go svg { transform: translateX(5px); }
+a.go:hover, .feat:hover .go { text-decoration-thickness: 2px; }
+a.go:focus-visible, .links a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+
+/* ---------- 목록: 판권 줄 ---------- */
+.mast { padding: 20px var(--gut); display: grid; grid-template-columns: auto 1fr auto; gap: 8px 40px; align-items: baseline; border-bottom: 1px solid var(--ink); }
+.mast__id { display: flex; align-items: baseline; gap: 14px; }
+.mast h1 { font-family: var(--serif); font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+.mast__role { font-size: 18px; font-weight: 700; }
+.mast__line { font-size: 16px; }
+.mast ul { list-style: none; margin: 0; padding: 0; display: flex; font-size: 15px; font-weight: 600; }
+.mast li + li { margin-left: 14px; padding-left: 14px; border-left: 1px solid var(--ink); line-height: 1.1; }
+.mast li { line-height: 1.1; }
+
+.feat { position: relative; }
+.feat__link { color: inherit; text-decoration: none; }
+.feat__link::after { content: ''; position: absolute; inset: 0; z-index: 5; }
+.feat__link:focus-visible { outline: none; }
+.feat__link:focus-visible::after { outline: 3px solid var(--ink); outline-offset: -7px; }
+
+/* No.1 — 표제 끝 글자가 앱 옆면 위에 걸친다 */
+.f1 { padding: calc(var(--u) * 2.2) 0 0 var(--gut); color: var(--navy); min-height: calc(var(--u) * 47); }
+.f1 h2 { font-size: calc(var(--u) * 15); }
+.f1 h2 span { position: relative; z-index: 2; }
+.f1 h2 span + span { margin-top: calc(var(--u) * .6); }
+.f1__screen { position: absolute; z-index: 1; top: calc(var(--u) * 2.2); left: calc(var(--gut) + var(--u) * 45); right: 0; height: calc(var(--u) * 44); border-right: 0; transition: transform .6s var(--ease); }
+.f1:hover .f1__screen { transform: translateX(calc(var(--u) * -.6)); }
+.f1 .facts { position: relative; z-index: 2; width: calc(var(--u) * 41); margin-top: calc(var(--u) * 1.4); color: var(--ink); }
+.f1 .note { margin: 10px var(--gut) 0 calc(var(--u) * 45); }
+.facts .res dd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 20px; }
+.facts .go { letter-spacing: 0; position: relative; z-index: 6; }
+
+/* No.2 — 세로로 세운 표제 두 기둥 사이에 휴대폰이 선다 */
+.f2 { margin-top: calc(var(--u) * 9); background: var(--red); color: #fff; }
+.f2__spread { position: relative; height: calc(var(--u) * 66); max-width: calc(var(--u) * 100); margin: 0 auto; }
+.f2 h2 { font-size: calc(var(--u) * 16.4); }
+.f2 h2 span { position: absolute; z-index: 2; writing-mode: vertical-rl; line-height: 1; letter-spacing: -.27em; }
+.f2 h2 .a { left: calc(var(--u) * 2); top: calc(var(--u) * 3); }
+.f2 h2 .b { right: calc(var(--u) * 2); bottom: calc(var(--u) * 2); }
+.f2 .phone { position: absolute; transition: transform .7s var(--ease); }
+.f2 .p1 { --pw: calc(var(--u) * 27); left: calc(var(--u) * 20.5); top: calc(var(--u) * -4); }
+.f2 .p2 { --pw: calc(var(--u) * 27); left: calc(var(--u) * 50.5); bottom: calc(var(--u) * -4); }
+.f2:hover .p1 { transform: translateY(calc(var(--u) * 1)); }
+.f2:hover .p2 { transform: translateY(calc(var(--u) * -1)); }
+.f2__foot { background: var(--paper); color: var(--ink); padding: calc(var(--u) * 6.5) var(--gut) 0; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: start; }
+.f2__foot .facts { max-width: 720px; }
+
+/* 최종 — 아직 채우지 않은 활자로 다음 호를 예고한다 */
+.f3 { margin-top: calc(var(--u) * 8); background: var(--yellow); padding: calc(var(--u) * 4) var(--gut) calc(var(--u) * 4); }
+.f3 h2 { font-size: min(calc(var(--u) * 17), 218px); color: var(--yellow); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.f3 h2 { margin-left: -.03em; }
+.f3 h2 span { display: inline; }
+.f3__row { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; margin-top: calc(var(--u) * 2); }
+.f3__when { font-family: var(--serif); font-size: calc(var(--u) * 8); font-weight: 800; letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
+.f3__row p:first-child { font-size: 18px; line-height: 1.6; font-weight: 600; }
+
+/* 소개 */
+.about { padding: calc(var(--u) * 7) var(--gut) 0; display: grid; grid-template-columns: 5fr 6fr; gap: 24px 72px; }
+.about h2 { grid-column: 1 / -1; font-family: var(--serif); font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
+.about__lead { font-size: clamp(22px, 2.3vw, 30px); font-weight: 700; line-height: 1.5; letter-spacing: -.02em; word-break: keep-all; }
+.about__rest h3 { font-size: 18px; font-weight: 800; line-height: 1.4; }
+.about__rest p { margin-top: 4px; font-size: 16px; line-height: 1.75; word-break: keep-all; }
+.about__rest section + section { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.links { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 16px; }
+.links a { text-underline-offset: 4px; }
+
+/* ---------- 상세 공통 ---------- */
+.back { position: relative; z-index: 3; display: inline-flex; align-items: center; min-height: 32px; font-size: 14px; font-weight: 600; text-underline-offset: 4px; }
+.back:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.deck { font-size: clamp(22px, 2.5vw, 34px); font-weight: 800; line-height: 1.4; letter-spacing: -.025em; word-break: keep-all; }
+.spec { display: grid; grid-template-columns: auto 1fr; gap: 0; font-size: 15px; line-height: 1.5; }
+.spec dt, .spec dd { padding: 8px 0; border-top: 1px solid currentColor; }
+.spec dt { padding-right: 24px; font-family: var(--mono); font-size: 12px; line-height: 22px; }
+.spec dd { font-weight: 600; }
+
+/* 상세 1 */
+.c1-hero { background: var(--navy); color: var(--navy-pale); padding: 14px var(--gut) calc(var(--u) * 26); }
+.c1-hero h1 { font-size: min(calc(var(--u) * 14.6), 187px); margin: calc(var(--u) * 1) 0 calc(var(--u) * 3.4) -.03em; }
+.c1-hero h1 span { display: inline; }
+.c1-hero__row { display: grid; grid-template-columns: 7fr 5fr; gap: 56px; align-items: start; }
+.c1-shot { position: relative; margin: calc(var(--u) * -21) var(--gut) 0; padding-bottom: calc(var(--u) * 5); }
+.c1-shot .web { aspect-ratio: 1440 / 900; }
+.c1-shot .phone { --pw: calc(var(--u) * 20); position: absolute; right: calc(var(--u) * 3); bottom: 0; }
+
+/* 상세 2 */
+.c2-hero { position: relative; padding: 14px 0 0 var(--gut); min-height: calc(var(--u) * 66); }
+.c2-hero::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--gut) + var(--u) * 58); right: 0; background: var(--red); }
+.c2-hero h1 { position: relative; z-index: 2; font-size: calc(var(--u) * 14.6); color: var(--red); margin: calc(var(--u) * 1) 0 0 -.03em; }
+.c2-hero h1 span + span { margin-top: calc(var(--u) * .4); }
+.c2-hero__txt { width: calc(var(--u) * 46); margin-top: calc(var(--u) * 3); display: grid; gap: 24px; }
+.c2-hero .phone { position: absolute; }
+.c2-hero .p1 { --pw: calc(var(--u) * 27); left: calc(var(--gut) + var(--u) * 61); top: calc(var(--u) * 5); z-index: 1; }
+.c2-hero .p2 { display: none; }
+.c2-cap { padding: 12px var(--gut) 0 calc(var(--gut) + var(--u) * 58); }
+
+
+.site-footer.flush { margin-top: 0; }
+
+
+/* ================= 아래 지면: 짧은 글 한 덩이 → 큰 화면 하나를 되풀이한다 ================= */
+.story { position: relative; padding-top: 104px; }
+.txt { width: min(640px, 100% - 32px); margin: 0 auto; }
+.txt h2 { font-family: var(--serif); font-size: 48px; font-weight: 800; line-height: 1.2; letter-spacing: -.035em; scroll-margin-top: 140px; }
+.txt h2:focus { outline: none; }
+.txt .say { margin-top: 20px; font-size: 26px; font-weight: 800; line-height: 1.45; letter-spacing: -.025em; word-break: keep-all; text-wrap: pretty; }
+.txt h3 { font-size: 24px; font-weight: 800; line-height: 1.4; letter-spacing: -.025em; }
+.txt p:not(.say) { margin-top: 20px; font-size: 19px; line-height: 1.75; word-break: keep-all; text-wrap: pretty; }
+.txt h3 + p { margin-top: 14px !important; }
+.txt h3:not(:first-child) { margin-top: 48px; }
+.shot { position: relative; margin: 56px auto 96px; }
+.shot > div { position: relative; }
+.shot img, .shot video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shot.full > div { aspect-ratio: var(--r, 16 / 9); max-height: 1080px; width: 100%; }
+.shot.wide { width: min(880px, 100% - 32px); }
+.shot.mid { width: min(640px, 100% - 32px); }
+.shot.wide > div, .shot.mid > div { aspect-ratio: var(--r, 1); }
+.shot figcaption { margin-top: 12px; padding: 0 16px; text-align: center; font-family: var(--mono); font-size: 13px; line-height: 1.5; }
+.ph { margin-top: 128px; }
+.play { position: absolute; right: 16px; bottom: 16px; width: 44px; height: 44px; padding: 0; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.play:hover { background: var(--ink); color: var(--paper); }
+.play:focus-visible, .jump button:focus-visible, .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); }
+.play svg { width: 16px; height: 16px; fill: currentColor; }
+.play .i-play, .play[aria-pressed="true"] .i-pause { display: none; }
+.play[aria-pressed="true"] .i-play { display: block; }
+.jump { position: absolute; left: var(--gut); top: 112px; border: 1px solid var(--ink); }
+.jump button { all: unset; box-sizing: border-box; display: block; min-width: 92px; padding: 10px 16px; font-size: 15px; font-weight: 700; line-height: 24px; cursor: pointer; }
+.jump button + button { border-top: 1px solid var(--ink); }
+.jump button:hover { background: var(--c); color: #fff; }
+.next { padding: 112px var(--gut) 104px; text-align: center; }
+.next h2 { font-family: var(--serif); font-size: 72px; font-weight: 800; line-height: 1.15; letter-spacing: -.045em; }
+.next ul { list-style: none; margin: 40px auto 56px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); justify-content: center; gap: 24px 64px; }
+.next li { position: relative; }
+.next img { width: 100%; height: auto; transition: transform .45s var(--ease); }
+.next li:has(a):hover img { transform: translateY(-8px); }
+.next b { display: block; margin-top: 4px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.5; }
+.next li a { text-decoration: none; }
+.next li a::after { content: ''; position: absolute; inset: 0; }
+.next li a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.next li a:focus-visible { outline: none; }
+.next li a:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 0; }
+.next li span { font-size: 15px; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid var(--ink); font-size: 16px; font-weight: 700; text-decoration: none; transition: background-color .3s, color .3s; }
+.btn:hover { background: var(--ink); color: var(--paper); }
+@media (max-width: 1100px) {
+  .jump { position: static; width: min(640px, 100% - 32px); margin: 0 auto 56px; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .jump button { text-align: center; min-width: 0; }
+  .jump button + button { border-top: 0; border-left: 1px solid var(--ink); }
+  .story { padding-top: 72px; }
+}
+@media (max-width: 760px) {
+  .story { padding-top: 56px; }
+  .txt h2 { font-size: 40px; } .txt .say { font-size: 22px; } .txt h3 { font-size: 21px; } .txt p:not(.say) { font-size: 17px; }
+  .shot { margin: 36px auto 64px; } .ph { margin-top: 88px; }
+  .shot.full > div { aspect-ratio: var(--rm, 1); }
+  .shot.full img, .shot.full video { object-position: var(--pos, 50% 50%); }
+  .next { padding: 80px 16px 72px; } .next h2 { font-size: 13.5vw; }
+  .next ul { gap: 16px; margin: 28px auto 40px; } .next b { font-size: 16px; }
+}
+
+/* 한 번의 움직임: 지면이 펼쳐질 때 첫 화면이 밀려 들어온다 */
+@media (prefers-reduced-motion: no-preference) {
+  .f1__screen, .c1-shot .web, .c2-hero .p1 { animation: unfold .9s var(--ease); }
+  @keyframes unfold { from { clip-path: inset(0 0 0 35%); translate: 5% 0; } to { clip-path: inset(0); translate: 0 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+@media (max-width: 1000px) {
+  .c1-hero h1 { font-size: calc(var(--u) * 14); }
+  .mast { grid-template-columns: auto 1fr; }
+  .mast ul { grid-column: 1 / -1; }
+  .f1 .facts { gap: 8px 18px; }
+  .c1-hero__row { gap: 32px; }
+  .f1 .facts .res dd { font-size: 17px; }
+}
+
+@media (max-width: 760px) {
+  :root { --u: 1vw; --gut: 16px; }
+  .site-header__wrap { padding: 0 16px; }
+  .site-header__links-row { gap: 12px; }
+  .site-header__links-scroll { flex: 1; }
+  .site-header__menu li:last-child { border-right: 1px solid #000; }
+  .site-footer__inner { padding: 20px 16px 28px; }
+
+  .mast { grid-template-columns: 1fr; gap: 4px; padding: 16px; }
+  .mast ul { margin-top: 8px; }
+  .facts { grid-template-columns: auto auto 1fr; gap: 12px 24px; }
+  .f1 .facts .res dd, .facts .res dd { font-size: 19px; }
+
+  .f1 { padding: 5vw 16px 0; }
+  .f1 h2 { font-size: 27vw; margin-left: -.03em; }
+  .f1 h2 span + span { margin-top: 60vw; }
+  .f1__screen { top: 33.5vw; left: 16px; height: 57vw; }
+  .f1 .facts { width: auto; margin-top: 5vw; }
+  .f1 .note { margin: 12px 0 0; }
+
+  .f2 { margin-top: 20vw; }
+  .f2__spread { height: 104vw; max-width: none; }
+  .f2 h2 { font-size: 23vw; }
+  .f2 h2 .a { left: 3vw; top: 5vw; }
+  .f2 h2 .b { right: 3vw; bottom: 5vw; }
+  .f2 .p1 { --pw: 45vw; left: 27.5vw; top: 4vw; }
+  .f2 .p2 { display: none; }
+  .f2__foot { grid-template-columns: 1fr; gap: 14px; padding-top: 20px; }
+  .f2__foot .note { order: 2; }
+
+  .f3 { margin-top: 18vw; padding-block: 8vw; }
+  .f3 h2 span { display: block; }
+  .f3 h2 { font-size: 27vw; -webkit-text-stroke-width: 3px; }
+  .f3__row { grid-template-columns: 1fr; margin-top: 5vw; gap: 16px; }
+  .f3__when { font-size: 13vw; order: -1; }
+
+  .about { grid-template-columns: 1fr; padding-top: 16vw; gap: 24px; }
+
+  .c1-hero { padding-bottom: 34vw; }
+  .c1-hero h1, .c2-hero h1 { font-size: 27vw; margin: 3vw 0 7vw -.03em; }
+  .c1-hero h1 span { display: block; }
+  .c1-hero__row { grid-template-columns: 1fr; gap: 24px; }
+  .c1-shot { margin: -27vw 0 0 16px; padding-bottom: 28vw; }
+  .c1-shot .web { aspect-ratio: auto; height: 72vw; border-right: 0; }
+  .c1-shot .phone { --pw: 34vw; right: 16px; }
+  .c1-shot .note { max-width: 50vw; }
+
+  .c2-hero { padding: 14px 16px 0; }
+  .c2-hero::before { top: auto; left: 0; height: 100vw; }
+  .c2-hero h1 { margin-bottom: 0; }
+  .c2-hero__txt { width: auto; margin-top: 7vw; padding-bottom: 118vw; }
+  .c2-hero .p1 { --pw: 54vw; left: 16px; top: auto; bottom: -6vw; }
+  .c2-hero .p2 { --pw: 34vw; display: block; right: 16px; bottom: 6vw; }
+  .c2-cap { padding: 9vw 16px 0; }
+
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header__wrap site-header__masthead">
+    <div class="site-header__brand">
+      <p class="site-header__logo"><a href="https://blog.soggiebun.com/" target="_blank" rel="noopener">soggiebun</a></p>
+      <small class="site-header__tagline">DEV NOTES · SINCE 2026</small>
+    </div>
+  </div>
+  <div class="site-header__links">
+    <div class="site-header__wrap site-header__links-row">
+      <div class="site-header__topics">
+        <button type="button" class="site-header__topics-btn" aria-expanded="false" aria-controls="topics-menu">Topics ▾</button>
+        <span class="site-header__count">6</span>
+        <ul id="topics-menu" class="site-header__dropdown" hidden>
+          <li><a href="https://blog.soggiebun.com/topics/study/" target="_blank" rel="noopener" style="--pill-bg:#dcdff4"><span class="site-header__dot" style="background:#2f3a8f"></span><span class="site-header__topic-name">공부 기록</span><span class="site-header__topic-count">1</span></a></li>
+          <li><a href="https://blog.soggiebun.com/topics/devlog/" target="_blank" rel="noopener" style="--pill-bg:#fbe3dc"><span class="site-header__dot" style="background:#d9381e"></span><span class="site-header__topic-name">개발기</span><span class="site-header__topic-count">2</span></a></li>
+          <li><a href="https://blog.soggiebun.com/topics/translation/" target="_blank" rel="noopener" style="--pill-bg:#cfe3dc"><span class="site-header__dot" style="background:#0f3d30"></span><span class="site-header__topic-name">번역</span><span class="site-header__topic-count">2</span></a></li>
+          <li><a href="https://blog.soggiebun.com/topics/essay/" target="_blank" rel="noopener" style="--pill-bg:#f2cf6b"><span class="site-header__dot" style="background:#4a3808"></span><span class="site-header__topic-name">생각</span><span class="site-header__topic-count">1</span></a></li>
+        </ul>
+      </div>
+      <div class="site-header__links-scroll">
+        <ul class="site-header__menu">
+          <li><a href="https://blog.soggiebun.com/posts/" target="_blank" rel="noopener">글</a></li>
+          <li><a href="https://blog.soggiebun.com/series/" target="_blank" rel="noopener">시리즈</a></li>
+          <li><a href="#list" class="is-current" aria-current="page">포트폴리오</a></li>
+          <li><a href="https://blog.soggiebun.com/about/" target="_blank" rel="noopener">소개</a></li>
+          <li><button type="button">⌕ 검색</button></li>
+          <li><a class="site-header__cta" href="https://www.threads.com/@capt.soggiebun" target="_blank" rel="noopener noreferrer">Threads
+            <span class="site-header__arrow"><span class="site-header__arrow-a">↗</span><span class="site-header__arrow-b" aria-hidden="true">↗</span></span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="arr" viewBox="0 0 20 12"><path d="M0 6h18M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol></svg>
+
+<!-- ================= 목록 ================= -->
+<main data-view="list">
+  <div class="mast">
+    <div class="mast__id"><h1 class="view-title" tabindex="-1">soggiebun</h1><p class="mast__role">직군</p></div>
+    <p class="mast__line">한 줄 소개가 들어갈 자리예요.</p>
+    <ul aria-label="역량"><li>역량 1</li><li>역량 2</li><li>역량 3</li></ul>
+  </div>
+
+  <article class="feat f1">
+    <h2 class="mega"><a class="feat__link" href="#case-1" aria-label="첫 번째 프로젝트"><span>첫 번째</span><span>프로젝트</span></a></h2>
+    <div class="web f1__screen"><img src="screens/p1-web-1.svg" alt="첫 번째 프로젝트의 웹 홈 예시 화면. 왼쪽 메뉴와 항목 카드, 목록이 있다"></div>
+    <dl class="facts">
+      <div><dt>No.1</dt><dd>웹앱</dd></div>
+      <div><dt>역할</dt><dd>맡은 역할</dd></div>
+      <div><dt>연도</dt><dd>yyyy</dd></div>
+      <div class="res"><dt>결과</dt><dd>결과 한 줄이 들어갈 자리예요. <a class="go" href="#case-1" tabindex="-1" aria-hidden="true">상세 보기 <svg width="20" height="12"><use href="#arr"/></svg></a></dd></div>
+    </dl>
+    <p class="note">예시 화면</p>
+  </article>
+
+  <article class="feat f2">
+    <div class="f2__spread">
+      <h2 class="mega"><a class="feat__link" href="#case-2" aria-label="두 번째 프로젝트"><span class="a">두 번째</span><span class="b">프로젝트</span></a></h2>
+      <div class="phone p1"><img src="screens/p2-phone-1.svg" alt="두 번째 프로젝트의 앱 홈 예시 화면"></div>
+      <div class="phone p2"><img src="screens/p2-phone-2.svg" alt="두 번째 프로젝트의 앱 상세 예시 화면"></div>
+    </div>
+    <div class="f2__foot">
+      <dl class="facts">
+        <div><dt>No.2</dt><dd>모바일앱</dd></div>
+        <div><dt>역할</dt><dd>맡은 역할</dd></div>
+        <div><dt>연도</dt><dd>yyyy</dd></div>
+        <div class="res"><dt>결과</dt><dd>결과 한 줄이 들어갈 자리예요. <a class="go" href="#case-2" tabindex="-1" aria-hidden="true">상세 보기 <svg width="20" height="12"><use href="#arr"/></svg></a></dd></div>
+      </dl>
+      <p class="note">예시 화면</p>
+    </div>
+  </article>
+
+  <article class="f3">
+    <h2 class="mega"><span>최종</span> <span>프로젝트</span></h2>
+    <div class="f3__row">
+      <p>다음 호 예고<br>No.3은 완성되면 이 지면에 실려요.</p>
+      <p class="f3__when">공개 예정</p>
+    </div>
+  </article>
+
+  <section class="about" aria-labelledby="about-h">
+    <h2 id="about-h">소개</h2>
+    <p class="about__lead">짧은 소개 글이 들어갈 자리예요. 어떤 앱을 만들고 싶은 사람인지 두세 문장으로 적어요.</p>
+    <div class="about__rest">
+      <section><h3>도구</h3><p>자주 쓰는 도구 이름이 들어갈 자리예요.</p></section>
+      <section><h3>AI를 어떻게 쓰는지</h3><p>어떤 일을 AI에게 맡기고 무엇을 직접 판단하는지 적을 자리예요.</p></section>
+      <section><h3>연락</h3>
+        <ul class="links"><li><a href="mailto:example@example.com">example@example.com</a></li><li>GitHub (추가 예정)</li><li>이력서 PDF (추가 예정)</li></ul>
+      </section>
+    </div>
+  </section>
+</main>
+
+<!-- ================= 상세 1 ================= -->
+<main data-view="case-1" class="is-article" hidden>
+  <header class="c1-hero">
+    <a class="back" href="#list">포트폴리오 목록</a>
+    <h1 class="mega view-title" tabindex="-1"><span>첫 번째</span> <span>프로젝트</span></h1>
+    <div class="c1-hero__row">
+      <p class="deck">요약문이 들어갈 자리예요. 무엇을 만들었고 무엇이 달라졌는지 두 문장으로 먼저 말해요.</p>
+      <dl class="spec"><dt>역할</dt><dd>맡은 역할</dd><dt>기간</dt><dd>yyyy.mm.dd - yyyy.mm.dd</dd><dt>기술</dt><dd>사용한 기술</dd><dt>링크</dt><dd>서비스 · 저장소 (추가 예정)</dd></dl>
+    </div>
+  </header>
+  <figure class="c1-shot">
+    <div class="web"><img src="screens/p1-web-1.svg" alt="첫 번째 프로젝트의 웹 홈 예시 화면"></div>
+    <div class="phone"><img src="screens/p1-phone-1.svg" alt="같은 앱을 휴대폰에서 연 홈 예시 화면"></div>
+    <figcaption class="note" style="margin-top:12px">예시 화면. 웹과 휴대폰의 홈</figcaption>
+  </figure>
+  <div class="story">
+    <nav class="jump" style="--c:var(--navy)" aria-label="본문 바로 가기"><button type="button" data-go="a-why">과제</button><button type="button" data-go="a-how">접근</button><button type="button" data-go="a-out">결과</button></nav>
+    <div class="txt"><h2 id="a-why" tabindex="-1">과제</h2><p class="say">누가 어떤 상황에서 불편했는지, 문제를 한 문장으로 적을 자리예요.</p><p>왜 이 문제를 골랐는지 이어서 써요. 세 문장을 넘기지 않으면 바로 아래 화면과 함께 읽혀요.</p></div>
+    <figure class="shot full" style="--pos:36% 50%"><div><video data-v muted loop playsinline preload="none" width="1280" height="720" poster="media/p1-desk-poster.webp" src="media/p1-desk.mp4" aria-label="남색 책상 위 노트북. 웹 홈의 가운데 카드가 눌리고 작업 화면으로 넘어간다"></video><button type="button" class="play" aria-pressed="false" aria-label="영상 멈춤"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg></button></div><figcaption>홈에서 작업 화면으로</figcaption></figure>
+    <div class="txt"><h3>목표와 제약</h3><p>처음에 정한 목표와 기간, 인원, 꼭 지켜야 했던 조건을 적어요. 뒤에 나올 선택을 이해하는 데 필요한 내용만 남겨요.</p></div>
+    <figure class="shot mid"><div><img src="media/p1-lay.webp" width="1280" height="1280" loading="lazy" decoding="async" alt="비스듬히 놓인 휴대폰의 상세 예시 화면"></div></figure>
+    <div class="txt ph"><h2 id="a-how" tabindex="-1">접근</h2><p class="say">가장 중요한 선택 하나를 한 문장으로 적을 자리예요.</p><p>그 선택을 하게 된 근거를 써요. 비교했던 다른 방법과 고르지 않은 이유도 짧게 남겨요.</p></div>
+    <figure class="shot full" style="--rm:16/10;--pos:60% 50%"><div><img src="media/p1-room.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="밝은 방 안 받침 위에 놓인 노트북과 휴대폰. 같은 앱의 홈 예시 화면이 열려 있다"></div><figcaption>같은 앱을 노트북과 휴대폰에서</figcaption></figure>
+    <div class="txt"><h3>선택 1. 화면에서 보이는 결정</h3><p>사용자가 누르는 곳과 그다음에 일어나는 일을 설명해요. 아래 영상은 그 순간만 짧게 되풀이해요.</p></div>
+    <figure class="shot mid" style="--r:4/5"><div><video data-v muted loop playsinline preload="none" width="720" height="900" poster="media/p1-press-poster.webp" src="media/p1-press.mp4" aria-label="휴대폰 확대 화면. 대표 항목 카드가 눌리고 상세 화면이 솟아오른다"></video><button type="button" class="play" aria-pressed="false" aria-label="영상 멈춤"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg></button></div><figcaption>대표 항목을 누르는 순간</figcaption></figure>
+    <div class="txt"><h3>선택 2. 만들면서 막힌 지점</h3><p>막힌 이유와 푼 방법을 적을 자리예요. 확대한 화면이 그 부분을 보여 주면 글이 짧아져요.</p></div>
+    <figure class="shot wide" style="--r:4/3"><div><img src="media/p1-macro.webp" width="1280" height="960" loading="lazy" decoding="async" alt="작업 화면의 설정 막대 네 개를 확대한 예시 컷"></div><figcaption>설정 칸 확대</figcaption></figure>
+    <div class="txt"><h3>화면 모음</h3><p>다른 주요 화면을 한 줄로 소개해요. 각 화면이 맡은 일을 한마디씩 적어요.</p></div>
+    <figure class="shot full" style="--r:12/5;--rm:6/5"><div><img src="media/p1-row.webp" width="1920" height="800" loading="lazy" decoding="async" alt="웹 화면 두 장 사이에 휴대폰 홈, 상세, 기록 예시 화면이 나란히 놓여 있다"></div></figure>
+    <div class="txt ph"><h2 id="a-out" tabindex="-1">결과</h2><p class="say">결과 한 줄이 들어갈 자리예요.</p><p>무엇이 달라졌는지 적어요. 맡은 역할로 만든 변화와 팀이 만든 변화를 나누어 써요.</p></div>
+    <figure class="shot full" style="--rm:5/4;--pos:54% 50%"><div><img src="media/p1-top.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="위에서 내려다본 밝은 책상. 작업 화면과 기록 화면이 문구류 사이에 놓여 있다"></div><figcaption>완성한 작업 화면과 기록 화면</figcaption></figure>
+    <div class="txt"><h3>확인한 방법</h3><p>결과를 무엇으로 확인했는지 적을 자리예요. 수치가 있으면 언제, 어떻게 쟀는지도 함께 써요.</p><h3>아쉬운 점과 다음에 바꿀 점</h3><p>남은 문제 하나와 다음에 다르게 할 일을 적으며 글을 맺어요.</p></div>
+  </div>
+  <section class="next" aria-label="다음 프로젝트">
+    <h2>다음 프로젝트</h2>
+    <ul>
+      <li><img src="media/next-2.webp" width="960" height="960" loading="lazy" alt=""><b><a href="#case-2">두 번째 프로젝트</a></b><span>모바일앱</span></li>
+      <li><img src="media/next-3.webp" width="960" height="960" loading="lazy" alt=""><b>최종 프로젝트</b><span>공개 예정</span></li>
+    </ul>
+    <a class="btn" href="#list">포트폴리오 목록</a>
+  </section>
+</main>
+
+<!-- ================= 상세 2 ================= -->
+<main data-view="case-2" class="is-article" hidden>
+  <header class="c2-hero">
+    <a class="back" href="#list">포트폴리오 목록</a>
+    <h1 class="mega view-title" tabindex="-1"><span>두 번째</span><span>프로젝트</span></h1>
+    <div class="c2-hero__txt">
+      <p class="deck">요약문이 들어갈 자리예요. 무엇을 만들었고 무엇이 달라졌는지 두 문장으로 먼저 말해요.</p>
+      <dl class="spec"><dt>역할</dt><dd>맡은 역할</dd><dt>기간</dt><dd>yyyy.mm.dd - yyyy.mm.dd</dd><dt>기술</dt><dd>사용한 기술</dd><dt>링크</dt><dd>스토어 · 저장소 (추가 예정)</dd></dl>
+    </div>
+    <div class="phone p1"><img src="screens/p2-phone-1.svg" alt="두 번째 프로젝트의 앱 홈 예시 화면"></div>
+    <div class="phone p2"><img src="screens/p2-phone-3.svg" alt="앱 기록 예시 화면"></div>
+  </header>
+  <p class="note c2-cap">예시 화면. 앱 홈</p>
+  <div class="story">
+    <nav class="jump" style="--c:var(--red)" aria-label="본문 바로 가기"><button type="button" data-go="b-why">과제</button><button type="button" data-go="b-how">접근</button><button type="button" data-go="b-out">결과</button></nav>
+    <div class="txt"><h2 id="b-why" tabindex="-1">과제</h2><p class="say">누가 언제 이 앱을 꺼내 쓰는지, 문제를 한 문장으로 적을 자리예요.</p><p>그 순간 무엇이 불편했는지 이어서 써요. 세 문장을 넘기지 않아요.</p></div>
+    <figure class="shot mid" style="--r:4/5"><div><img src="media/p2-lay.webp" width="1280" height="1600" loading="lazy" decoding="async" alt="정면으로 놓인 휴대폰의 홈 예시 화면"></div></figure>
+    <div class="txt"><h3>목표와 제약</h3><p>처음에 정한 목표와 기간, 인원, 기기 조건을 적어요. 뒤에 나올 선택을 이해하는 데 필요한 내용만 남겨요.</p></div>
+    <figure class="shot full" style="--pos:28% 50%"><div><video data-v muted loop playsinline preload="none" width="1280" height="720" poster="media/p2-desk-poster.webp" src="media/p2-desk.mp4" aria-label="빨간 책상 위 휴대폰. 홈, 상세, 기록 화면이 차례로 솟아오른다"></video><button type="button" class="play" aria-pressed="false" aria-label="영상 멈춤"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg></button></div><figcaption>홈, 상세, 기록으로 이어지는 흐름</figcaption></figure>
+    <div class="txt ph"><h2 id="b-how" tabindex="-1">접근</h2><p class="say">가장 중요한 선택 하나를 한 문장으로 적을 자리예요.</p><p>화면을 어떤 순서로 줄이고 합쳤는지, 왜 그렇게 했는지 써요. 고르지 않은 방법도 짧게 남겨요.</p></div>
+    <figure class="shot mid" style="--r:4/5"><div><video data-v muted loop playsinline preload="none" width="720" height="900" poster="media/p2-graph-poster.webp" src="media/p2-graph.mp4" aria-label="휴대폰 확대 화면. 기록 막대그래프가 하나씩 자라난다"></video><button type="button" class="play" aria-pressed="false" aria-label="영상 멈춤"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg></button></div><figcaption>기록이 쌓이는 모습</figcaption></figure>
+    <div class="txt"><h3>선택 1. 화면에서 보이는 결정</h3><p>확대한 부분이 어떤 결정의 결과인지 설명해요. 버튼 크기, 위치, 문구처럼 눈에 보이는 근거를 들어요.</p></div>
+    <figure class="shot wide" style="--r:4/3"><div><img src="media/p2-macro.webp" width="1280" height="960" loading="lazy" decoding="async" alt="상세 화면 아래쪽의 주요 버튼을 확대한 예시 컷"></div><figcaption>주요 버튼 확대</figcaption></figure>
+    <div class="txt"><h3>선택 2. 만들면서 막힌 지점</h3><p>막힌 이유와 푼 방법을 적을 자리예요. 이어지는 세 화면이 최종 흐름을 보여 줘요.</p></div>
+    <figure class="shot full" style="--rm:5/4"><div><img src="media/p2-stage.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="높이가 다른 받침 세 개 위에 홈, 상세, 기록 예시 화면을 띄운 휴대폰이 서 있다"></div><figcaption>홈, 상세, 기록</figcaption></figure>
+    <div class="txt ph"><h2 id="b-out" tabindex="-1">결과</h2><p class="say">결과 한 줄이 들어갈 자리예요.</p><p>무엇이 달라졌는지 적어요. 맡은 역할로 만든 변화와 팀이 만든 변화를 나누어 써요.</p></div>
+    <figure class="shot full" style="--rm:5/4;--pos:49% 50%"><div><img src="media/p2-top.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="위에서 내려다본 밝은 책상 위 문구류 사이에 상세 화면을 띄운 휴대폰이 놓여 있다"></div><figcaption>완성한 상세 화면</figcaption></figure>
+    <div class="txt"><h3>확인한 방법</h3><p>결과를 무엇으로 확인했는지 적을 자리예요. 수치가 있으면 언제, 어떻게 쟀는지도 함께 써요.</p><h3>아쉬운 점과 다음에 바꿀 점</h3><p>남은 문제 하나와 다음에 다르게 할 일을 적으며 글을 맺어요.</p></div>
+  </div>
+  <section class="next" aria-label="다음 프로젝트">
+    <h2>다음 프로젝트</h2>
+    <ul>
+      <li><img src="media/next-1.webp" width="960" height="960" loading="lazy" alt=""><b><a href="#case-1">첫 번째 프로젝트</a></b><span>웹앱</span></li>
+      <li><img src="media/next-3.webp" width="960" height="960" loading="lazy" alt=""><b>최종 프로젝트</b><span>공개 예정</span></li>
+    </ul>
+    <a class="btn" href="#list">포트폴리오 목록</a>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <span>© 2026 soggiebun</span>
+    <nav aria-label="바깥 링크">
+      <a href="https://www.threads.com/@capt.soggiebun" target="_blank" rel="noopener noreferrer">Threads ↗</a>
+      <a href="https://blog.soggiebun.com/rss.xml" target="_blank" rel="noopener">RSS</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+const views = [...document.querySelectorAll('[data-view]')];
+const titles = { list: '포트폴리오', 'case-1': '첫 번째 프로젝트', 'case-2': '두 번째 프로젝트' };
+const header = document.querySelector('.site-header');
+const footer = document.querySelector('.site-footer');
+function show(first) {
+  const id = location.hash.slice(1);
+  const name = titles[id] ? id : 'list';
+  views.forEach((v) => { v.hidden = v.dataset.view !== name; });
+  footer.classList.toggle('flush', name !== 'list');
+  document.title = titles[name] + ' · soggiebun';
+  header.classList.remove('is-collapsed');
+  window.scrollTo(0, 0);
+  if (parent !== window) parent.postMessage({ view: name }, '*');
+  if (!first) document.querySelector(`[data-view="${name}"] .view-title`).focus({ preventScroll: true });
+}
+addEventListener('hashchange', () => show(false));
+show(true);
+
+const btn = document.querySelector('.site-header__topics-btn');
+const menu = document.getElementById('topics-menu');
+const setOpen = (o) => { btn.setAttribute('aria-expanded', String(o)); menu.hidden = !o; };
+btn.addEventListener('click', () => setOpen(menu.hidden));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setOpen(false); btn.focus(); } });
+document.addEventListener('click', (e) => { if (!menu.contains(e.target) && !btn.contains(e.target)) setOpen(false); });
+menu.addEventListener('focusout', (e) => { const n = e.relatedTarget; if (n && !menu.contains(n) && n !== btn) setOpen(false); });
+
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  const y = scrollY, d = y - lastY;
+  if (y <= 140 || d < -4) header.classList.remove('is-collapsed');
+  else if (d > 4 && menu.hidden) header.classList.add('is-collapsed');
+  lastY = y;
+}, { passive: true });
+
+// 좁은 화면에서 가로로 넘기는 메뉴: 현재 항목이 보이게 맞춘다
+const sc = document.querySelector('.site-header__links-scroll');
+const cur = sc.querySelector('.is-current').parentElement;
+sc.scrollLeft = Math.max(0, cur.offsetLeft + cur.offsetWidth - sc.offsetLeft - sc.clientWidth + 40);
+// 본문 바로 가기
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+  const t = document.getElementById(b.dataset.go);
+  t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  t.focus({ preventScroll: true });
+}));
+// 영상: 화면에 들어올 때만 재생, 직접 멈춘 영상은 그대로 둔다. 움직임 줄이기에서는 포스터만 보인다
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const label = (v) => { const b = v.nextElementSibling; b.setAttribute('aria-pressed', String(v.paused)); b.setAttribute('aria-label', v.paused ? '영상 재생' : '영상 멈춤'); };
+const seen = new IntersectionObserver((es) => es.forEach((e) => {
+  const v = e.target;
+  if (!e.isIntersecting) v.pause(); else if (!calm.matches && !v.dataset.held) v.play().catch(() => {});
+}), { threshold: .2 });
+document.querySelectorAll('[data-v]').forEach((v) => {
+  v.muted = true; label(v); seen.observe(v);
+  v.addEventListener('play', () => label(v)); v.addEventListener('pause', () => label(v));
+  v.nextElementSibling.addEventListener('click', () => { if (v.paused) { delete v.dataset.held; v.play().catch(() => {}); } else { v.dataset.held = '1'; v.pause(); } });
+});
+calm.addEventListener('change', () => { if (calm.matches) document.querySelectorAll('[data-v]').forEach((v) => { v.pause(); v.load(); }); });
+</script>
+</body>
+</html>

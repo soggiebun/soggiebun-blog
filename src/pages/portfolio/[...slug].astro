@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectDetail from '../../components/portfolio/ProjectDetail.astro';
+import ProjectList from '../../components/portfolio/ProjectList.astro';
+import { getProjects } from '../../lib/projects-content';
+import { nextProjects } from '../../lib/projects';
+import { breadcrumbJsonLd } from '../../lib/seo';
+import { portfolioPath, projectOgPath } from '../../lib/urls';
+
+/** 목록(slug 없음)과 상세. 공개된 프로젝트가 없으면 아무 페이지도 만들지 않는다. */
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  if (projects.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { project: null } },
+    ...projects.filter((p) => p.status !== 'upcoming').map((project) => ({ params: { slug: project.slug }, props: { project } })),
+  ];
+}
+
+const { project } = Astro.props;
+// 공유 이미지는 공개한 프로젝트만 만든다. 초안(개발 서버)은 기본 이미지를 쓴다.
+const ogImage = project?.status === 'published' ? projectOgPath(project.slug) : undefined;
+---
+
+{
+  project ? (
+    <BaseLayout
+      title={project.title}
+      description={project.summary}
+      activeNav="portfolio"
+      ogType="article"
+      ogImage={ogImage}
+      jsonLd={breadcrumbJsonLd([
+        { name: '홈', path: '/' },
+        { name: '포트폴리오', path: portfolioPath() },
+        { name: project.title, path: portfolioPath(project.slug) },
+      ])}
+    >
+      <ProjectDetail project={project} next={nextProjects(await getProjects(), project.slug)} />
+    </BaseLayout>
+  ) : (
+    <BaseLayout title="포트폴리오" description="직접 기획하고 만든 웹앱과 모바일앱 모음." activeNav="portfolio">
+      <ProjectList projects={await getProjects()} />
+    </BaseLayout>
+  )
+}

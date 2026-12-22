@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { postPath, topicPath, seriesPath, postsPath, aboutPath, seriesIndexPath, ogImagePath, absoluteUrl } from '../../src/lib/urls';
+import { postPath, topicPath, seriesPath, postsPath, aboutPath, seriesIndexPath, ogImagePath, portfolioPath, absoluteUrl } from '../../src/lib/urls';
 
 test('경로 함수는 끝에 /를 붙이고 파일은 붙이지 않는다', () => {
   expect(postPath('a-b')).toBe('/posts/a-b/');
@@ -19,4 +19,9 @@ test('정적 페이지 경로 함수', () => {
 
 test('absoluteUrl', () => {
   expect(absoluteUrl('/posts/a/', 'https://blog.x.dev')).toBe('https://blog.x.dev/posts/a/');
+});
+
+test('portfolioPath', () => {
+  expect(portfolioPath()).toBe('/portfolio/');
+  expect(portfolioPath('kontrip')).toBe('/portfolio/kontrip/');
 });

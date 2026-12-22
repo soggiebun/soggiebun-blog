@@ -1,0 +1,107 @@
+title: 예시 모바일앱 전체
+status: published
+kind: mobile
+order: 2
+color: "#F0603F"
+platform: 예시 iOS · Android
+headline: |-
+  예시 큰 표제
+  두 번째 줄
+summary: 예시 한 줄 설명
+deck: 예시 요약문입니다. 모든 칸이 찼을 때의 배치를 확인하려는 글이에요.
+outcome: 예시 결과 한 줄
+role: 예시 역할
+startDate: 2025-03-01
+endDate: 2026-01-02
+tech:
+  - 예시 기술 1
+  - 예시 기술 2
+  - 예시 기술 3
+links:
+  - label: 예시 링크
+    url: https://example.com/
+  - label: 예시 저장소
+    url: https://example.com/repo
+screens:
+  web1:
+    image: /apple-touch-icon.png
+    alt: 예시 웹 화면 1
+  web2:
+    image: /apple-touch-icon.png
+    alt: 예시 웹 화면 2
+  phone1:
+    image: /apple-touch-icon.png
+    alt: 예시 휴대폰 화면 1
+  phone2:
+    image: /apple-touch-icon.png
+    alt: 예시 휴대폰 화면 2
+  phone3:
+    image: /apple-touch-icon.png
+    alt: 예시 휴대폰 화면 3
+heroCaption: 예시 첫 화면 캡션
+cardImage:
+  image: /apple-touch-icon.png
+  alt: 예시 카드 그림
+objectImage: /apple-touch-icon.png
+problem:
+  say: 예시 과제 한 문장
+  body: |-
+    예시 과제 첫 문단입니다.
+
+    예시 과제 둘째 문단입니다.
+  media:
+    image: /apple-touch-icon.png
+    alt: 예시 과제 화면
+    caption: 예시 과제 화면 캡션
+goals:
+  body: 예시 목표와 제약 본문입니다.
+  media:
+    image: /apple-touch-icon.png
+    alt: 예시 목표 화면
+    caption: 예시 목표 화면 캡션
+    video: /images/portfolio/fixture.mp4
+approach:
+  say: 예시 접근 한 문장
+  body: 예시 접근 본문입니다.
+  diagram:
+    image: /apple-touch-icon.png
+    alt: 예시 접근 구조도
+    caption: 예시 접근 구조도 캡션
+  media:
+    image: /apple-touch-icon.png
+    alt: 예시 접근 화면
+    caption: 예시 접근 화면 캡션
+    video: /images/portfolio/fixture.mp4
+choice1:
+  title: 예시 선택 1 제목
+  body: 예시 선택 1 본문입니다.
+  diagram:
+    image: /apple-touch-icon.png
+    alt: 예시 선택 1 구조도
+    caption: 예시 선택 1 구조도 캡션
+  media:
+    image: /apple-touch-icon.png
+    alt: 예시 선택 1 화면
+    caption: 예시 선택 1 화면 캡션
+choice2:
+  title: 예시 선택 2 제목
+  body: 예시 선택 2 본문입니다.
+  diagram:
+    image: /apple-touch-icon.png
+    alt: 예시 선택 2 구조도
+    caption: 예시 선택 2 구조도 캡션
+  media:
+    image: /apple-touch-icon.png
+    alt: 예시 선택 2 화면
+    caption: 예시 선택 2 화면 캡션
+result:
+  say: 예시 결과 한 문장
+  body: 예시 결과 본문입니다.
+  media:
+    image: /apple-touch-icon.png
+    alt: 예시 결과 화면
+    caption: 예시 결과 화면 캡션
+proof:
+  body: 예시 확인 방법 본문입니다.
+regrets:
+  body: 예시 아쉬운 점 본문입니다.

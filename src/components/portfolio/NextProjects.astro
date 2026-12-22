@@ -1,0 +1,149 @@
+---
+import { GRAY_PALETTE } from '../../lib/project-colors';
+import type { Project } from '../../lib/projects';
+import { portfolioPath } from '../../lib/urls';
+
+export interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+<section class="next" aria-label={projects.length > 0 ? "다음 프로젝트" : undefined} data-next>
+  {
+    projects.length > 0 && (
+      <>
+        <h2>다음 프로젝트</h2>
+        <ul>
+          {projects.map((p) => {
+            const upcoming = p.status === 'upcoming';
+            const color = (!upcoming && p.color) || GRAY_PALETTE.deep;
+            return (
+              <li>
+                {p.objectImage ? (
+                  <img class="object" src={p.objectImage} alt="" loading="lazy" decoding="async" />
+                ) : (
+                  <div class="object" data-object style={`background:${color}`} />
+                )}
+                <p class="name">{upcoming ? p.title : <a href={portfolioPath(p.slug)}>{p.title}</a>}</p>
+                {(upcoming || p.platform) && <p class="kind">{upcoming ? '공개 예정' : p.platform}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      </>
+    )
+  }
+  <a class="btn" href={portfolioPath()}>포트폴리오 목록</a>
+</section>
+
+<style>
+  .next {
+    padding: 112px var(--gut) 104px;
+    text-align: center;
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.045em;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 400px));
+    justify-content: center;
+    gap: 24px 64px;
+    margin: 40px auto 56px;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+  }
+  li:only-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(400px, 100%);
+  }
+  .object {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .object {
+      transition: transform 0.45s var(--ease);
+    }
+    li:has(a:hover) .object {
+      transform: translateY(-8px);
+    }
+  }
+  .name {
+    margin: 12px 0 0;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+  }
+  .kind {
+    margin: 0;
+    font-size: 15px;
+  }
+  li a {
+    text-decoration: none;
+  }
+  /* 누르는 자리는 칸 전체다. */
+  li a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  li a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  li a:focus-visible {
+    outline: none;
+  }
+  li a:focus-visible::after {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 1px solid var(--ink);
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  @media (max-width: 760px) {
+    .next {
+      padding: 80px 16px 72px;
+    }
+    h2 {
+      font-size: 13.5cqw;
+    }
+    ul {
+      gap: 16px;
+      margin: 28px auto 40px;
+    }
+    .name {
+      font-size: 16px;
+    }
+  }
+</style>

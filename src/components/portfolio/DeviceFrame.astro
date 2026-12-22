@@ -1,0 +1,40 @@
+---
+// 앱 화면 하나. 크기는 바깥에서 CSS 변수 --w(기기 폭)로 정한다.
+export interface Props {
+  kind: 'web' | 'phone';
+  src: string;
+  alt: string;
+  /** 처음 화면에 보이는 큰 화면만 eager로 준다. */
+  loading?: 'eager' | 'lazy';
+}
+
+const { kind, src, alt, loading = 'lazy' } = Astro.props;
+---
+
+<div class:list={['device', `device--${kind}`]} data-device={kind}>
+  <img src={src} alt={alt} loading={loading} decoding="async" />
+</div>
+
+<style>
+  .device {
+    flex: none;
+    width: var(--w);
+    overflow: hidden;
+  }
+  .device img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .device--web {
+    aspect-ratio: 1440 / 900;
+  }
+  .device--phone {
+    aspect-ratio: 390 / 844;
+    border: max(4px, calc(var(--w) * 0.028)) solid var(--ink);
+    border-radius: calc(var(--w) * 0.135);
+    background: #fff;
+  }
+</style>

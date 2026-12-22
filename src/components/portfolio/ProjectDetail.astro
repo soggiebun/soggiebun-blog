@@ -1,0 +1,129 @@
+---
+// 상세 화면: 위쪽(표제와 첫 화면) → 구간들 → 다음 프로젝트
+import NextProjects from './NextProjects.astro';
+import ProjectHero from './ProjectHero.astro';
+import StorySection from './StorySection.astro';
+import { GRAY_PALETTE, paletteOf } from '../../lib/project-colors';
+import { sectionsOf, type Project } from '../../lib/projects';
+
+export interface Props {
+  project: Project;
+  next: Project[];
+}
+
+const { project, next } = Astro.props;
+const palette = project.color ? paletteOf(project.color) : GRAY_PALETTE;
+const sections = sectionsOf(project);
+const jumps = [
+  { id: 'problem', label: '과제' },
+  { id: 'approach', label: '접근' },
+  { id: 'result', label: '결과' },
+].filter((j) => sections.some((key) => key === j.id));
+
+const style = [
+  `--deep:${palette.deep}`,
+  `--pale:${palette.pale}`,
+  `--on-deep:${palette.onDeep}`,
+  `--title:${palette.title}`,
+].join(';');
+---
+
+<main class="detail" style={style}>
+  <ProjectHero project={project} />
+  {
+    sections.length > 0 && (
+      <div class="story">
+        {jumps.length > 0 && (
+          <nav class="jump" aria-label="본문 바로 가기">
+            {jumps.map((j) => (
+              <a href={`#${j.id}`}>{j.label}</a>
+            ))}
+          </nav>
+        )}
+        {sections.map((key) => (
+          <StorySection project={project} name={key} />
+        ))}
+      </div>
+    )
+  }
+  <NextProjects projects={next} />
+</main>
+
+<style>
+  /* 이 상자가 폭의 기준이다. vw와 달리 스크롤바 폭이 빠진다. */
+  .detail {
+    container-type: inline-size;
+    overflow-x: clip;
+    /* 위쪽의 표제와 화면이 함께 커지는 단위. 목록 지면의 --u와 다르다. */
+    --hero-u: min(1cqw, 15px);
+    --gut: max(40px, calc((100cqw - 1240px) / 2 + 40px));
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    word-break: keep-all;
+    /* 끊을 곳 없는 긴 주소도 칸 안에서 나눈다. break-word는 grid·flex 칸을 넓혀 버린다. */
+    overflow-wrap: anywhere;
+  }
+  .detail + :global(.site-footer) {
+    margin-top: 0;
+  }
+  .story {
+    position: relative;
+    padding-top: 104px;
+  }
+  .jump {
+    position: absolute;
+    left: var(--gut);
+    top: 112px;
+    border: 1px solid var(--ink);
+  }
+  .jump a {
+    display: block;
+    min-width: 92px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 24px;
+    text-decoration: none;
+  }
+  .jump a + a {
+    border-top: 1px solid var(--ink);
+  }
+  .jump a:hover {
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .jump a:focus-visible {
+    position: relative;
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  @media (max-width: 1100px) {
+    .story {
+      padding-top: 72px;
+    }
+    .jump {
+      position: static;
+      display: grid;
+      grid-auto-columns: 1fr;
+      grid-auto-flow: column;
+      width: min(640px, 100% - 32px);
+      margin: 0 auto 56px;
+    }
+    .jump a {
+      min-width: 0;
+      text-align: center;
+    }
+    .jump a + a {
+      border-top: 0;
+      border-left: 1px solid var(--ink);
+    }
+  }
+  @media (max-width: 760px) {
+    .detail {
+      --hero-u: 1cqw;
+      --gut: 16px;
+    }
+    .story {
+      padding-top: 56px;
+    }
+  }
+</style>
