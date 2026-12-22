@@ -109,7 +109,7 @@
 - **소품:** 앱의 상황을 떠올리게 하는 물건 1~4개. 화면을 가리지 않는다. 사람, 손, 실제 상표, 읽히는 글자는 넣지 않는다.
 - **재질 사진:** Poly Haven처럼 CC0(출처 표시 없이 쓸 수 있는 조건)인 것만 쓰고, 이름과 주소를 `tools/mockup/README.md`에 적는다.
 - **금지:** 앱에 없는 화면 꾸미기, 뜻 없는 그라데이션, 반짝임 효과.
-- **파일:** WebP 품질 89~90. 전체 폭 1920px, 넓게·중간 1280px. 한 장 250KB 이하 목표. 이름은 칸 이름이다(`problem.webp`).
+- **파일:** WebP 품질 89~90. 전체 폭 1920px, 넓게·중간 1280px. 한 장 250KB 이하 목표. 이름은 편집기가 저장하는 경로와 같게 한다: `<slug>/<칸 경로>.<확장자>` (예: `problem/media/image.webp`, `problem/media/video.mp4`, `approach/diagram/image.svg`, `screens/web1/image.webp`, `objectImage.webp`). 다른 이름은 편집기에서 저장할 때 이 이름으로 바뀐다.
 
 **칸별 폭과 비율** (유형이 바뀌어도 고정, 괄호는 760px 이하)
 
@@ -348,7 +348,7 @@ tools/mockup/projects/<slug>/screens/{web-1,web-2,phone-1,phone-2,phone-3}.png
 Lift = { kind: 'box'|'dome', x, y, w, h, r?, z, on?, tap?, sample? }   // 좌표는 1440×900 / 390×844 기준
 node cli.mjs still <slug> [칸…] [--draft]    // --draft: 절반 크기, 낮은 표본
 node cli.mjs video <slug> [칸…]
-출력: public/images/portfolio/<slug>/{problem.mp4,problem.webp,goals.webp,…,next.webp}
+출력: public/images/portfolio/<slug>/{problem/media/video.mp4,problem/media/image.webp,goals/media/image.webp,…,objectImage.webp}
 ```
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다.** `worldOf('#22a6aa')`가 대표색 세트와 밝은 세트를 돌려주고, `scenes.js`에 여덟 유형이 모두 있으며, 칸별 출력 비율이 `shotLayout`과 같다. 같은 유형이 이어지거나, 점토 세트가 두 번이거나, 유형이 5가지보다 적으면 이유를 알리며 실패한다(견본용 `sample-*`은 제외). `project.json`이 잘못되면(없는 화면, 화면 밖 좌표) 빠진 이름을 알려 준다.
