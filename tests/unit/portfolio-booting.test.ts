@@ -1,0 +1,83 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { parse } from 'yaml';
+import { projectSchema, type ProjectData } from '../../src/lib/project-schema';
+
+const source = () => readFileSync('src/content/projects/booting.yaml', 'utf8');
+const data = (): ProjectData => projectSchema.parse(parse(source()));
+
+const SECTIONS = ['problem', 'goals', 'approach', 'choice1', 'choice2', 'result', 'proof', 'regrets'] as const;
+
+/** 구간의 글(제목·본문·캡션). 이미지 주소는 뺀다. */
+const texts = (value: object): string[] =>
+  Object.entries(value).flatMap(([key, v]) => {
+    if (v && typeof v === 'object') return texts(v);
+    return typeof v === 'string' && !['image', 'video'].includes(key) ? [v] : [];
+  });
+
+/** 괄호 안을 지운다. 겹친 괄호는 안쪽부터 지운다. */
+const withoutParens = (text: string): string => {
+  const next = text.replace(/\([^()]*\)/g, '');
+  return next === text ? text : withoutParens(next);
+};
+
+test('기본 정보', () => {
+  const p = data();
+  expect(p).toMatchObject({ title: '부팅', titleEn: 'Booting', kind: 'mobile', order: 4 });
+  expect(p.color?.toUpperCase()).toBe('#F0603F');
+  expect(p.startDate?.toISOString().slice(0, 10)).toBe('2026-11-10');
+  expect(p.endDate).toBeUndefined();
+  expect(p.links).toEqual([{ label: 'GitHub (비공개)', url: 'https://github.com/healtheefart/booting' }]);
+});
+
+test('모든 구간에 본문이 있다', () => {
+  const p = data();
+  for (const key of SECTIONS) expect(p[key].body, key).toBeTruthy();
+});
+
+test('없앤 기능과 옛 기준이 없다', () => {
+  expect(source()).not.toMatch(/챙겨주기|찌르기|댓글|2~5초/);
+});
+
+test('개인정보가 없다', () => {
+  expect(source()).not.toMatch(/01[016789]-?\d{3,4}-?\d{4}|[\w.+-]+@[\w-]+\.\w+/);
+});
+
+test('기술 용어는 괄호 안에만 있다', () => {
+  const p = data();
+  for (const text of SECTIONS.flatMap((key) => texts(p[key]))) {
+    expect(withoutParens(text)).not.toMatch(/RLS|트리거|RPC|SQL|push_outbox|PGlite|멱등|아웃박스|ADR|대기열/);
+  }
+});
+
+test('출시 전임을 밝힌다', () => {
+  expect(data().result.body).toContain('출시 전');
+});
+
+test.each([
+  [
+    'approach',
+    '규칙에 맞는 기록만 저장되고 소식으로 올라간다',
+    '앱의 저장 요청을 데이터베이스가 확인하고, 규칙에 맞는 기록만 저장돼 가족 채팅에 소식으로 올라간다',
+  ],
+  [
+    'choice1',
+    '인터넷이 끊겨도 기록은 휴대폰에 남는다',
+    '찍은 영상을 휴대폰에 먼저 저장했다가 연결되면 올리고, 이미 받은 번호인지 확인해 하나만 저장한다',
+  ],
+  [
+    'choice2',
+    '실패한 기기만 목록으로 돌아가 다시 시도한다',
+    '가족의 새 소식이 보낼 알림 목록을 거쳐 휴대폰으로 가고, 실패한 기기만 목록으로 돌아가 최대 10번 시도한다',
+  ],
+] as const)('%s 구조도', (key, caption, alt) => {
+  const image = `/images/portfolio/booting/${key}/diagram/image.svg`;
+  expect(data()[key].diagram).toEqual({ image, alt, caption });
+
+  const svg = readFileSync(`public${image}`, 'utf8');
+  expect(svg).toMatch(/viewBox="0 0 880 \d+"/);
+  const sizes = [...svg.matchAll(/font-size[=:]\s*"?(\d+)/g)].map((m) => Number(m[1]));
+  expect(sizes.length).toBeGreaterThan(0);
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+  expect(svg.replace('http://www.w3.org/2000/svg', '')).not.toMatch(/<script|<image|https?:\/\//);
+});
