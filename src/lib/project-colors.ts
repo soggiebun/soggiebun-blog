@@ -35,12 +35,6 @@ function mix(color: Hex, base: Hex, ratio: number): Hex {
   return '#' + mixed.map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 
-/** 거의 검정인 대표색 면에서는 앱의 검은 화면이 바탕에 붙는다. 그때만 화면 테두리 색(바탕과 3:1 이상)을 준다. */
-export function screenLine(deep: Hex): Hex | null {
-  const color = deep.toLowerCase();
-  return contrast(color, '#000000') < 1.4 ? mix(color, PAPER, 0.55) : null;
-}
-
 export function paletteOf(deep: Hex): Palette {
   const color = deep.toLowerCase();
   return {

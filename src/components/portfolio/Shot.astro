@@ -53,6 +53,7 @@ const style = `--r:${layout.ratio};--rm:${layout.mobileRatio ?? layout.ratio}`;
   }
   .shot--mid {
     width: min(640px, 100% - 32px);
+    margin-left: var(--col-left, auto);
   }
   .frame {
     position: relative;

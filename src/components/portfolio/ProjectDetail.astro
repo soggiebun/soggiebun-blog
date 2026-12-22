@@ -3,7 +3,7 @@
 import NextProjects from './NextProjects.astro';
 import ProjectHero from './ProjectHero.astro';
 import StorySection from './StorySection.astro';
-import { GRAY_PALETTE, paletteOf, screenLine } from '../../lib/project-colors';
+import { GRAY_PALETTE, paletteOf } from '../../lib/project-colors';
 import { sectionsOf, type Project } from '../../lib/projects';
 
 export interface Props {
@@ -13,7 +13,6 @@ export interface Props {
 
 const { project, next } = Astro.props;
 const palette = project.color ? paletteOf(project.color) : GRAY_PALETTE;
-const line = project.color ? screenLine(project.color) : null;
 const sections = sectionsOf(project);
 const jumps = [
   { id: 'problem', label: '과제' },
@@ -26,10 +25,7 @@ const style = [
   `--pale:${palette.pale}`,
   `--on-deep:${palette.onDeep}`,
   `--title:${palette.title}`,
-  line && `--screen-line:1px solid ${line}`,
-]
-  .filter(Boolean)
-  .join(';');
+].join(';');
 ---
 
 <main class="detail" style={style}>
@@ -110,7 +106,7 @@ const style = [
       grid-auto-columns: 1fr;
       grid-auto-flow: column;
       width: min(640px, 100% - 32px);
-      margin: 0 auto 56px;
+      margin: 0 auto 56px var(--col-left, auto);
     }
     .jump a {
       min-width: 0;
@@ -119,6 +115,12 @@ const style = [
     .jump a + a {
       border-top: 0;
       border-left: 1px solid var(--ink);
+    }
+  }
+  /* 가운데 기둥이 첫 화면 글의 왼쪽 선과 조금만 어긋나는 폭에서는 그 선에 맞춘다. */
+  @media (min-width: 761px) and (max-width: 900px) {
+    .detail {
+      --col-left: var(--gut);
     }
   }
   @media (max-width: 760px) {
