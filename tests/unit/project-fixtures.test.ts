@@ -30,7 +30,6 @@ const required = [
   'color',
   'platform',
   'summary',
-  'deck',
   'outcome',
   'role',
   'startDate',
@@ -47,8 +46,8 @@ const required = [
 
 test.each([
   ['web-min', [...required, ...shot('screens.web1'), ...shot('approach.diagram')]],
-  ['mobile-min', [...required, 'titleEn', 'kind', ...shot('screens.phone1'), ...shot('approach.media')]],
-])('%s는 필수 칸만 있다(mobile-min은 영문 이름도)', (name, expected) => {
+  ['mobile-min', [...required, 'titleEn', 'deck', 'kind', ...shot('screens.phone1'), ...shot('approach.media')]],
+])('%s는 필수 칸만 있다(mobile-min은 영문 이름과 요약문도)', (name, expected) => {
   expect(data(name).status).toBe('published');
   expect(paths(raw(name)).sort()).toEqual(expected.sort());
 });
@@ -56,6 +55,7 @@ test.each([
 const media = (p: string, video = false) => [...shot(p), `${p}.caption`, ...(video ? [`${p}.video`] : [])];
 const common = [
   ...required.filter((p) => !p.startsWith('problem.media')),
+  'deck',
   'order',
   'kind',
   'titleEn',
@@ -120,7 +120,7 @@ test('공개 예시 네 개가 앱 네 색을 하나씩 쓴다', () => {
   const colors = NAMES.map((n) => data(n))
     .filter((p) => p.status === 'published')
     .map((p) => p.color);
-  expect(colors.sort()).toEqual(['#0066CC', '#22A6AA', '#3182F6', '#F0603F']);
+  expect(colors.sort()).toEqual(['#1D1D1F', '#22A6AA', '#3182F6', '#F0603F']);
 });
 
 test('예시 파일은 있는 이미지와 가로챌 영상 주소만 쓴다', () => {
