@@ -1,6 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getProjects } from '../../../lib/projects-content';
-import { headlineLines } from '../../../lib/projects';
+import { displayName, ogSubtitle } from '../../../lib/projects';
 import { renderOg } from '../../../lib/og';
 
 export const getStaticPaths = (async () => {
@@ -16,8 +16,8 @@ export const GET: APIRoute = async ({ props }) => {
   const png = await renderOg({
     kind: 'project',
     color: project.color!,
-    lines: headlineLines(project),
-    title: project.title,
+    name: displayName(project),
+    sub: ogSubtitle(project),
     label: project.platform!,
   });
   // 복사본은 ArrayBuffer 타입이라 Response 본문으로 바로 넘길 수 있다.

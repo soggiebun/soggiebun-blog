@@ -2,7 +2,7 @@
 // 목록의 지면 하나. 12칸 격자이고, 없는 화면의 칸은 접혀 옆 칸이 그 자리를 채운다.
 import DeviceFrame from './DeviceFrame.astro';
 import { GRAY_PALETTE, paletteOf } from '../../lib/project-colors';
-import type { Screen } from '../../lib/project-schema';
+import { spreadLayout, type Area, type SpreadLayout } from '../../lib/project-layout';
 import { projectYear, type Project } from '../../lib/projects';
 import { portfolioPath } from '../../lib/urls';
 
@@ -11,86 +11,22 @@ export interface Props {
   number: number;
 }
 
-type Device = 'web' | 'phone';
-type Cell = { device: Device; screen: Screen; tone: 'deep' | 'pale'; area: string; half?: boolean };
-
 const { project, number } = Astro.props;
-const { screens } = project;
 const upcoming = project.status === 'upcoming';
 
 const palette = project.color && !upcoming ? paletteOf(project.color) : GRAY_PALETTE;
 
-const have = (...list: (Screen | undefined)[]) => list.filter((s) => s !== undefined);
-const units = (n: number) => `calc(var(--u) * ${n})`;
+const areaStyle = (area: Area) => `--area:${area.join(' / ')}`;
 
-/** 웹앱형: 위에 확대한 웹 화면과 정보, 아래에 웹 전체 화면과 휴대폰 두 대. */
-function webLayout() {
-  const [cut, full] = have(screens.web1, screens.web2);
-  const all = have(screens.phone1, screens.phone2, screens.phone3);
-  const phones = all.length > 2 ? [all[0], all[2]] : all;
-  const small: Cell[] = [];
-  let col = 1;
-  if (full) {
-    const end = 13 - phones.length * 3;
-    small.push({ device: 'web', screen: full, tone: 'pale', area: `2 / 1 / 3 / ${end}` });
-    col = end;
-  }
-  const span = (13 - col) / phones.length;
-  phones.forEach((screen, i) => {
-    const start = col + span * i;
-    small.push({
-      device: 'phone',
-      screen,
-      tone: i === 0 ? 'deep' : 'pale',
-      area: `2 / ${start} / 3 / ${start + span}`,
-      half: phones.length === 2,
-    });
-  });
-  return {
-    cut,
-    cutArea: '1 / 1 / 2 / 9',
-    entryArea: cut ? '1 / 9 / 2 / 13' : '1 / 1 / 2 / 13',
-    small,
-    rows: [
-      cut ? `minmax(${units(5.2)}, auto)` : 'auto',
-      // 웹 화면이 줄 전체를 쓰면 그만큼 키운다.
-      ...(small.length > 0 ? [units(full && phones.length === 0 ? 6 : 4)] : []),
-    ],
-  };
-}
-
-/** 모바일앱형: 오른쪽에 확대한 휴대폰, 왼쪽 위에 휴대폰 두 대, 왼쪽 아래에 정보. */
-function mobileLayout() {
-  const cut = screens.phone2 ?? screens.phone1 ?? screens.phone3;
-  const phones = have(screens.phone1, screens.phone2, screens.phone3).filter((s) => s !== cut);
-  const span = 6 / phones.length;
-  const small = phones.map((screen, i): Cell => ({
-    device: 'phone',
-    screen,
-    // 한 대뿐이면 오른쪽 대표색 면과 맞닿으므로 옅은 면을 쓴다.
-    tone: i === 0 && phones.length === 2 ? 'deep' : 'pale',
-    area: `1 / ${1 + span * i} / 2 / ${1 + span * (i + 1)}`,
-    half: phones.length === 2,
-  }));
-  if (!cut) return { cut, cutArea: '', entryArea: '1 / 1 / 2 / 13', small, rows: ['auto'] };
-  if (small.length === 0) {
-    return { cut, cutArea: '1 / 7 / 2 / 13', entryArea: '1 / 1 / 2 / 7', small, rows: [`minmax(${units(8)}, auto)`] };
-  }
-  return {
-    cut,
-    cutArea: '1 / 7 / 3 / 13',
-    entryArea: '2 / 1 / 3 / 7',
-    small,
-    rows: [units(4.6), `minmax(${units(3.4)}, auto)`],
-  };
-}
-
+// 공개 예정은 이름 옆에 "공개 예정" 면과 빈 면만 둔다.
+const upcomingLayout: SpreadLayout = {
+  entryArea: [1, 1, 2, 5],
+  entryLeft: true,
+  small: [],
+  rows: ['minmax(calc(var(--u) * 3), auto)'],
+};
 const kind = project.kind;
-const layout = upcoming
-  ? { cut: undefined, cutArea: '', entryArea: '1 / 1 / 2 / 5', small: [], rows: [`minmax(${units(3)}, auto)`] }
-  : kind === 'web'
-    ? webLayout()
-    : mobileLayout();
+const layout = upcoming ? upcomingLayout : spreadLayout(kind, project.screens);
 
 const facts = upcoming
   ? []
@@ -111,8 +47,8 @@ const style = [
 
 <article class:list={['spread', `spread--${upcoming ? 'upcoming' : kind}`]} data-project={project.slug} style={style}>
   {
-    layout.cut && (
-      <div class="plate plate--deep plate--big" data-cell style={`--area:${layout.cutArea}`}>
+    layout.cut && layout.cutArea && (
+      <div class="plate plate--deep plate--big" data-cell style={areaStyle(layout.cutArea)}>
         <div class="cut" data-cut>
           <DeviceFrame
             kind={kind === 'web' ? 'web' : 'phone'}
@@ -125,9 +61,9 @@ const style = [
     )
   }
   <div
-    class:list={['entry', { 'entry--left': layout.entryArea.split(' / ')[1] === '1' }]}
+    class:list={['entry', { 'entry--left': layout.entryLeft }]}
     data-cell
-    style={`--area:${layout.entryArea}`}
+    style={areaStyle(layout.entryArea)}
   >
     <div>
       <h2>{upcoming ? project.title : <a href={portfolioPath(project.slug)}>{project.title}</a>}</h2>
@@ -159,9 +95,9 @@ const style = [
   {
     layout.small.map((cell) => (
       <div
-        class:list={['plate', `plate--${cell.tone}`, `plate--${cell.device}`, { 'plate--half': cell.half, 'plate--row': cell.area === '2 / 1 / 3 / 13' }]}
+        class:list={['plate', `plate--${cell.tone}`, `plate--${cell.device}`, { 'plate--half': cell.size === 'half', 'plate--row': cell.size === 'row' }]}
         data-cell
-        style={`--area:${cell.area}`}
+        style={areaStyle(cell.area)}
       >
         <DeviceFrame kind={cell.device} src={cell.screen.image} alt={cell.screen.alt} />
       </div>
@@ -170,10 +106,10 @@ const style = [
   {
     upcoming && (
       <>
-        <div class="plate plate--pale plate--soon" data-cell style="--area:1 / 5 / 2 / 10">
+        <div class="plate plate--pale plate--soon" data-cell style={areaStyle([1, 5, 2, 10])}>
           <p>공개 예정</p>
         </div>
-        <div class="plate plate--deep plate--tail" data-cell style="--area:1 / 10 / 2 / 13" />
+        <div class="plate plate--deep plate--tail" data-cell style={areaStyle([1, 10, 2, 13])} />
       </>
     )
   }

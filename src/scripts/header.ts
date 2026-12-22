@@ -35,6 +35,18 @@ if (button && menu) {
   });
 }
 
+// 좁은 화면에서 현재 메뉴 항목이 오른쪽에 가려지면 다 보일 만큼만 밀어 둔다.
+function showCurrent(): void {
+  const row = document.querySelector<HTMLElement>('.site-header__links-scroll');
+  const current = row?.querySelector('[aria-current="page"]');
+  if (!row || !current) return;
+  const hidden = current.getBoundingClientRect().right - row.getBoundingClientRect().right;
+  if (hidden > 0) row.scrollLeft += Math.ceil(hidden);
+}
+showCurrent();
+// 글꼴이 늦게 오면 항목 폭이 달라진다.
+document.fonts.ready.then(showCurrent);
+
 let lastY = window.scrollY;
 window.addEventListener(
   'scroll',

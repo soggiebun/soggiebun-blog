@@ -88,15 +88,20 @@ export function paragraphs(text: string): string[] {
     .filter(Boolean);
 }
 
-export function headlineLines(p: Pick<Project, 'title' | 'headline'>): string[] {
-  const lines = (p.headline ?? '')
+/** 상세 맨 위와 공유 이미지에서 가장 크게 쓰는 앱 이름. */
+export function displayName(p: Pick<Project, 'title' | 'titleEn'>): string {
+  return p.titleEn ?? p.title;
+}
+
+/** 표제를 줄바꿈대로 나눈다. 비면 빈 목록. */
+export function headlineLines(p: Pick<Project, 'headline'>): string[] {
+  return (p.headline ?? '')
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean);
-  return lines.length > 0 ? lines : [p.title];
 }
 
-/** 큰 표제 한 줄의 어림 폭(em). Literata·SUIT 800을 재서 종류마다 넓은 쪽으로 잡았고, 자간 -0.04em을 뺀다. */
+/** 큰 글자(이름, 표제) 한 줄의 어림 폭(em). Literata·SUIT 800을 재서 종류마다 넓은 쪽으로 잡았고, 자간 -0.04em을 뺀다. */
 function lineEms(line: string): number {
   const width = (char: string) => {
     if (/[가-힣]/.test(char)) return 0.875;
@@ -110,15 +115,43 @@ function lineEms(line: string): number {
   return [...line].reduce((sum, char) => sum + width(char) - 0.04, 0);
 }
 
-/** 큰 표제를 화면 폭에 맞출 때 쓰는, 가장 넓은 글의 폭(em). */
+/** 큰 글자를 화면 폭에 맞출 때 쓰는, 가장 넓은 글의 폭(em). */
 export function widestEms(texts: string[]): number {
   return Math.max(...texts.map(lineEms));
 }
 
-/** 표제가 제목과 다르면(줄바꿈·공백은 무시) 따로 보여 줄 제목, 같으면 null. */
-export function nameBesideHeadline(p: Pick<Project, 'title' | 'headline'>): string | null {
-  const bare = (text: string) => text.replace(/\s+/g, '');
-  return bare(headlineLines(p).join('')) === bare(p.title) ? null : p.title;
+export type FitText = {
+  /** 나뉘면 안 되는 조각. 줄바꿈을 넣은 글은 줄마다, 한 줄인 글은 단어마다. */
+  parts: string[];
+  multiline: boolean;
+  /** 가장 넓은 조각의 폭(em) */
+  ems: number;
+  /** 나누지 않았을 때 가장 넓은 줄의 폭 */
+  wideEms: number;
+  /** 한 줄인 글을 띄어쓰기에서 두 줄로 고르게 나눴을 때 넓은 줄의 폭. 나눌 수 없으면 `wideEms`와 같다. */
+  twoEms: number;
+};
+
+/** 큰 글자를 자리에 맞출 때 쓰는 조각과 폭. */
+export function fitText(lines: string[]): FitText {
+  const multiline = lines.length > 1;
+  const words = lines.map((line) => line.split(/\s+/).filter(Boolean));
+  const rows = words.map((row) => row.join(' '));
+  const parts = multiline ? rows : words[0];
+  const wideEms = widestEms(rows);
+  const halves = multiline ? [] : parts.slice(1).map((_, i) => [parts.slice(0, i + 1).join(' '), parts.slice(i + 1).join(' ')]);
+  return { parts, multiline, ems: widestEms(parts), wideEms, twoEms: Math.min(wideEms, ...halves.map(widestEms)) };
+}
+
+/** 영문 이름이 제목과 다르면(대소문자·공백은 무시) 따로 보여 줄 제목, 같거나 없으면 null. */
+export function nameBesideTitleEn(p: Pick<Project, 'title' | 'titleEn'>): string | null {
+  const bare = (text: string) => text.replace(/\s+/g, '').toLowerCase();
+  return bare(displayName(p)) === bare(p.title) ? null : p.title;
+}
+
+/** 공유 이미지의 아래 글자: 한 줄로 이은 표제, 비면 제목. 제목이 큰 글자와 같으면 null. */
+export function ogSubtitle(p: Pick<Project, 'title' | 'titleEn' | 'headline'>): string | null {
+  return headlineLines(p).join(' ') || nameBesideTitleEn(p);
 }
 
 /** 기간의 연도(Asia/Seoul): `2026`, `2025–2026`, 진행 중이면 `2026–`. 시작일이 없으면 빈 글. */

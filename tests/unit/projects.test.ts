@@ -1,10 +1,13 @@
 import { test, expect } from 'vitest';
 import { projectSchema, type ProjectData } from '../../src/lib/project-schema';
 import {
+  displayName,
+  fitText,
   headlineLines,
-  nameBesideHeadline,
+  nameBesideTitleEn,
   nextProjects,
   paragraphs,
+  ogSubtitle,
   projectYear,
   sectionsOf,
   shotLayout,
@@ -104,9 +107,32 @@ test('paragraphs: 빈 줄로 나눈다', () => {
   expect(paragraphs('\r\n가\r\n \r\n\r\n나\r\n')).toEqual(['가', '나']);
 });
 
-test('headlineLines: 줄바꿈대로 나누고, 비면 제목', () => {
-  expect(headlineLines({ title: '제목', headline: '첫 줄\n둘째 줄\n' })).toEqual(['첫 줄', '둘째 줄']);
-  expect(headlineLines({ title: '제목' })).toEqual(['제목']);
+test('displayName: 영문 이름, 비면 제목', () => {
+  expect(displayName({ title: '부팅', titleEn: 'Booting' })).toBe('Booting');
+  expect(displayName({ title: '부팅' })).toBe('부팅');
+});
+
+test('headlineLines: 줄바꿈대로 나누고, 비면 빈 목록', () => {
+  expect(headlineLines({ headline: '첫 줄\r\n둘째 줄\n' })).toEqual(['첫 줄', '둘째 줄']);
+  expect(headlineLines({})).toEqual([]);
+});
+
+test('fitText: 여러 줄은 줄마다, 한 줄은 단어마다 나누고 가장 넓은 폭을 잰다', () => {
+  expect(fitText(['3초씩 나누고', '하루 종일 같이'])).toEqual({
+    parts: ['3초씩 나누고', '하루 종일 같이'],
+    multiline: true,
+    ems: widestEms(['3초씩 나누고', '하루 종일 같이']),
+    wideEms: widestEms(['3초씩 나누고', '하루 종일 같이']),
+    twoEms: widestEms(['3초씩 나누고', '하루 종일 같이']),
+  });
+  expect(fitText([' 한 줄로  쓴 표제 '])).toEqual({
+    parts: ['한', '줄로', '쓴', '표제'],
+    multiline: false,
+    ems: widestEms(['줄로', '표제']),
+    wideEms: widestEms(['한 줄로 쓴 표제']),
+    twoEms: widestEms(['한 줄로', '쓴 표제']),
+  });
+  expect(fitText(['Booting']).twoEms).toBe(widestEms(['Booting']));
 });
 
 test('projectYear', () => {
@@ -135,8 +161,16 @@ test('widestEms: 가장 넓은 글의 폭(em)을 어림한다', () => {
   expect(widestEms(['Kontrip'])).toBeGreaterThanOrEqual(3.26);
 });
 
-test('nameBesideHeadline: 표제가 제목과 다를 때만 제목을 돌려준다', () => {
-  expect(nameBesideHeadline({ title: '떡집 대목 장부', headline: '명절 주문을\n한 장부로' })).toBe('떡집 대목 장부');
-  expect(nameBesideHeadline({ title: '떡집 대목 장부', headline: '떡집\n대목장부 ' })).toBeNull();
-  expect(nameBesideHeadline({ title: '떡집 대목 장부' })).toBeNull();
+test('nameBesideTitleEn: 영문 이름이 제목과 다를 때만 제목을 돌려준다', () => {
+  expect(nameBesideTitleEn({ title: '부팅', titleEn: 'Booting' })).toBe('부팅');
+  expect(nameBesideTitleEn({ title: 'Kontrip', titleEn: 'KON trip ' })).toBeNull();
+  expect(nameBesideTitleEn({ title: '부팅' })).toBeNull();
+});
+
+test('ogSubtitle: 표제를 한 줄로, 비면 제목, 큰 글자와 같으면 없음', () => {
+  expect(ogSubtitle({ title: '부팅', titleEn: 'Booting', headline: '3초씩 나누고\n하루 종일 같이' })).toBe('3초씩 나누고 하루 종일 같이');
+  expect(ogSubtitle({ title: '부팅', headline: '3초씩 나누고' })).toBe('3초씩 나누고');
+  expect(ogSubtitle({ title: '부팅', titleEn: 'Booting' })).toBe('부팅');
+  expect(ogSubtitle({ title: 'Kontrip', titleEn: 'kontrip' })).toBeNull();
+  expect(ogSubtitle({ title: '부팅' })).toBeNull();
 });

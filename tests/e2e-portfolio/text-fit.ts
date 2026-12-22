@@ -20,8 +20,9 @@ export async function expectTextFits(page: Page, { long = false } = {}) {
         return { el, left: slot.left, right: slot.right };
       });
     if (text) {
-      // 코드에 정해진 글(항목 이름, 바로 가기, 목록 단추, 직군, 공개 예정)은 바꾸지 않는다
-      const fixed = '.portfolio__intro, .plate, dt, nav a, a[href="/portfolio/"], a[href="/about/"], [aria-hidden="true"]';
+      // 코드에 정해진 글(항목 이름, 바로 가기, 목록 단추, 직군, 공개 예정)은 바꾸지 않는다.
+      // 표제(h1 바로 아래)는 빌드 때 글 길이로 크기를 정해 여기서 바꾸면 뜻이 없다. 긴 표제는 web-full 예시로 본다.
+      const fixed = 'h1 + p, .portfolio__intro, .plate, dt, nav a, a[href="/portfolio/"], a[href="/about/"], [aria-hidden="true"]';
       for (const { el } of items) if (!el.closest(fixed)) el.textContent = text;
     }
     const outside = items.flatMap(({ el, left, right }) => {

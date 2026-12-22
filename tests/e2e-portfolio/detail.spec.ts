@@ -36,7 +36,7 @@ test('순서: 비운 구간은 제목도 없고, 모바일앱형에는 화면 �
   await expect(page.getByRole('heading', { name: '화면 모음' })).toHaveCount(0);
 });
 
-test('정보: 이름(표제가 제목과 다를 때만), 역할, 기간, 기술, 링크', async ({ page }) => {
+test('정보: 이름(영문 이름이 제목과 다를 때만), 역할, 기간, 기술, 링크', async ({ page }) => {
   await open(page, 'web-full');
   const spec = page.locator('main dl');
   await expect(spec.locator('dt')).toHaveText(['이름', '역할', '기간', '기술', '링크']);
@@ -53,6 +53,9 @@ test('정보: 이름(표제가 제목과 다를 때만), 역할, 기간, 기술,
   await open(page, 'web-min');
   await expect(spec.locator('dt')).toHaveText(['역할', '기간', '기술']);
   await expect(spec.locator('dd').nth(1)).toHaveText('2026.01.02 ~ 진행 중');
+
+  await open(page, 'mobile-min');
+  await expect(spec.locator('dd').nth(0)).toHaveText('예시 모바일앱 최소');
 });
 
 test('위쪽: 틀에 맞는 기기와 캡션이 보인다', async ({ page }) => {
@@ -146,6 +149,8 @@ test('구조도: 목업보다 먼저 나오고, 좁은 화면에서는 상자 �
   const approach = section(page, 'approach');
   const box = approach.getByRole('region', { name: /구조도/ });
   expect((await boxOf(box)).width).toBeCloseTo(880, 0);
+  // 밀 것이 없으면 상자는 탭 순서에 들지 않는다. 안의 링크만 든다.
+  await expect(box).not.toHaveAttribute('tabindex');
   expect((await boxOf(box)).y).toBeLessThan((await boxOf(approach.locator('[data-shot]'))).y);
 
   await page.setViewportSize({ width: 375, height: 800 });
@@ -155,6 +160,7 @@ test('구조도: 목업보다 먼저 나오고, 좁은 화면에서는 상자 �
   const link = box.getByRole('link');
   await expect(link).toHaveAttribute('href', '/apple-touch-icon.png');
 
+  await expect(box).toHaveAttribute('tabindex', '0');
   await box.focus();
   await expect(box).toBeFocused();
   // 초점이 옮겨진 바로 그 순간의 키는 브라우저가 흘릴 수 있어 밀릴 때까지 누른다
@@ -170,23 +176,60 @@ test('구조도: 목업보다 먼저 나오고, 좁은 화면에서는 상자 �
   await expect(page).toHaveURL(/\/apple-touch-icon\.png$/);
 });
 
+test('맨 위: 영문 이름(없으면 제목)이 유일한 h1이고 표제는 바로 아래, 비면 줄이 없다', async ({ page }) => {
+  for (const [slug, name, headline] of [
+    ['web-full', 'ExampleLongWebAppName', '예시 큰 표제 예시로만든아주긴표제열네글자 셋째 줄 넷째 줄'],
+    ['web-min', '예시 웹앱 최소', null],
+    ['mobile-full', 'Example', '예시 표제를 한 줄로 아주 길게 써서 넓은 화면에서도 두 줄로 나뉘는지 보는 글'],
+    ['mobile-min', 'Example Mobile App', null],
+  ] as const) {
+    await open(page, slug);
+    await expect(page.locator('main h1')).toHaveText(name);
+    // locator는 개발 서버 도구 막대(shadow DOM)의 h1까지 센다
+    expect(await page.evaluate(() => document.querySelectorAll('h1').length)).toBe(1);
+    const below = page.locator('main h1 + p');
+    if (headline) {
+      await expect(below).toHaveText(headline);
+      const color = await page.locator('main h1').evaluate((el) => getComputedStyle(el).color);
+      await expect(below).toHaveCSS('color', color);
+    } else await expect(below).toHaveCount(0);
+  }
+});
+
 for (const width of [1280, 768, 375]) {
-  test(`표제: ${width}px에서 화면 안에 들어오고 페이지가 넘치지 않는다`, async ({ page }) => {
+  test(`글자 크기: ${width}px에서 앱 이름 > 표제 > 요약문`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    // *-full은 줄바꿈이 있는 표제(줄 수), *-min은 줄바꿈이 없는 표제(단어 수)다.
-    for (const [slug, count, rows] of [
-      ['web-full', 4, 4],
-      ['web-min', 3, width > 760 ? 1 : 3],
-      ['mobile-full', 2, 2],
-      ['mobile-min', 3, width > 760 ? 1 : 3],
+    for (const slug of ['web-full', 'web-min', 'mobile-full', 'mobile-min']) {
+      await open(page, slug);
+      const sizes = await page
+        .locator('main :is(h1, h1 + p, .deck)')
+        .evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+      expect(sizes, slug).toHaveLength(slug.endsWith('full') ? 3 : 2);
+      // 눈에 띄게 차이 나야 한다
+      for (let i = 1; i < sizes.length; i++) expect(sizes[i - 1] / sizes[i], `${slug} ${sizes}`).toBeGreaterThan(1.1);
+    }
+  });
+
+  test(`이름과 표제: ${width}px에서 화면 안에 들어오고 페이지가 넘치지 않는다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    // 줄바꿈을 넣은 표제는 줄마다, 한 줄인 이름은 단어마다 한 조각이다.
+    const words = width > 760 ? 1 : 3;
+    for (const [slug, selector, count, rows] of [
+      ['web-full', 'h1', 1, 1],
+      ['web-full', 'h1 + p', 4, 4],
+      ['web-min', 'h1', 3, words],
+      ['mobile-full', 'h1', 1, 1],
+      ['mobile-full', 'h1 + p', 14, width > 760 ? 2 : 4],
+      ['mobile-min', 'h1', 3, words],
     ] as const) {
+      const at = `${slug} ${selector}`;
       await open(page, slug);
       await page.evaluate(() => document.fonts.ready);
       await expectTextFits(page);
-      const lines = page.locator('main h1 span');
-      await expect(lines).toHaveCount(count);
+      const lines = page.locator(`main :is(${selector}) span`);
+      await expect(lines, at).toHaveCount(count);
       const tops = await lines.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
-      expect(new Set(tops).size, slug).toBe(rows);
+      expect(new Set(tops).size, at).toBe(rows);
       // 글자 자체의 자리를 잰다. 줄이나 단어가 중간에서 꺾이면 사각형이 둘이 된다.
       const rects = await lines.evaluateAll((els) =>
         els.map((el) => {
@@ -201,9 +244,9 @@ for (const width of [1280, 768, 375]) {
           ? (await boxOf(page.locator('[data-hero] [data-device="phone"]').first())).x
           : width;
       for (const line of rects) {
-        expect(line).toHaveLength(1);
-        expect(line[0].left).toBeGreaterThanOrEqual(0);
-        expect(line[0].right).toBeLessThanOrEqual(limit);
+        expect(line, at).toHaveLength(1);
+        expect(line[0].left, at).toBeGreaterThanOrEqual(0);
+        expect(line[0].right, at).toBeLessThanOrEqual(limit);
       }
     }
   });
@@ -403,6 +446,8 @@ test('자바스크립트가 없으면 정지 화면만 보인다', async ({ brow
   await open(page, 'web-full');
   await expect(section(page, 'problem').locator('video')).toHaveAttribute('poster', '/apple-touch-icon.png');
   await expect(section(page, 'problem').locator('button')).toBeHidden();
+  // 밀 수 있는지 잴 수 없으므로 구조도 상자는 늘 탭 순서에 든다
+  await expect(section(page, 'approach').getByRole('region', { name: /구조도/ })).toHaveAttribute('tabindex', '0');
   await context.close();
 });
 

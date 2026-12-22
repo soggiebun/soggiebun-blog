@@ -165,6 +165,7 @@ test('편집기가 남긴 null, \'\', {}는 없음으로 본다', () => {
     ...full(),
     order: null,
     endDate: '',
+    titleEn: '',
     headline: '   ',
     heroCaption: null,
     objectImage: '',
@@ -178,6 +179,7 @@ test('편집기가 남긴 null, \'\', {}는 없음으로 본다', () => {
   });
   expect(d.order).toBeUndefined();
   expect(d.endDate).toBeUndefined();
+  expect(d.titleEn).toBeUndefined();
   expect(d.headline).toBeUndefined();
   expect(d.heroCaption).toBeUndefined();
   expect(d.objectImage).toBeUndefined();
@@ -188,6 +190,11 @@ test('편집기가 남긴 null, \'\', {}는 없음으로 본다', () => {
   expect(d.goals).toEqual({});
   expect(d.choice1).toEqual({});
   expect(d.choice2).toEqual({});
+});
+
+test('영문 이름은 선택이고 있으면 그대로 둔다', () => {
+  expect(data({ ...full(), titleEn: 'Booting' }).titleEn).toBe('Booting');
+  expect(data(full()).titleEn).toBeUndefined();
 });
 
 test('대표색', () => {
