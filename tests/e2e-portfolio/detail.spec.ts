@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { expectTextFits } from './text-fit';
 
 const CLIP = fileURLToPath(new URL('../fixtures/clip.webm', import.meta.url));
 const VIDEO = '**/images/portfolio/fixture.mp4';
@@ -7,14 +8,6 @@ const VIDEO = '**/images/portfolio/fixture.mp4';
 const open = (page: Page, slug: string) => page.goto(`/portfolio/${slug}/`);
 const section = (page: Page, key: string) => page.locator(`[data-section="${key}"]`);
 const boxOf = async (l: Locator) => (await l.boundingBox())!;
-
-async function expectNoOverflow(page: Page) {
-  const [scroll, client] = await page.evaluate(() => [
-    document.documentElement.scrollWidth,
-    document.documentElement.clientWidth,
-  ]);
-  expect(scroll).toBeLessThanOrEqual(client);
-}
 
 test('순서: 구간 제목이 정해진 순서로 나온다', async ({ page }) => {
   await open(page, 'web-full');
@@ -157,7 +150,7 @@ test('구조도: 목업보다 먼저 나오고, 좁은 화면에서는 상자 �
 
   await page.setViewportSize({ width: 375, height: 800 });
   await expect(box.locator('img')).toHaveCSS('width', '640px');
-  await expectNoOverflow(page);
+  await expectTextFits(page);
   await expect(box.locator('img')).toHaveAttribute('loading', 'lazy');
   const link = box.getByRole('link');
   await expect(link).toHaveAttribute('href', '/apple-touch-icon.png');
@@ -189,7 +182,7 @@ for (const width of [1280, 768, 375]) {
     ] as const) {
       await open(page, slug);
       await page.evaluate(() => document.fonts.ready);
-      await expectNoOverflow(page);
+      await expectTextFits(page);
       const lines = page.locator('main h1 span');
       await expect(lines).toHaveCount(count);
       const tops = await lines.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
@@ -214,6 +207,16 @@ for (const width of [1280, 768, 375]) {
       }
     }
   });
+}
+
+for (const slug of ['web-full', 'mobile-full']) {
+  for (const width of [1280, 768, 375]) {
+    test(`긴 글: ${slug} ${width}px에서 끊을 곳 없는 글도 자기 자리 안에 있다`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, slug);
+      await expectTextFits(page, { long: true });
+    });
+  }
 }
 
 test.describe('영상', () => {
@@ -292,6 +295,83 @@ test.describe('영상', () => {
     await button(page).click();
     await expect.poll(() => playing(page)).toBe(true);
     await expect(button(page)).toHaveAccessibleName('영상 멈춤');
+  });
+
+  test('대체 글은 한 번만 읽히고 단추와 이어진다', async ({ page }) => {
+    await serve(page);
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      await page.emulateMedia({ reducedMotion });
+      await open(page, 'web-full');
+      await expect(section(page, 'problem').getByRole('img', { name: '예시 과제 화면', exact: true })).toHaveCount(1);
+      await expect(video(page)).toHaveAttribute('aria-hidden', 'true');
+      await expect(video(page)).not.toHaveAttribute('aria-label');
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(button(page)).toHaveAccessibleDescription('예시 과제 화면');
+    await expect(section(page, 'choice1').getByRole('button')).toHaveAccessibleDescription('예시 선택 1 화면');
+  });
+
+  test('브라우저가 재생을 거절하면 "영상 재생"이 남고, 누르면 재생한다', async ({ page }) => {
+    await serve(page);
+    const errors: Error[] = [];
+    page.on('pageerror', (e) => errors.push(e));
+    await page.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      const w = window as unknown as { refused: number; allowed: boolean };
+      w.refused = 0;
+      HTMLMediaElement.prototype.play = function () {
+        if (w.allowed) return play.call(this);
+        w.refused++;
+        return Promise.reject(new DOMException('막힘', 'NotAllowedError'));
+      };
+    });
+    await open(page, 'web-full');
+    await video(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { refused: number }).refused)).toBeGreaterThan(0);
+    await expect(button(page)).toHaveAccessibleName('영상 재생');
+    expect(await paused(page)).toBe(true);
+
+    await page.evaluate(() => Object.assign(window, { allowed: true }));
+    await button(page).click();
+    await expect.poll(() => playing(page)).toBe(true);
+    await expect(button(page)).toHaveAccessibleName('영상 멈춤');
+    expect(errors).toEqual([]);
+  });
+
+  test('영상 두 개는 따로 움직인다', async ({ page }) => {
+    await serve(page);
+    // 두 영상이 함께 보이게 화면을 아주 길게 한다
+    await page.setViewportSize({ width: 375, height: 6000 });
+    await open(page, 'web-full');
+    const other = section(page, 'choice1');
+    const otherPlaying = () => other.locator('video').evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0);
+    await expect.poll(() => playing(page)).toBe(true);
+    await expect.poll(otherPlaying).toBe(true);
+
+    await button(page).click();
+    await expect(button(page)).toHaveAccessibleName('영상 재생');
+    expect(await paused(page)).toBe(true);
+    expect(await otherPlaying()).toBe(true);
+    await expect(other.getByRole('button')).toHaveAccessibleName('영상 멈춤');
+  });
+
+  test('직접 멈춘 영상은 움직임 줄이기를 켰다 꺼도 멈춘 채다', async ({ page }) => {
+    await serve(page);
+    await open(page, 'web-full');
+    await video(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => playing(page)).toBe(true);
+    await button(page).click();
+    await expect(button(page)).toHaveAccessibleName('영상 재생');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(section(page, 'problem').locator('button')).toBeHidden();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(button(page)).toHaveAccessibleName('영상 재생');
+    await page.waitForTimeout(400);
+    expect(await paused(page)).toBe(true);
+
+    await button(page).click();
+    await expect.poll(() => playing(page)).toBe(true);
   });
 
   test('움직임 줄이기에서는 받지 않고 단추도 없다', async ({ page }) => {

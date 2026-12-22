@@ -37,7 +37,7 @@ const layout = shotLayout(project.kind, name);
     {paragraphs(section.body ?? '').map((p) => <p><Lines text={p} /></p>)}
   </div>
   {section.diagram && <Diagram diagram={section.diagram} />}
-  {section.media && layout && <Shot media={section.media} layout={layout} />}
+  {section.media && layout && <Shot media={section.media} layout={layout} name={name} />}
 </section>
 
 <style>

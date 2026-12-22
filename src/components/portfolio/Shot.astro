@@ -6,9 +6,12 @@ import type { ShotLayout } from '../../lib/projects';
 export interface Props {
   media: Media;
   layout: ShotLayout;
+  /** 한 페이지에서 겹치지 않는 이름. 영상 단추와 대체 글을 잇는 id에 쓴다. */
+  name: string;
 }
 
-const { media, layout } = Astro.props;
+const { media, layout, name } = Astro.props;
+const altId = `${name}-video-alt`;
 const style = `--r:${layout.ratio};--rm:${layout.mobileRatio ?? layout.ratio}`;
 ---
 
@@ -17,8 +20,10 @@ const style = `--r:${layout.ratio};--rm:${layout.mobileRatio ?? layout.ratio}`;
     {
       media.video ? (
         <>
-          <video data-src={media.video} poster={media.image} aria-label={media.alt} muted loop playsinline preload="none" />
-          <button type="button" class="play" aria-label="영상 재생" hidden>
+          {/* 정지 화면이든 영상이든 이 대체 글 하나만 읽힌다. */}
+          <span class="alt" id={altId} role="img" aria-label={media.alt} />
+          <video data-src={media.video} poster={media.image} aria-hidden="true" muted loop playsinline preload="none" />
+          <button type="button" class="play" aria-label="영상 재생" aria-describedby={altId} hidden>
             <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M3 2h4v12H3zM9 2h4v12H9z" />
             </svg>
@@ -61,6 +66,13 @@ const style = `--r:${layout.ratio};--rm:${layout.mobileRatio ?? layout.ratio}`;
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  .alt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   figcaption {
     margin-top: 12px;

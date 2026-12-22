@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { PROFILE } from '../../src/content/about';
+import { expectTextFits } from './text-fit';
 
 // 순서 칸(1, 2) 다음에 순서가 없는 것들이 slug순으로 온다.
 const SLUGS = ['web-full', 'mobile-full', 'mobile-min', 'upcoming', 'web-min'];
@@ -161,11 +162,10 @@ test('움직임 줄이기에서는 hover로 화면이 커지지 않는다', asyn
 for (const width of [1280, 1000, 768, 375]) {
   test(`${width}px에서 옆으로 넘치지 않고 지면에 빈칸이 없다`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    const [scroll, client] = await page.evaluate(() => [
-      document.documentElement.scrollWidth,
-      document.documentElement.clientWidth,
-    ]);
-    expect(scroll).toBeLessThanOrEqual(client);
+    await expectTextFits(page);
+    for (const slug of SLUGS) await expectFilled(spread(page, slug));
+    // 끊을 곳 없는 긴 글이 들어와도 같다
+    await expectTextFits(page, { long: true });
     for (const slug of SLUGS) await expectFilled(spread(page, slug));
   });
 }

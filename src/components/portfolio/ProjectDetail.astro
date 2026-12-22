@@ -59,7 +59,8 @@ const style = [
     --gut: max(40px, calc((100cqw - 1240px) / 2 + 40px));
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
     word-break: keep-all;
-    overflow-wrap: break-word;
+    /* 끊을 곳 없는 긴 주소도 칸 안에서 나눈다. break-word는 grid·flex 칸을 넓혀 버린다. */
+    overflow-wrap: anywhere;
   }
   .detail + :global(.site-footer) {
     margin-top: 0;
