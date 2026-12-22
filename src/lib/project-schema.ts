@@ -16,7 +16,6 @@ export type ProjectData = {
   platform?: string;
   headline?: string; // 표제. 영문 이름 바로 아래
   summary?: string; // 한 줄 설명
-  deck?: string; // 요약문
   outcome?: string; // 결과 한 줄
   role?: string;
   startDate?: Date;
@@ -82,7 +81,6 @@ function fields(lenient: boolean) {
     platform: text,
     headline: text,
     summary: text,
-    deck: text,
     outcome: text,
     role: text,
     startDate: optional(z.coerce.date()),

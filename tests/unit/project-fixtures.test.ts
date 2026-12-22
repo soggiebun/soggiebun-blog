@@ -46,8 +46,8 @@ const required = [
 
 test.each([
   ['web-min', [...required, ...shot('screens.web1'), ...shot('approach.diagram')]],
-  ['mobile-min', [...required, 'titleEn', 'deck', 'kind', ...shot('screens.phone1'), ...shot('approach.media')]],
-])('%s는 필수 칸만 있다(mobile-min은 영문 이름과 요약문도)', (name, expected) => {
+  ['mobile-min', [...required, 'titleEn', 'kind', ...shot('screens.phone1'), ...shot('approach.media')]],
+])('%s는 필수 칸만 있다(mobile-min은 영문 이름도)', (name, expected) => {
   expect(data(name).status).toBe('published');
   expect(paths(raw(name)).sort()).toEqual(expected.sort());
 });
@@ -55,7 +55,6 @@ test.each([
 const media = (p: string, video = false) => [...shot(p), `${p}.caption`, ...(video ? [`${p}.video`] : [])];
 const common = [
   ...required.filter((p) => !p.startsWith('problem.media')),
-  'deck',
   'order',
   'kind',
   'titleEn',
