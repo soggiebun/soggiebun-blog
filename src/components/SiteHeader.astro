@@ -3,10 +3,11 @@ import { SITE } from '../site.config';
 import { TOPICS } from '../lib/topics';
 import { countByTopic } from '../lib/posts';
 import { getPosts } from '../lib/content';
-import { topicPath, postsPath, seriesIndexPath, aboutPath } from '../lib/urls';
+import { getProjects } from '../lib/projects-content';
+import { topicPath, postsPath, seriesIndexPath, portfolioPath, aboutPath } from '../lib/urls';
 
 export interface Props {
-  activeNav?: 'posts' | 'series' | 'about';
+  activeNav?: 'posts' | 'series' | 'portfolio' | 'about';
   logoTag: 'h1' | 'p';
 }
 
@@ -17,8 +18,9 @@ const Logo = logoTag;
 const nav = [
   { key: 'posts', label: '글', href: postsPath() },
   { key: 'series', label: '시리즈', href: seriesIndexPath() },
+  ...((await getProjects()).length > 0 ? [{ key: 'portfolio', label: '포트폴리오', href: portfolioPath() }] : []),
   { key: 'about', label: '소개', href: aboutPath() },
-] as const;
+];
 ---
 
 <header class="site-header">

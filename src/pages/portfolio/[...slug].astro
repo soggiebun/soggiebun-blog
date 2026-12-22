@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectList from '../../components/portfolio/ProjectList.astro';
+import { PROFILE } from '../../content/about';
+import { getProjects } from '../../lib/projects-content';
+import { portfolioPath } from '../../lib/urls';
+
+/** 목록(slug 없음)과 상세. 공개된 프로젝트가 없으면 아무 페이지도 만들지 않는다. */
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  if (projects.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { project: null } },
+    ...projects.filter((p) => p.status !== 'upcoming').map((project) => ({ params: { slug: project.slug }, props: { project } })),
+  ];
+}
+
+const { project } = Astro.props;
+---
+
+{
+  project ? (
+    <BaseLayout title={project.title} description={project.summary} activeNav="portfolio">
+      <main class="detail">
+        <h1>{project.title}</h1>
+        <p>
+          <a href={portfolioPath()}>포트폴리오 목록</a>
+        </p>
+      </main>
+    </BaseLayout>
+  ) : (
+    <BaseLayout
+      title="포트폴리오"
+      description={`${PROFILE.job} soggiebun이 만든 프로젝트 모음. 맡은 역할과 결과를 소개해요.`}
+      activeNav="portfolio"
+    >
+      <ProjectList projects={await getProjects()} />
+    </BaseLayout>
+  )
+}
+
+<style>
+  .detail {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 30px 40px 0;
+  }
+  .detail h1 {
+    margin: 0 0 16px;
+    font-family: var(--serif);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  @media (max-width: 640px) {
+    .detail {
+      padding: 24px 16px 0;
+    }
+  }
+</style>

@@ -1,0 +1,171 @@
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import { PROFILE } from '../../src/content/about';
+
+// 순서 칸(1, 2) 다음에 순서가 없는 것들이 slug순으로 온다.
+const SLUGS = ['web-full', 'mobile-full', 'mobile-min', 'upcoming', 'web-min'];
+const TITLES = ['예시 웹앱 전체', '예시 모바일앱 전체', '예시 모바일앱 최소', '예시 공개 예정', '예시 웹앱 최소'];
+
+const spread = (page: Page, slug: string) => page.locator(`[data-project="${slug}"]`);
+const boxOf = async (l: Locator) => (await l.boundingBox())!;
+
+/** 지면이 빈틈없이 채워졌는지: 칸 넓이의 합이 지면(위아래 1px 선 제외)과 같고, 서로 겹치지 않는다. */
+async function expectFilled(article: Locator) {
+  const { inner, cells } = await article.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      inner: { x: r.x, width: r.width, height: el.clientHeight },
+      cells: [...el.querySelectorAll('[data-cell]')].map((c) => {
+        const b = c.getBoundingClientRect();
+        return { x: b.x, y: b.y, width: b.width, height: b.height };
+      }),
+    };
+  });
+  const area = cells.reduce((sum, c) => sum + c.width * c.height, 0);
+  expect(Math.abs(area / (inner.width * inner.height) - 1)).toBeLessThan(0.005);
+  cells.forEach((a, i) =>
+    cells.slice(i + 1).forEach((b) => {
+      const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+      const h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+      expect(Math.min(w, h)).toBeLessThan(1);
+    }),
+  );
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/portfolio/');
+});
+
+test('메뉴는 글, 시리즈, 포트폴리오, 소개 순서이고 포트폴리오가 현재 위치다', async ({ page }) => {
+  const links = page.locator('.site-header__menu a:not(.site-header__cta)');
+  await expect(links).toHaveText(['글', '시리즈', '포트폴리오', '소개']);
+  await expect(page.locator('header [aria-current="page"]')).toHaveText('포트폴리오');
+  await expect(page.locator('header [aria-current="page"]')).toHaveAttribute('href', '/portfolio/');
+});
+
+test('제목은 soggiebun 하나이고 직군이 보인다', async ({ page }) => {
+  await expect(page).toHaveTitle('포트폴리오 | soggiebun');
+  expect(await page.evaluate(() => [...document.querySelectorAll('h1')].map((h) => h.textContent))).toEqual(['soggiebun']);
+  await expect(page.locator('main').getByText(PROFILE.job, { exact: true })).toBeVisible();
+});
+
+test('지면이 순서대로 놓이고 번호가 No.1부터 이어진다', async ({ page }) => {
+  const articles = page.locator('[data-project]');
+  expect(await articles.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.project))).toEqual(SLUGS);
+  await expect(articles.locator('h2')).toHaveText(TITLES);
+  await expect(articles.locator('[data-fact="kind"]')).toHaveText([
+    'No.1, 예시 웹',
+    'No.2, 예시 iOS · Android',
+    'No.3, 예시 iOS · Android',
+    'No.4',
+    'No.5, 예시 웹',
+  ]);
+});
+
+test('역할, 연도, 결과가 보이고 공개 예정에는 빈 줄이 없다', async ({ page }) => {
+  const facts = spread(page, 'web-full').locator('dl > div');
+  await expect(facts.locator('dt')).toHaveText(['역할', '연도', '결과']);
+  await expect(facts.locator('dd')).toHaveText(['예시 역할', '2025–2026', '예시 결과 한 줄']);
+  await expect(spread(page, 'web-min').locator('dd').nth(1)).toHaveText('2026–');
+  await expect(spread(page, 'upcoming').locator('dl')).toHaveCount(0);
+});
+
+test('지면마다 링크는 제목 하나이고, 지면 어디를 눌러도 상세로 간다', async ({ page }) => {
+  for (const slug of SLUGS.filter((s) => s !== 'upcoming')) {
+    const link = spread(page, slug).locator('a');
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute('href', `/portfolio/${slug}/`);
+  }
+  // 왼쪽 위의 큰 화면을 누른다
+  await spread(page, 'web-full').click({ position: { x: 60, y: 60 } });
+  await expect(page).toHaveURL(/\/portfolio\/web-full\/$/);
+  await expect(page.locator('main h1')).toHaveText('예시 웹앱 전체');
+  await page.locator('main a[href="/portfolio/"]').click();
+  await expect(page).toHaveURL(/\/portfolio\/$/);
+});
+
+test('공개 예정은 링크 없이 "공개 예정"이 보이고 상세 주소가 없다', async ({ page, request }) => {
+  const upcoming = spread(page, 'upcoming');
+  await expect(upcoming.getByText('공개 예정', { exact: true })).toBeVisible();
+  await expect(upcoming.locator('a')).toHaveCount(0);
+  await expect(upcoming.locator('[data-device]')).toHaveCount(0);
+  expect((await request.get('/portfolio/upcoming/')).status()).toBe(404);
+});
+
+test('지면에 대표색 변수가 들어 있고 공개 예정에는 대표색이 없다', async ({ page }) => {
+  const vars = (slug: string) =>
+    spread(page, slug).evaluate((el) =>
+      ['--deep', '--pale', '--on-deep', '--title'].map((v) => (el as HTMLElement).style.getPropertyValue(v)),
+    );
+  expect(await vars('web-full')).toEqual(['#22a6aa', '#dceae8', '#121212', '#121212']);
+  for (const v of await vars('upcoming')) expect(v).toMatch(/var\(--(ink|paper)\)/);
+});
+
+test('소개와 연락 보기가 소개 페이지로 간다', async ({ page }) => {
+  const link = page.getByRole('link', { name: '소개와 연락 보기' });
+  await expect(link).toHaveAttribute('href', '/about/');
+  await link.click();
+  await expect(page).toHaveURL(/\/about\/$/);
+});
+
+test('화면이 다 있으면 기기가 모두 보인다', async ({ page }) => {
+  await expect(spread(page, 'web-full').locator('[data-device="web"]')).toHaveCount(2);
+  await expect(spread(page, 'web-full').locator('[data-device="phone"]')).toHaveCount(2);
+  await expect(spread(page, 'mobile-full').locator('[data-device="web"]')).toHaveCount(0);
+  await expect(spread(page, 'mobile-full').locator('[data-device="phone"]')).toHaveCount(3);
+});
+
+test('없는 화면의 칸은 접히고 남은 칸이 지면 폭을 채운다', async ({ page }) => {
+  const webMin = spread(page, 'web-min');
+  await expect(webMin.locator('[data-device="phone"]')).toHaveCount(0);
+  await expect(webMin.locator('[data-device="web"]')).toHaveCount(1);
+  await expect(spread(page, 'mobile-min').locator('[data-device="phone"]')).toHaveCount(1);
+
+  for (const slug of ['web-min', 'mobile-min']) {
+    const cells = spread(page, slug).locator('[data-cell]');
+    await expect(cells).toHaveCount(2);
+    const sum = (await boxOf(cells.nth(0))).width + (await boxOf(cells.nth(1))).width;
+    expect(Math.abs(sum - (await boxOf(spread(page, slug))).width)).toBeLessThan(1);
+  }
+});
+
+test('키보드 초점이 지면 전체에 보인다', async ({ page }) => {
+  const link = spread(page, 'web-full').locator('a');
+  await page.locator('.site-header__cta').focus();
+  await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  const outline = await link.evaluate((a) => {
+    const s = getComputedStyle(a, '::after');
+    return { style: s.outlineStyle, width: parseFloat(s.outlineWidth), box: parseFloat(s.width) };
+  });
+  expect(outline.style).toBe('solid');
+  expect(outline.width).toBeGreaterThanOrEqual(2);
+  expect(Math.abs(outline.box - (await boxOf(spread(page, 'web-full'))).width)).toBeLessThan(1);
+});
+
+test('움직임 줄이기에서는 hover로 화면이 커지지 않는다', async ({ page }) => {
+  const scale = async () => {
+    await spread(page, 'web-full').hover({ position: { x: 60, y: 60 } });
+    return spread(page, 'web-full')
+      .locator('[data-cut]')
+      .evaluate((el) => {
+        el.getAnimations().forEach((a) => a.finish());
+        return new DOMMatrix(getComputedStyle(el).transform).a;
+      });
+  };
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await scale()).toBe(1);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(scale).toBeGreaterThan(1);
+});
+
+for (const width of [1280, 1000, 768, 375]) {
+  test(`${width}px에서 옆으로 넘치지 않고 지면에 빈칸이 없다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const [scroll, client] = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.clientWidth,
+    ]);
+    expect(scroll).toBeLessThanOrEqual(client);
+    for (const slug of SLUGS) await expectFilled(spread(page, slug));
+  });
+}
