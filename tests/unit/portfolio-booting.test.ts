@@ -21,6 +21,13 @@ const withoutParens = (text: string): string => {
   return next === text ? text : withoutParens(next);
 };
 
+/** 손실 WebP의 폭과 높이. 머리의 26바이트부터 폭, 28바이트부터 높이(각 14비트)다. */
+const webpSize = (image: string): number[] => {
+  const file = readFileSync(`public${image}`);
+  expect(file.toString('latin1', 8, 16)).toBe('WEBPVP8 ');
+  return [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff];
+};
+
 test('기본 정보', () => {
   const p = data();
   expect(p).toMatchObject({ title: '부팅', titleEn: 'Booting', kind: 'mobile', order: 4 });
@@ -90,10 +97,7 @@ test.each([
   const image = `/images/portfolio/booting/screens/${key}/image.webp`;
   expect(data().screens[key]).toEqual({ image, alt });
 
-  // 손실 WebP 머리: 26바이트부터 폭, 28바이트부터 높이(각 14비트)
-  const file = readFileSync(`public${image}`);
-  expect(file.toString('latin1', 8, 16)).toBe('WEBPVP8 ');
-  expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff]).toEqual([1170, 2532]);
+  expect(webpSize(image)).toEqual([1170, 2532]);
 });
 
 test('화면 캡션에 개선 시안임을 밝히고, 그 말은 줄이 나뉘지 않는다', () => {
@@ -102,4 +106,20 @@ test('화면 캡션에 개선 시안임을 밝히고, 그 말은 줄이 나뉘�
 
 test('첫 화면에 요약문을 두지 않는다', () => {
   expect(source()).not.toMatch(/^deck:/m);
+});
+
+test.each([
+  ['problem', 1280, 1600, "가족과 함께 책을 읽는 '교환독서' 챌린지", '담요 위에 책, 머그컵과 함께 놓인 휴대폰에 챌린지 화면이 보인다'],
+  ['choice1', 1280, 960, '인터넷이 연결되면 올라갈 기록', '휴대폰 화면을 가까이서 본 모습. 올리기를 기다리고 있다는 안내가 보인다'],
+  ['choice2', 1920, 1080, '한 사람이 기록하면 다른 가족에게도 소식이 간다', '서로 기대어 선 휴대폰 세 대. 가운데에 가족 채팅이 보인다'],
+  ['result', 1920, 1080, '엄마의 쪽지에 영상으로 답한 가족 채팅', '가족 채팅이 보이는 휴대폰이 서 있고 바닥에 화면이 비친다'],
+] as const)('%s 목업', (key, width, height, caption, alt) => {
+  const image = `/images/portfolio/booting/${key}/media/image.webp`;
+  expect(data()[key].media).toEqual({ image, alt, caption: `${caption} (개선\u00a0시안)` });
+  expect(webpSize(image)).toEqual([width, height]);
+});
+
+test('다음 프로젝트 이미지', () => {
+  expect(data().objectImage).toBe('/images/portfolio/booting/objectImage.webp');
+  expect(webpSize('/images/portfolio/booting/objectImage.webp')).toEqual([1280, 1280]);
 });
