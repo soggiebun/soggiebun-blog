@@ -4,11 +4,11 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { getTopic, type TopicId } from './topics';
 import { paletteOf, type Hex } from './project-colors';
-import { nameBesideHeadline, widestEms } from './projects';
+import { widestEms } from './projects';
 
 export type OgInput =
   | { kind: 'post'; topic: TopicId; coverText: string; title: string }
-  | { kind: 'project'; color: Hex; lines: string[]; title: string; label: string }
+  | { kind: 'project'; color: Hex; name: string; sub: string | null; label: string }
   | { kind: 'default' };
 
 const WIDTH = 1200;
@@ -53,7 +53,7 @@ type Card = {
   title: string | null; // null이면 아래 선만 남긴다
 };
 
-/** 글과 프로젝트가 함께 쓰는 배치: 위 글자, 가운데 큰 표제, 선 아래 제목. */
+/** 글과 프로젝트가 함께 쓰는 배치: 위 글자, 가운데 큰 글자, 선 아래 작은 글자. */
 function cardTree(card: Card): El {
   return el(
     'div',
@@ -109,23 +109,15 @@ function postCard(input: Extract<OgInput, { kind: 'post' }>): Card {
   return { bg: t.coverBg, fg: t.coverFg, label: t.label, lines: coverLines(input.coverText), fontSize: 96, title: input.title };
 }
 
-/** 프로젝트 표제의 글자 크기: 가장 긴 줄은 폭(1072)에, 모든 줄은 표제 자리 높이(300)에 들어간다. */
-export function projectFontSize(lines: string[]): number {
+/** 앱 이름의 글자 크기: 한 줄이 폭(1072)에 들어간다. */
+export function projectFontSize(name: string): number {
   // widestEms는 자간 -0.04em을 뺀 값이라, 자간이 없는 여기서는 글자 수만큼 다시 더한다.
-  const widest = Math.max(...lines.map((line) => widestEms([line]) + 0.04 * [...line].length));
-  return Math.floor(Math.min(96, (WIDTH - 2 * 64) / widest, 300 / (lines.length * 1.1)));
+  return Math.floor(Math.min(96, (WIDTH - 2 * 64) / (widestEms([name]) + 0.04 * [...name].length)));
 }
 
-function projectCard({ color, lines, title, label }: Extract<OgInput, { kind: 'project' }>): Card {
+function projectCard({ color, name, sub, label }: Extract<OgInput, { kind: 'project' }>): Card {
   const { deep, onDeep } = paletteOf(color);
-  return {
-    bg: deep,
-    fg: onDeep,
-    label,
-    lines,
-    fontSize: projectFontSize(lines),
-    title: nameBesideHeadline({ title, headline: lines.join('\n') }),
-  };
+  return { bg: deep, fg: onDeep, label, lines: [name], fontSize: projectFontSize(name), title: sub };
 }
 
 function defaultTree(): El {

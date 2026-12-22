@@ -1,9 +1,17 @@
 ---
-// 상세 위쪽. 웹앱형은 대표색 면 위에 표제, 모바일앱형은 미색 위 표제와 오른쪽 대표색 면.
+// 상세 위쪽. 크기는 앱 이름 > 표제 > 요약문.
+// 웹앱형은 대표색 면 위에 글, 모바일앱형은 미색 위 글과 오른쪽 대표색 면.
 import DeviceFrame from './DeviceFrame.astro';
 import Lines from './Lines.astro';
 import { formatDate } from '../../lib/format';
-import { headlineLines, nameBesideHeadline, paragraphs, widestEms, type Project } from '../../lib/projects';
+import {
+  displayName,
+  fitText,
+  headlineLines,
+  nameBesideTitleEn,
+  paragraphs,
+  type Project,
+} from '../../lib/projects';
 import { portfolioPath } from '../../lib/urls';
 
 export interface Props {
@@ -14,15 +22,19 @@ const { project } = Astro.props;
 const { screens, startDate, endDate } = project;
 const mobile = project.kind === 'mobile';
 
+const name = fitText([displayName(project)]);
 const lines = headlineLines(project);
-// 줄바꿈을 넣은 표제는 그 줄을 늘 지킨다. 넣지 않았으면 넓은 화면에서는 한 줄, 좁은 화면에서는 띄어쓰기에서만 나뉜다.
-const multiline = lines.length > 1;
-const parts = multiline ? lines : lines[0].split(/\s+/);
-const style = `--ems:${widestEms(parts).toFixed(2)};--wide-ems:${widestEms(lines).toFixed(2)}`;
+const headline = lines.length > 0 ? fitText(lines) : null;
+const style = [
+  `--name-ems:${name.ems.toFixed(2)};--name-wide-ems:${name.wideEms.toFixed(2)}`,
+  headline && `--head-ems:${headline.ems.toFixed(2)};--head-wide-ems:${headline.wideEms.toFixed(2)}`,
+]
+  .filter(Boolean)
+  .join(';');
 
 const period = startDate && `${formatDate(startDate)} ~ ${endDate ? formatDate(endDate) : '진행 중'}`;
 const spec = [
-  { label: '이름', text: nameBesideHeadline(project) },
+  { label: '이름', text: nameBesideTitleEn(project) },
   { label: '역할', text: project.role },
   { label: '기간', text: period },
   { label: '기술', text: project.tech.join(', ') },
@@ -34,13 +46,20 @@ const second = mobile ? screens.phone2 : screens.phone1;
 ---
 
 <div
-  class:list={['hero', mobile ? 'hero--mobile' : 'hero--web', { 'is-bare': !main, 'is-solo': !second }]}
+  class:list={['hero', mobile ? 'hero--mobile' : 'hero--web', { 'has-headline': headline, 'is-bare': !main, 'is-solo': !second }]}
   style={style}
   data-hero
 >
   <header class="top">
     <a class="back" href={portfolioPath()}>포트폴리오 목록</a>
-    <h1 class:list={[{ 'is-multiline': multiline }]}>{parts.map((part, i) => <>{i > 0 && ' '}<span>{part}</span></>)}</h1>
+    <h1 class="fit">{name.parts.map((part, i) => <>{i > 0 && ' '}<span>{part}</span></>)}</h1>
+    {
+      headline && (
+        <p class:list={['headline', 'fit', { 'is-multiline': headline.multiline }]}>
+          {headline.parts.map((part, i) => <>{i > 0 && ' '}<span>{part}</span></>)}
+        </p>
+      )
+    }
     {
       (project.deck || hasSpec) && (
         <div class="info">
@@ -116,19 +135,34 @@ const second = mobile ? screens.phone2 : screens.phone1;
     outline: 2px solid currentColor;
     outline-offset: 4px;
   }
-  /* 가장 긴 줄(--wide-ems)이 자리(--row)에 들어가도록 글자를 줄인다. */
-  h1 {
+  /* 가장 긴 줄(--*-wide-ems)이 자리(--row)에 들어가도록 글자를 줄인다. 앞 글자가 줄면 다음 글자도 따라 줄어 순서가 남는다. */
+  .hero {
+    --name-max: min(calc(var(--hero-u) * 14.6), 187px);
+    --head-max: clamp(50px, 5cqw, 72px);
+    --name: min(var(--name-max), calc(var(--row) / var(--name-wide-ems)));
+    --head: var(--name);
+  }
+  .has-headline {
+    --head: min(var(--head-max), calc(var(--head-row, var(--row)) / var(--head-wide-ems)), calc(var(--name) * 0.8));
+  }
+  .fit {
     position: relative;
     z-index: 2;
     font-family: var(--serif);
     font-weight: 800;
-    line-height: 1;
     letter-spacing: -0.04em;
-    font-size: min(calc(var(--hero-u) * 14.6), 187px, calc(var(--row) / var(--wide-ems)));
     white-space: nowrap;
   }
-  h1 span {
+  .fit span {
     white-space: nowrap;
+  }
+  h1 {
+    font-size: var(--name);
+    line-height: 1;
+  }
+  .headline {
+    font-size: var(--head);
+    line-height: 1.15;
   }
   .is-multiline span {
     display: block;
@@ -136,7 +170,7 @@ const second = mobile ? screens.phone2 : screens.phone1;
   .deck {
     display: grid;
     gap: 0.6em;
-    font-size: clamp(22px, 2.5cqw, 34px);
+    font-size: min(clamp(22px, 2.5cqw, 34px), calc(var(--head) * 0.8));
     font-weight: 800;
     line-height: 1.4;
     letter-spacing: -0.025em;
@@ -184,6 +218,7 @@ const second = mobile ? screens.phone2 : screens.phone1;
   /* 웹앱형 */
   .hero--web {
     --row: calc(100cqw - 2 * var(--gut));
+    --info-gap: 56px;
   }
   .hero--web .top {
     padding: 14px var(--gut) calc(var(--hero-u) * 26);
@@ -196,11 +231,43 @@ const second = mobile ? screens.phone2 : screens.phone1;
   .hero--web h1 {
     margin: calc(var(--hero-u) * 1) 0 calc(var(--hero-u) * 3.4) -0.03em;
   }
+  .hero--web .headline {
+    margin-bottom: calc(var(--hero-u) * 1.8);
+  }
   .hero--web .info {
     display: grid;
     grid-template-columns: 7fr 5fr;
-    gap: 56px;
+    gap: var(--info-gap);
     align-items: start;
+  }
+  /* 표제가 있으면 정보 표를 표제 옆에서 시작해 앱 화면이 아래로 밀리지 않게 한다. */
+  @media (min-width: 761px) {
+    .hero--web.has-headline {
+      --head-row: calc((var(--row) - var(--info-gap)) * 7 / 12);
+    }
+    .hero--web.has-headline .top {
+      display: grid;
+      grid-template: auto auto auto 1fr / minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: var(--info-gap);
+    }
+    .hero--web.has-headline .info {
+      display: contents;
+    }
+    .hero--web.has-headline .back {
+      justify-self: start;
+    }
+    .hero--web.has-headline :is(.back, h1) {
+      grid-column: 1 / -1;
+    }
+    .hero--web.has-headline :is(.headline, .deck) {
+      grid-column: 1;
+    }
+    .hero--web.has-headline .spec {
+      grid-area: 3 / 2 / span 2;
+    }
+    .hero--web.has-headline :is(.deck, .spec) {
+      align-self: start;
+    }
   }
   .shot {
     position: relative;
@@ -251,10 +318,9 @@ const second = mobile ? screens.phone2 : screens.phone1;
   }
   .hero--mobile h1 {
     margin: calc(var(--hero-u) * 1) 0 0 -0.03em;
-    color: var(--title);
   }
-  .hero--mobile .is-multiline span + span {
-    margin-top: calc(var(--hero-u) * 0.4);
+  .hero--mobile .fit {
+    color: var(--title);
   }
   .hero--mobile .info {
     display: grid;
@@ -282,26 +348,37 @@ const second = mobile ? screens.phone2 : screens.phone1;
     display: none;
   }
 
+  /* 이름의 g, p 꼬리가 표제와 정보 표에 닿지 않을 만큼 띄운다. */
+  .hero.has-headline .top h1 {
+    margin-bottom: max(0.18em, 10px);
+  }
+
   @media (max-width: 1000px) {
-    .hero--web h1 {
-      font-size: min(calc(var(--hero-u) * 14), calc(var(--row) / var(--wide-ems)));
-    }
-    .hero--web .info {
-      gap: 32px;
+    .hero--web {
+      --name-max: calc(var(--hero-u) * 14);
+      --info-gap: 32px;
     }
   }
   @media (max-width: 760px) {
     .hero {
       --row: calc(100cqw - 2 * var(--gut));
+      --name-max: 27cqw;
+      --head-max: 44px;
+      /* 나뉘지 않는 가장 긴 조각(줄 또는 단어)이 기준이다. */
+      --name: min(var(--name-max), calc(var(--row) / var(--name-ems)));
     }
-    /* 나뉘지 않는 가장 긴 조각(줄 또는 단어)이 기준이다. */
-    .hero h1 {
+    .has-headline {
+      --head: min(var(--head-max), calc(var(--row) / var(--head-ems)), calc(var(--name) * 0.8));
+    }
+    .fit {
       white-space: normal;
-      font-size: min(27cqw, calc(var(--row) / var(--ems)));
     }
     .hero--web h1,
     .hero--mobile h1 {
       margin-block: 3cqw 7cqw;
+    }
+    .hero--web .headline {
+      margin-bottom: 6cqw;
     }
     .hero--web .top {
       padding-bottom: 34cqw;

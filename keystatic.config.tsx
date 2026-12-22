@@ -187,6 +187,7 @@ export default config({
             validation: { pattern: { regex: SLUG_RE, message: '영어 소문자·숫자·하이픈만 쓸 수 있어요 (예: my-app)' } },
           },
         }),
+        titleEn: fields.text({ label: '영문 이름', description: '상세 페이지 맨 위와 공유 이미지에 가장 크게 나와요. 비우면 제목을 써요.' }),
         status: fields.select({
           label: '상태',
           description: '"공개"일 때만 필수 칸을 검사해요. 비어 있으면 빌드가 실패해요.',
@@ -223,7 +224,10 @@ export default config({
           description: '공개하려면 하나 이상',
           itemLabel: (props) => props.value,
         }),
-        headline: longText('표제', '큰 표제 문구. 줄바꿈을 넣으면 그대로 지키고, 넣지 않으면 휴대폰에서만 띄어쓰기에서 줄이 나뉘어요. 비우면 제목을 써요.'),
+        headline: longText(
+          '표제',
+          '앱 이름 바로 아래에 두 번째로 크게 나와요. 줄바꿈을 넣으면 그대로 지키고, 넣지 않으면 휴대폰에서만 띄어쓰기에서 줄이 나뉘어요. 비우면 나오지 않아요. 이모지와 한자는 공유 이미지에서 빈칸으로 나와요.',
+        ),
         links: fields.array(
           fields.object({
             label: fields.text({ label: '링크 이름' }),

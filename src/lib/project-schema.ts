@@ -8,12 +8,13 @@ export type Screen = { image: string; alt: string };
 
 export type ProjectData = {
   title: string;
+  titleEn?: string; // 영문 이름. 상세 맨 위와 공유 이미지의 큰 글자
   status: 'draft' | 'upcoming' | 'published';
   order?: number;
   kind: 'web' | 'mobile';
   color?: Hex;
   platform?: string;
-  headline?: string;
+  headline?: string; // 표제. 영문 이름 바로 아래
   summary?: string; // 한 줄 설명
   deck?: string; // 요약문
   outcome?: string; // 결과 한 줄
@@ -73,6 +74,7 @@ function fields(lenient: boolean) {
 
   return z.object({
     title: z.string({ error: '제목을 써 주세요' }),
+    titleEn: text,
     status: z.enum(['draft', 'upcoming', 'published']).default('draft'),
     order: optional(z.number().int()),
     kind: z.enum(['web', 'mobile']).default('web'),
