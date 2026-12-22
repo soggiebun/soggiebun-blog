@@ -1,52 +1,567 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { Content } from '../content/about.md';
-import { SITE } from '../site.config';
+import { AI_USAGE, CAREER, CONTACT, PROFILE, STRENGTHS, TOOLS } from '../content/about';
+
+const description =
+  '이하정, 필요한 서비스를 먼저 찾아내고 기획부터 개발까지 완성하는 백엔드 개발자. 강점과 경력, 연락처를 소개해요.';
+
+// 한 줄 소개는 쉼표 뒤에서 먼저 줄이 바뀌게 묶는다.
+const taglineParts = PROFILE.tagline.split(/(?<=,) /);
+const tools = [...TOOLS.map((t) => ({ label: t.label, text: t.items.join(', ') })), { label: 'AI 활용', text: AI_USAGE }];
 ---
 
-<BaseLayout title="소개" description="soggiebun 소개와 연락처(Threads, GitHub)." activeNav="about">
+<BaseLayout title="소개" description={description} activeNav="about">
   <main class="about">
-    <h1>소개</h1>
-    <div class="about__body"><Content /></div>
-    <ul class="about__links">
-      <li><a href={SITE.threads} rel="me noopener">Threads</a></li>
-      {SITE.github && <li><a href={SITE.github} rel="me noopener">GitHub</a></li>}
-    </ul>
+    <div class="about__band">
+      <div class="about__who" data-about="profile">
+        <h1>{PROFILE.name}</h1>
+        <p class="about__tagline">{taglineParts.map((part) => <><span>{part}</span>{' '}</>)}</p>
+      </div>
+      <section data-about="strengths" aria-labelledby="about-strengths">
+        <h2 id="about-strengths" class="about__sr">강점</h2>
+        <ol class="about__strengths">
+          {
+            STRENGTHS.map((s, i) => (
+              <li>
+                <h3>
+                  <button type="button" aria-expanded="false" aria-controls={`about-strength-${i + 1}`}>
+                    <span class="about__num" aria-hidden="true">{i + 1}</span>
+                    <span>{s.title}</span>
+                  </button>
+                </h3>
+                <p id={`about-strength-${i + 1}`}>{s.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </div>
+
+    <section class="about__sec" data-about="intro">
+      <h2>소개</h2>
+      <div class="about__intro"><Content /></div>
+    </section>
+
+    <section class="about__sec" data-about="career">
+      <h2>경력</h2>
+      <div class="about__firm">
+        <div class="about__company">
+          <h3>{CAREER.company}</h3>
+          <p>{CAREER.role}</p>
+          <p class="about__period">{CAREER.period}</p>
+          <ul class="about__skills" aria-label="사용 기술">
+            {CAREER.skills.map((s) => <li>{s}</li>)}
+          </ul>
+        </div>
+        <div>
+          <div class="about__group" data-about="duties">
+            <h4>담당 업무</h4>
+            <div class="about__duties">
+              {
+                CAREER.duties.map((d) => (
+                  <div>
+                    <h5>{d.title}</h5>
+                    <ul>
+                      {d.items.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+          <div class="about__group" data-about="projects">
+            <h4>주요 프로젝트</h4>
+            <div class="about__projects">
+              {
+                CAREER.projects.map((w) => (
+                  <div>
+                    <h5>{w.title}</h5>
+                    <span class="about__period">{w.period}</span>
+                    <p>{w.body}</p>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about__sec" data-about="tools">
+      <h2>도구</h2>
+      <dl class="about__tools">
+        {
+          tools.map((t) => (
+            <div>
+              <dt>{t.label}</dt>
+              <dd>{t.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="about__sec" data-about="contact">
+      <h2>연락</h2>
+      <div class="about__contact">
+        <p>
+          상세한 이력서를 받아보고 싶으시다면 <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> 으로 이메일 부탁드립니다.
+        </p>
+        <p><a href={CONTACT.github} target="_blank" rel="me noopener noreferrer">GitHub ↗</a></p>
+      </div>
+    </section>
   </main>
 </BaseLayout>
 
+<script>
+  // 강점: 마우스를 올리거나 키보드로 이동하면 열리고, 터치는 누를 때마다 열고 닫는다. Esc로 닫는다.
+  const items = [...document.querySelectorAll<HTMLLIElement>('.about__strengths li')];
+  const show = (target: HTMLLIElement | null) => {
+    for (const li of items) {
+      const open = li === target;
+      li.classList.toggle('is-open', open);
+      li.querySelector('button')!.setAttribute('aria-expanded', String(open));
+    }
+  };
+
+  let pointer = '';
+  for (const li of items) {
+    const btn = li.querySelector('button')!;
+    const isOpen = () => li.classList.contains('is-open');
+    li.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') show(li);
+    });
+    li.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse' && isOpen()) show(null);
+    });
+    btn.addEventListener('pointerdown', (e) => {
+      pointer = e.pointerType;
+    });
+    btn.addEventListener('focus', () => {
+      if (btn.matches(':focus-visible')) show(li);
+    });
+    // 터치에서 blur로 닫으면 화면이 밀려 다른 강점을 누른 것이 빗나간다.
+    btn.addEventListener('blur', () => {
+      if (pointer !== 'touch' && isOpen() && !li.matches(':hover')) show(null);
+    });
+    btn.addEventListener('click', (e) => {
+      // 마우스는 이미 hover로 열려 있으니 눌러도 닫지 않는다.
+      const byMouse = e.detail > 0 && pointer === 'mouse';
+      show(byMouse || !isOpen() ? li : null);
+      pointer = '';
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') show(null);
+  });
+</script>
+
 <style>
   .about {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 36px 40px 56px;
+    --pad: max(40px, calc((100% - 1160px) / 2));
+    --band-rule: color-mix(in srgb, var(--paper) 30%, transparent);
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
-  .about h1 {
-    margin: 0 0 24px;
-    font-family: var(--serif);
-    font-size: 34px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    border-bottom: 1px solid var(--ink);
-    padding-bottom: 10px;
-  }
-  .about__body {
-    line-height: 1.8;
-    font-size: 16px;
-  }
-  .about__links {
-    list-style: none;
-    margin: 28px 0 0;
+  .about :is(h1, h2, h3, h4, h5, p, ul, ol, dl, dd) {
+    margin: 0;
     padding: 0;
-    display: flex;
-    gap: 20px;
+  }
+  .about :is(ul, ol) {
+    list-style: none;
+  }
+  .about :is(h1, h2, h3) {
+    font-family: var(--serif);
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+  .about a {
+    overflow-wrap: anywhere;
+    text-underline-offset: 4px;
+  }
+  .about a:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .about .about__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .about__period {
     font-family: var(--mono);
     font-size: 13px;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.02em;
   }
+
+  /* 검은 띠: 이름과 강점 */
+  .about__band {
+    position: relative;
+    padding: 0 var(--pad);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .about__who {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: end;
+    padding: 48px 0 40px;
+  }
+  .about .about__who h1 {
+    font-size: 112px;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .about .about__tagline {
+    margin-top: 6px;
+    font-family: var(--serif);
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .about__tagline span {
+    display: inline-block;
+  }
+  .about__strengths {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--band-rule);
+  }
+  .about__strengths li {
+    padding: 26px 28px 40px;
+  }
+  .about__strengths li:first-child {
+    padding-left: 0;
+  }
+  .about__strengths li + li {
+    border-left: 1px solid var(--band-rule);
+  }
+  .about__strengths h3 {
+    font-size: 25px;
+    text-wrap: balance;
+  }
+  .about__strengths button {
+    all: unset;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 18px;
+    width: 100%;
+    cursor: pointer;
+  }
+  .about__strengths button:focus-visible {
+    outline: 2px solid var(--hover);
+    outline-offset: 4px;
+  }
+  .about__strengths button::after {
+    content: '+';
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 400;
+  }
+  .about__strengths .is-open button::after {
+    content: '−';
+  }
+  .about__num {
+    font-size: 84px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    transition: color 0.15s;
+  }
+  .is-open .about__num {
+    color: var(--hover);
+  }
+  /* 설명 자리는 미리 비워 두어, 열려도 아래 내용이 밀리지 않는다. */
+  .about .about__strengths p {
+    margin-top: 10px;
+    color: color-mix(in srgb, var(--paper) 86%, transparent);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .about .about__strengths .is-open p {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* 구역 */
+  .about__sec {
+    margin: 0 var(--pad);
+    padding: 32px 0 48px;
+  }
+  .about__sec + .about__sec {
+    border-top: 1px solid var(--ink);
+  }
+  .about__sec:last-child {
+    padding-bottom: 0;
+  }
+  .about .about__sec > h2 {
+    margin-bottom: 24px;
+    font-size: 42px;
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+  }
+
+  .about__intro {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 40px;
+    line-height: 1.75;
+  }
+  .about__intro :global(p:first-child) {
+    grid-column: 1 / -1;
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: -0.02em;
+  }
+  .about__intro :global(p:first-child strong) {
+    font-weight: 800;
+  }
+
+  /* 경력의 단계: 구역(42) > 회사(32) > 묶음(20, 검은 바탕) > 항목(18) */
+  .about__firm {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 8fr);
+    gap: 0 48px;
+    border-top: 1px solid var(--rule);
+  }
+  .about__company {
+    /* 사이트 헤더(85 + 33px)가 다시 내려와도 가리지 않는 자리 */
+    position: sticky;
+    top: 118px;
+    align-self: start;
+    padding-top: 26px;
+  }
+  .about__company h3 {
+    font-size: 32px;
+    line-height: 1.25;
+  }
+  .about .about__company p {
+    margin-top: 4px;
+  }
+  .about__company .about__period {
+    font-size: 14px;
+  }
+  .about .about__skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .about__skills li {
+    padding: 3px 10px;
+    border: 1px solid var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .about__group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 26px 0 30px;
+  }
+  .about__group + .about__group {
+    padding-bottom: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .about .about__group h4 {
+    justify-self: start;
+    padding: 5px 12px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+  .about__group h5 {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .about__duties > div + div {
+    margin-top: 22px;
+  }
+  .about .about__duties ul {
+    margin-top: 4px;
+  }
+  .about__duties li {
+    position: relative;
+    padding: 3px 0 3px 16px;
+    line-height: 1.65;
+  }
+  .about__duties li::before {
+    content: '';
+    position: absolute;
+    top: 1.02em;
+    left: 0;
+    width: 6px;
+    height: 1px;
+    background: var(--ink);
+  }
+  .about__projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 36px;
+  }
+  .about__projects > div:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .about .about__projects p {
+    margin-top: 8px;
+    line-height: 1.7;
+  }
+
+  .about__tools > div {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 4px 32px;
+    padding: 16px 0;
+  }
+  .about__tools > div:first-child {
+    padding-top: 0;
+  }
+  .about__tools > div:last-child {
+    padding-bottom: 0;
+  }
+  .about__tools > div + div {
+    border-top: 1px solid var(--rule);
+  }
+  .about__tools dt {
+    font-weight: 700;
+  }
+  .about .about__contact p + p {
+    margin-top: 12px;
+  }
+  .about__contact p + p a {
+    display: inline-block;
+    padding: 8px 0;
+  }
+
+  @media (max-width: 1000px) {
+    .about .about__who h1 {
+      font-size: 80px;
+    }
+    .about .about__tagline {
+      font-size: 28px;
+    }
+    .about__strengths h3 {
+      font-size: 22px;
+    }
+  }
+
   @media (max-width: 760px) {
     .about {
-      padding: 28px 20px 40px;
+      --pad: 20px;
+    }
+    .about__who,
+    .about__strengths,
+    .about__intro,
+    .about__firm,
+    .about__projects,
+    .about__tools > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .about__who {
+      gap: 14px;
+      padding: 32px 0 26px;
+    }
+    .about .about__who h1 {
+      font-size: 76px;
+    }
+    .about .about__tagline {
+      font-size: 27px;
+    }
+    .about__strengths li,
+    .about__strengths li:first-child {
+      padding: 18px 0 22px;
+    }
+    .about__strengths li + li {
+      border-top: 1px solid var(--band-rule);
+      border-left: 0;
+    }
+    .about__num {
+      font-size: 64px;
+    }
+    .about .about__strengths p {
+      display: none;
+      margin-top: 4px;
+    }
+    .about .about__strengths .is-open p {
+      display: block;
+    }
+
+    .about__sec {
+      padding: 26px 0 36px;
+    }
+    .about .about__sec > h2 {
+      font-size: 34px;
+    }
+    .about__intro {
+      gap: 18px;
+    }
+    .about__intro :global(p:first-child) {
+      margin-bottom: 6px;
+      font-size: 20px;
+    }
+    .about__company {
+      position: static;
+      padding: 20px 0 24px;
+    }
+    .about__company h3 {
+      font-size: 27px;
+    }
+    .about__group {
+      padding: 20px 0 26px;
+    }
+    .about__group:first-child {
+      border-top: 1px solid var(--ink);
+    }
+    .about .about__group h4 {
+      font-size: 18px;
+    }
+    .about__group h5 {
+      font-size: 16px;
+    }
+    .about__duties,
+    .about__projects {
+      padding-left: 14px;
+    }
+    .about__projects > div:first-child {
+      padding-bottom: 22px;
+    }
+  }
+
+  /* 스크립트가 꺼져 있으면 열 수 없으니 설명을 모두 보여 준다. */
+  @media (scripting: none) {
+    .about .about__strengths p {
+      display: block;
+      visibility: visible;
+      opacity: 1;
+    }
+    .about__strengths button {
+      cursor: default;
+    }
+    .about__strengths button::after {
+      content: none;
     }
   }
 </style>
