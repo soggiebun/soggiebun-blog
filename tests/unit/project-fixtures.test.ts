@@ -120,7 +120,7 @@ test('공개 예시 네 개가 앱 네 색을 하나씩 쓴다', () => {
   const colors = NAMES.map((n) => data(n))
     .filter((p) => p.status === 'published')
     .map((p) => p.color);
-  expect(colors.sort()).toEqual(['#0066CC', '#22A6AA', '#3182F6', '#F0603F']);
+  expect(colors.sort()).toEqual(['#1D1D1F', '#22A6AA', '#3182F6', '#F0603F']);
 });
 
 test('예시 파일은 있는 이미지와 가로챌 영상 주소만 쓴다', () => {

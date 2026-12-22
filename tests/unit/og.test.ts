@@ -68,12 +68,12 @@ describe('projectFontSize: 앱 이름 한 줄이 폭 1072 안에 들어가는 �
 });
 
 describe('renderOg 프로젝트', { timeout: 30_000 }, () => {
-  test.each(['#22a6aa', '#0066cc', '#3182f6', '#f0603f'])('대표색 %s는 1200×630 PNG', async (color) => {
+  test.each(['#22a6aa', '#1d1d1f', '#3182f6', '#f0603f'])('대표색 %s는 1200×630 PNG', async (color) => {
     expectPng(
       await renderOg({ kind: 'project', color, name: 'Example App', sub: '예시 큰 표제 두 번째 줄', label: '예시 웹' }),
     );
   });
   test('아래 글자가 없어도 만든다', async () => {
-    expectPng(await renderOg({ kind: 'project', color: '#0066cc', name: '예시 웹앱', sub: null, label: '예시 웹' }));
+    expectPng(await renderOg({ kind: 'project', color: '#1d1d1f', name: '예시 웹앱', sub: null, label: '예시 웹' }));
   });
 });
