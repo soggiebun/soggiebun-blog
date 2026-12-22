@@ -78,8 +78,8 @@ test('지면마다 링크는 제목 하나이고, 지면 어디를 눌러도 상
   // 왼쪽 위의 큰 화면을 누른다
   await spread(page, 'web-full').click({ position: { x: 60, y: 60 } });
   await expect(page).toHaveURL(/\/portfolio\/web-full\/$/);
-  await expect(page.locator('main h1')).toHaveText('예시 웹앱 전체');
-  await page.locator('main a[href="/portfolio/"]').click();
+  await expect(page).toHaveTitle('예시 웹앱 전체 | soggiebun');
+  await page.locator('main a[href="/portfolio/"]').first().click();
   await expect(page).toHaveURL(/\/portfolio\/$/);
 });
 

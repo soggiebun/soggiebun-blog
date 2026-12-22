@@ -1,0 +1,10 @@
+---
+// 서식 없는 글. 한 번 바꾼 줄을 <br>로 살린다.
+export interface Props {
+  text: string;
+}
+
+const lines = Astro.props.text.replace(/\r\n/g, '\n').split('\n');
+---
+
+{lines.map((line, i) => (i > 0 ? <><br />{line}</> : line))}

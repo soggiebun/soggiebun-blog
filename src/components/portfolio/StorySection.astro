@@ -1,0 +1,110 @@
+---
+// 구간 하나: 640px 글 → 구조도 → 큰 화면
+import Diagram from './Diagram.astro';
+import Lines from './Lines.astro';
+import Shot from './Shot.astro';
+import type { Diagram as DiagramData, Media } from '../../lib/project-schema';
+import { paragraphs, shotLayout, type Project, type SectionKey } from '../../lib/projects';
+
+export interface Props {
+  project: Project;
+  name: SectionKey;
+}
+
+const TITLES: Record<SectionKey, string> = {
+  problem: '과제',
+  goals: '목표와 제약',
+  approach: '접근',
+  choice1: '선택 1',
+  choice2: '선택 2',
+  gallery: '화면 모음',
+  result: '결과',
+  proof: '확인한 방법',
+  regrets: '아쉬운 점과 다음에 바꿀 점',
+};
+
+const { project, name } = Astro.props;
+const section: { title?: string; say?: string; body?: string; diagram?: DiagramData; media?: Media } = project[name];
+const major = name === 'problem' || name === 'approach' || name === 'result';
+const title = section.title ?? TITLES[name];
+const layout = shotLayout(project.kind, name);
+---
+
+<section class:list={['part', { 'part--major': major }]} data-section={name}>
+  <div class="txt">
+    {major ? <h2 id={name} tabindex="-1">{title}</h2> : <h3>{title}</h3>}
+    {section.say && <p class="say"><Lines text={section.say} /></p>}
+    {paragraphs(section.body ?? '').map((p) => <p><Lines text={p} /></p>)}
+  </div>
+  {section.diagram && <Diagram diagram={section.diagram} />}
+  {section.media && layout && <Shot media={section.media} layout={layout} />}
+</section>
+
+<style>
+  /* 위 구간이 그림으로 끝나면 그 아래 여백(96px)과 겹쳐 더 큰 쪽만 남는다. */
+  .part + .part {
+    margin-top: 48px;
+  }
+  .part + .part--major {
+    margin-top: 128px;
+  }
+  .txt {
+    width: min(640px, 100% - 32px);
+    margin: 0 auto;
+  }
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    /* 위에 붙는 헤더(118px)에 가리지 않게 */
+    scroll-margin-top: 140px;
+  }
+  h2:focus {
+    outline: none;
+  }
+  h3 {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+  }
+  p {
+    margin-top: 20px;
+    font-size: 19px;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+  h3 + p {
+    margin-top: 14px;
+  }
+  .say {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: -0.025em;
+  }
+  @media (max-width: 760px) {
+    .part + .part--major {
+      margin-top: 88px;
+    }
+    h2 {
+      font-size: 40px;
+    }
+    h3 {
+      font-size: 21px;
+    }
+    p {
+      font-size: 17px;
+    }
+    .say {
+      font-size: 22px;
+    }
+  }
+</style>

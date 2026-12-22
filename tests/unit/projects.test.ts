@@ -2,6 +2,7 @@ import { test, expect } from 'vitest';
 import { projectSchema, type ProjectData } from '../../src/lib/project-schema';
 import {
   headlineLines,
+  headlineSize,
   nextProjects,
   paragraphs,
   projectYear,
@@ -124,4 +125,17 @@ test('projectYear', () => {
 test('projectYear: 연도는 Asia/Seoul 기준', () => {
   const at = new Date('2025-12-31T16:00:00Z'); // 서울은 2026.01.01 01시
   expect(projectYear(project('a', { startDate: at, endDate: at }))).toBe('2026');
+});
+
+test('headlineSize: 가장 긴 줄의 폭(em)을 어림한다', () => {
+  expect(headlineSize(['두 번째', '프로젝트']).longest).toBeCloseTo(3.34, 2); // 실제 글꼴로 잰 폭 3.34em
+  expect(headlineSize(['예시로만든아주긴표제열네글자']).longest).toBeCloseTo(14 * 0.835, 2);
+  // 실제 폭 3.26em보다 작게 어림하면 화면을 넘친다
+  expect(headlineSize(['Kontrip']).longest).toBeGreaterThanOrEqual(3.26);
+});
+
+test('headlineSize: 짧은 표제만 넓은 화면에서 한 줄로 잇는다', () => {
+  expect(headlineSize(['첫 번째', '프로젝트']).joined).toBeCloseTo(6.2, 1);
+  expect(headlineSize(['예시 큰 표제', '두 번째 줄']).joined).toBeNull();
+  expect(headlineSize(['프로젝트']).joined).toBeNull();
 });

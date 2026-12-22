@@ -1,0 +1,369 @@
+---
+// 상세 위쪽. 웹앱형은 대표색 면 위에 표제, 모바일앱형은 미색 위 표제와 오른쪽 대표색 면.
+import DeviceFrame from './DeviceFrame.astro';
+import Lines from './Lines.astro';
+import { formatDate } from '../../lib/format';
+import { headlineLines, headlineSize, paragraphs, type Project } from '../../lib/projects';
+import { portfolioPath } from '../../lib/urls';
+
+export interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { screens, startDate, endDate } = project;
+const mobile = project.kind === 'mobile';
+
+const lines = headlineLines(project);
+const { longest, joined } = headlineSize(lines);
+// 짧은 표제는 시안처럼 넓은 화면에서 한 줄로 잇는다. 모바일앱형은 옆에 기기가 있어 잇지 않는다.
+const oneRow = !mobile && joined !== null;
+const style = `--ems:${longest.toFixed(2)};--wide-ems:${(oneRow ? joined! : longest).toFixed(2)}`;
+
+const period = startDate && `${formatDate(startDate)} ~ ${endDate ? formatDate(endDate) : '진행 중'}`;
+const spec = [
+  { label: '역할', text: project.role },
+  { label: '기간', text: period },
+  { label: '기술', text: project.tech.join(', ') },
+].filter((row) => row.text);
+const hasSpec = spec.length > 0 || project.links.length > 0;
+
+const main = mobile ? screens.phone1 : screens.web1;
+const second = mobile ? screens.phone2 : screens.phone1;
+---
+
+<div
+  class:list={['hero', mobile ? 'hero--mobile' : 'hero--web', { 'is-bare': !main, 'is-solo': !second, 'is-one-row': oneRow }]}
+  style={style}
+  data-hero
+>
+  <header class="top">
+    <a class="back" href={portfolioPath()}>포트폴리오 목록</a>
+    <h1>{lines.map((line, i) => <>{i > 0 && ' '}<span>{line}</span></>)}</h1>
+    {
+      (project.deck || hasSpec) && (
+        <div class="info">
+          {project.deck && (
+            <div class="deck">
+              {paragraphs(project.deck).map((p) => <p><Lines text={p} /></p>)}
+            </div>
+          )}
+          {hasSpec && (
+            <dl class="spec">
+              {spec.map((row) => (
+                <>
+                  <dt>{row.label}</dt>
+                  <dd>{row.text}</dd>
+                </>
+              ))}
+              {project.links.length > 0 && (
+                <>
+                  <dt>링크</dt>
+                  <dd class="links">
+                    {project.links.map((link) => (
+                      <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>
+                    ))}
+                  </dd>
+                </>
+              )}
+            </dl>
+          )}
+        </div>
+      )
+    }
+    {
+      mobile && main && (
+        <>
+          <div class="p1"><DeviceFrame kind="phone" src={main.image} alt={main.alt} loading="eager" /></div>
+          {second && <div class="p2"><DeviceFrame kind="phone" src={second.image} alt={second.alt} /></div>}
+        </>
+      )
+    }
+  </header>
+  {
+    !mobile && main && (
+      <figure class="shot">
+        <DeviceFrame kind="web" src={main.image} alt={main.alt} loading="eager" />
+        {second && <div class="over"><DeviceFrame kind="phone" src={second.image} alt={second.alt} loading="eager" /></div>}
+        {project.heroCaption && <figcaption>{project.heroCaption}</figcaption>}
+      </figure>
+    )
+  }
+  {mobile && main && project.heroCaption && <p class="cap">{project.heroCaption}</p>}
+</div>
+
+<style>
+  h1,
+  p,
+  dl,
+  dd,
+  figure {
+    margin: 0;
+  }
+  .back {
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 14px;
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+  .back:focus-visible,
+  .links a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  /* 가장 긴 줄(--ems)이 자리(--row)에 들어가도록 글자를 줄인다. 줄 안에서는 꺾지 않는다. */
+  h1 {
+    position: relative;
+    z-index: 2;
+    font-family: var(--serif);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-size: min(calc(var(--hero-u) * 14.6), 187px, calc(var(--row) / var(--wide-ems)));
+  }
+  h1 span {
+    display: block;
+    white-space: nowrap;
+  }
+  .deck {
+    display: grid;
+    gap: 0.6em;
+    font-size: clamp(22px, 2.5cqw, 34px);
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+  }
+  .spec {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .spec dt,
+  .spec dd {
+    padding: 8px 0;
+    border-top: 1px solid currentColor;
+  }
+  .spec dt {
+    padding-right: 24px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 22px;
+  }
+  .spec dd {
+    font-weight: 600;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+  }
+  .links a {
+    text-underline-offset: 4px;
+  }
+  .links a:hover {
+    text-decoration-thickness: 2px;
+  }
+  figcaption,
+  .cap {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+
+  /* 웹앱형 */
+  .hero--web {
+    --row: calc(100cqw - 2 * var(--gut));
+  }
+  .hero--web .top {
+    padding: 14px var(--gut) calc(var(--hero-u) * 26);
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .hero--web.is-bare .top {
+    padding-bottom: calc(var(--hero-u) * 5);
+  }
+  .hero--web h1 {
+    margin: calc(var(--hero-u) * 1) 0 calc(var(--hero-u) * 3.4) -0.03em;
+  }
+  .is-one-row h1 span {
+    display: inline;
+  }
+  .hero--web .info {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 56px;
+    align-items: start;
+  }
+  .shot {
+    position: relative;
+    margin: calc(var(--hero-u) * -21) var(--gut) 0;
+    padding-bottom: calc(var(--hero-u) * 5);
+  }
+  .is-solo .shot {
+    padding-bottom: 0;
+  }
+  .shot :global([data-device='web']) {
+    --w: 100%;
+    border: 1px solid var(--ink);
+    background: #fff;
+  }
+  .shot :global([data-device='web'] img) {
+    object-position: left top;
+  }
+  .over {
+    --w: calc(var(--hero-u) * 20);
+    position: absolute;
+    right: calc(var(--hero-u) * 3);
+    bottom: 0;
+  }
+  figcaption {
+    margin-top: 12px;
+  }
+  .hero--web:not(.is-solo) figcaption {
+    max-width: calc(100% - var(--hero-u) * 25);
+  }
+
+  /* 모바일앱형: 왼쪽 58칸이 글, 그 오른쪽이 대표색 면 */
+  .hero--mobile {
+    --row: calc(var(--hero-u) * 56);
+  }
+  .hero--mobile .top {
+    position: relative;
+    min-height: calc(var(--hero-u) * 66);
+    padding: 14px 0 0 var(--gut);
+  }
+  .hero--mobile .top::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--gut) + var(--hero-u) * 58);
+    right: 0;
+    background: var(--deep);
+  }
+  .hero--mobile h1 {
+    margin: calc(var(--hero-u) * 1) 0 0 -0.03em;
+    color: var(--title);
+  }
+  .hero--mobile h1 span + span {
+    margin-top: calc(var(--hero-u) * 0.4);
+  }
+  .hero--mobile .info {
+    display: grid;
+    gap: 24px;
+    width: calc(var(--hero-u) * 46);
+    margin-top: calc(var(--hero-u) * 3);
+  }
+  .p1 {
+    --w: calc(var(--hero-u) * 27);
+    position: absolute;
+    z-index: 1;
+    left: calc(var(--gut) + var(--hero-u) * 61);
+    top: calc(var(--hero-u) * 5);
+  }
+  .p2 {
+    display: none;
+  }
+  .cap {
+    padding: 12px var(--gut) 0 calc(var(--gut) + var(--hero-u) * 58);
+  }
+  .hero--mobile.is-bare .top {
+    min-height: 0;
+  }
+  .hero--mobile.is-bare .top::before {
+    display: none;
+  }
+
+  @media (max-width: 1000px) {
+    .hero--web h1 {
+      font-size: min(calc(var(--hero-u) * 14), calc(var(--row) / var(--wide-ems)));
+    }
+    .hero--web .info {
+      gap: 32px;
+    }
+  }
+  @media (max-width: 760px) {
+    .hero {
+      --row: calc(100cqw - 2 * var(--gut));
+    }
+    .hero h1 {
+      font-size: min(27cqw, calc(var(--row) / var(--ems)));
+    }
+    .hero--web h1,
+    .hero--mobile h1 {
+      margin-block: 3cqw 7cqw;
+    }
+    .is-one-row h1 span {
+      display: block;
+    }
+    .hero--web .top {
+      padding-bottom: 34cqw;
+    }
+    .hero--web .info {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+    .shot {
+      margin: -27cqw 0 0 16px;
+      padding-bottom: 28cqw;
+    }
+    .shot :global([data-device='web']) {
+      aspect-ratio: auto;
+      height: 72cqw;
+      border-right: 0;
+    }
+    .over {
+      --w: 34cqw;
+      right: 16px;
+    }
+    .hero--web:not(.is-solo) figcaption {
+      max-width: 50cqw;
+    }
+
+    .hero--mobile .top {
+      min-height: 0;
+      padding: 14px 16px 0;
+    }
+    .hero--mobile .top::before {
+      top: auto;
+      left: 0;
+      height: 100cqw;
+    }
+    .hero--mobile h1 {
+      margin-bottom: 0;
+    }
+    .hero--mobile .info {
+      width: auto;
+      margin-top: 7cqw;
+    }
+    .hero--mobile:not(.is-bare) .top {
+      padding-bottom: 118cqw;
+    }
+    .p1 {
+      --w: 54cqw;
+      left: 16px;
+      top: auto;
+      bottom: -6cqw;
+    }
+    .hero--mobile.is-solo .p1 {
+      left: 23cqw;
+    }
+    .p2 {
+      --w: 34cqw;
+      display: block;
+      position: absolute;
+      right: 16px;
+      bottom: 6cqw;
+    }
+    .cap {
+      padding: 9cqw 16px 0;
+    }
+  }
+</style>

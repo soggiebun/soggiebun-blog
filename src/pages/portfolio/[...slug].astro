@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectDetail from '../../components/portfolio/ProjectDetail.astro';
 import ProjectList from '../../components/portfolio/ProjectList.astro';
 import { PROFILE } from '../../content/about';
 import { getProjects } from '../../lib/projects-content';
-import { portfolioPath } from '../../lib/urls';
+import { nextProjects } from '../../lib/projects';
 
 /** 목록(slug 없음)과 상세. 공개된 프로젝트가 없으면 아무 페이지도 만들지 않는다. */
 export async function getStaticPaths() {
@@ -21,12 +22,7 @@ const { project } = Astro.props;
 {
   project ? (
     <BaseLayout title={project.title} description={project.summary} activeNav="portfolio">
-      <main class="detail">
-        <h1>{project.title}</h1>
-        <p>
-          <a href={portfolioPath()}>포트폴리오 목록</a>
-        </p>
-      </main>
+      <ProjectDetail project={project} next={nextProjects(await getProjects(), project.slug)} />
     </BaseLayout>
   ) : (
     <BaseLayout
@@ -38,22 +34,3 @@ const { project } = Astro.props;
     </BaseLayout>
   )
 }
-
-<style>
-  .detail {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 30px 40px 0;
-  }
-  .detail h1 {
-    margin: 0 0 16px;
-    font-family: var(--serif);
-    font-weight: 800;
-    line-height: 1.2;
-  }
-  @media (max-width: 640px) {
-    .detail {
-      padding: 24px 16px 0;
-    }
-  }
-</style>

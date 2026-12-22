@@ -1,0 +1,73 @@
+---
+// 구조도. 좁은 화면에서는 그림을 640px로 두고 이 상자 안에서만 옆으로 민다. 누르면 원본이 열린다.
+import type { Diagram } from '../../lib/project-schema';
+
+export interface Props {
+  diagram: Diagram;
+}
+
+const { diagram } = Astro.props;
+---
+
+<figure class="diagram">
+  <div class="box" role="region" aria-label={`구조도: ${diagram.caption ?? diagram.alt}`} tabindex="0">
+    {/* 높이를 미리 알 수 없어, 바로 가기로 뛰었을 때 자리가 밀리지 않게 미리 받는다. */}
+    <a href={diagram.image} aria-label={`${diagram.alt} (원본 보기)`}>
+      <img src={diagram.image} alt="" decoding="async" />
+    </a>
+  </div>
+  {diagram.caption && <figcaption>{diagram.caption}</figcaption>}
+</figure>
+
+<style>
+  .diagram {
+    width: min(880px, 100% - 32px);
+    margin: 56px auto;
+  }
+  .diagram:last-child {
+    margin-bottom: 96px;
+  }
+  .box {
+    overflow-x: auto;
+    background: var(--pale);
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
+  }
+  a {
+    display: block;
+    width: max(640px, 100%);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .box:focus-visible,
+  .box:has(a:focus-visible) {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  a:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: -6px;
+  }
+  figcaption {
+    margin-top: 12px;
+    padding: 0 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  @media (max-width: 760px) {
+    .diagram {
+      margin: 36px auto;
+    }
+    .diagram:last-child {
+      margin-bottom: 64px;
+    }
+    a {
+      width: 640px;
+    }
+  }
+</style>

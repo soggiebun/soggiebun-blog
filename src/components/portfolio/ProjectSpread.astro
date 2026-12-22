@@ -1,7 +1,7 @@
 ---
 // 목록의 지면 하나. 12칸 격자이고, 없는 화면의 칸은 접혀 옆 칸이 그 자리를 채운다.
 import DeviceFrame from './DeviceFrame.astro';
-import { paletteOf } from '../../lib/project-colors';
+import { GRAY_PALETTE, paletteOf } from '../../lib/project-colors';
 import type { Screen } from '../../lib/project-schema';
 import { projectYear, type Project } from '../../lib/projects';
 import { portfolioPath } from '../../lib/urls';
@@ -18,12 +18,7 @@ const { project, number } = Astro.props;
 const { screens } = project;
 const upcoming = project.status === 'upcoming';
 
-// 대표색이 없는 초안과 공개 예정은 무채색이다.
-const gray = (ink: number) => `color-mix(in srgb, var(--ink) ${ink}%, var(--paper))`;
-const palette =
-  project.color && !upcoming
-    ? paletteOf(project.color)
-    : { deep: gray(30), pale: gray(14), onDeep: 'var(--ink)', title: 'var(--ink)' };
+const palette = project.color && !upcoming ? paletteOf(project.color) : GRAY_PALETTE;
 
 const have = (...list: (Screen | undefined)[]) => list.filter((s) => s !== undefined);
 const units = (n: number) => `calc(var(--u) * ${n})`;

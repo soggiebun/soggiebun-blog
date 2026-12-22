@@ -17,6 +17,11 @@ function luminance(hex: Hex): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+const gray = (ink: number) => `color-mix(in srgb, var(--ink) ${ink}%, var(--paper))`;
+
+/** 대표색이 없는 초안과 공개 예정에 쓰는 무채색. CSS 안에서만 쓴다. */
+export const GRAY_PALETTE: Palette = { deep: gray(30), pale: gray(14), onDeep: 'var(--ink)', title: 'var(--ink)' };
+
 /** WCAG 대비(1~21). */
 export function contrast(a: Hex, b: Hex): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);

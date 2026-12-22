@@ -96,6 +96,35 @@ export function headlineLines(p: Pick<Project, 'title' | 'headline'>): string[] 
   return lines.length > 0 ? lines : [p.title];
 }
 
+/** 큰 표제 한 줄의 어림 폭(em). Literata·SUIT 800을 재서 종류마다 넓은 쪽으로 잡았고, 자간 -0.04em을 뺀다. */
+function lineEms(line: string): number {
+  const width = (char: string) => {
+    if (/[가-힣]/.test(char)) return 0.875;
+    if (char === ' ') return 0.22;
+    if (/[fijltI.,!·:'()/-]/.test(char)) return 0.42;
+    if (/[mwMW]/.test(char)) return 1.03;
+    if (/[A-Z]/.test(char)) return 0.82;
+    if (/[a-z0-9?]/.test(char)) return 0.67;
+    return 1.1;
+  };
+  return [...line].reduce((sum, char) => sum + width(char) - 0.04, 0);
+}
+
+/** 시안의 가장 큰 표제(1160px 폭에 187px 글자)에서 한 줄에 들어가는 폭(em). */
+const FULL_ROW_EMS = 6.25;
+
+/**
+ * 표제를 화면 폭에 맞출 때 쓰는 폭(em).
+ * `joined`: 모든 줄을 이어도 넓은 화면의 한 줄에 최대 크기로 들어가면 그 폭, 아니면 null.
+ */
+export function headlineSize(lines: string[]): { longest: number; joined: number | null } {
+  const joined = lineEms(lines.join(' '));
+  return {
+    longest: Math.max(...lines.map(lineEms)),
+    joined: lines.length > 1 && joined <= FULL_ROW_EMS ? joined : null,
+  };
+}
+
 /** 기간의 연도(Asia/Seoul): `2026`, `2025–2026`, 진행 중이면 `2026–`. 시작일이 없으면 빈 글. */
 export function projectYear(p: Project): string {
   if (!p.startDate) return '';
