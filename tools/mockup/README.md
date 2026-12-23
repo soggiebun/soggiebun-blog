@@ -55,6 +55,7 @@ node cli.mjs video <slug> [칸…]
   - PowerShell: `$env:MAX=500; node cli.mjs video <slug>` (끝나면 `Remove-Item Env:MAX`)
 - 장면, 캡처, 재질 사진을 바꾸면 영상을 처음부터 다시 찍는다.
 - 화면이 소품에 가려지거나 소품을 놓을 자리가 없으면 "확인:"으로 알려 준다.
+- 영상을 다 찍으면 네 귀퉁이 바탕의 밝기를 프레임마다 재서, 0.5(0~255 기준) 넘게 튄 프레임 번호를 "확인:"으로 알려 준다. 마지막에서 처음으로 돌아가는 곳도 본다. 그림자가 지나가며 천천히 변한 것과 기기 화면이 걸친 귀퉁이는 빼고 센다.
 
 ## 캡처
 
@@ -198,8 +199,8 @@ RTX 4070 노트북에서 잰 값이다. 처음 실행할 때는 준비에 1분�
 | 초안(`--draft`) 한 장 | 2~20초 |
 | 정지 이미지, 전체 폭 1920 | 27~89초 |
 | 정지 이미지, 1280 | 20~71초 |
-| 영상 하나 | 5~10분(화면 분해 6.4초가 약 5분) |
-| 앱 하나(이미지 7~8장, 영상 2개) | 20~30분 |
+| 영상 하나 | 4~15분(화면 분해 6.4초 4분, 그림자 6.4초 7분, 점토 가로 9.6초 15분) |
+| 앱 하나(이미지 7~8장, 영상 2개) | 20~35분 |
 
 - 찍는 동안 그래픽 카드를 거의 다 쓴다. 다른 무거운 일과 함께 돌리지 않는다.
 
@@ -237,4 +238,4 @@ node lib/floor.mjs '#22a6aa'
 | `lib/project.mjs` | 설정 검사와 출력 경로 |
 | `lib/render.mjs`, `clean.mjs`, `encode.mjs`, `finish.mjs` | 찍기 → 다듬기 → mp4, WebP |
 
-테스트: `npx vitest run tests/unit/mockup` (저장소 맨 위에서). `mockup-config.test.ts`(설정과 배치), `mockup-phone.test.ts`(휴대폰 화면), `mockup-clean.test.ts`(영상 다듬기), `mockup-stage.test.ts`(서버와 잠금)가 있다. `projects/`에 있는 모든 설정도 함께 검사한다.
+테스트: `npx vitest run tests/unit/mockup` (저장소 맨 위에서). `mockup-config.test.ts`(설정과 배치), `mockup-phone.test.ts`(휴대폰 화면), `mockup-clean.test.ts`(영상 다듬기), `mockup-flicker.test.ts`(바탕 깜빡임), `mockup-encode.test.ts`(영상 색), `mockup-stage.test.ts`(서버와 잠금)가 있다. `projects/`에 있는 모든 설정도 함께 검사한다.
