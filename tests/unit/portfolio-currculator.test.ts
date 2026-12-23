@@ -40,6 +40,19 @@ describe('Currculator 포트폴리오 글', () => {
     }
   });
 
+  it('목업은 선택 2와 결과를 뺀 여섯 장이고 영상은 없다', () => {
+    const data = projectSchema.parse(raw());
+    for (const key of ['problem', 'goals', 'approach', 'choice1', 'gallery'] as const) {
+      expect(data[key].media?.image).toBe(`/images/portfolio/currculator/${key}/media/image.webp`);
+      expect(data[key].media?.alt).toBeTruthy();
+      expect(data[key].media).not.toHaveProperty('video');
+    }
+    expect(data.choice2).not.toHaveProperty('media');
+    expect(data.result).not.toHaveProperty('media');
+    expect(data.objectImage).toBe('/images/portfolio/currculator/objectImage.webp');
+    expect(data.gallery.media?.caption).toContain('배포 전');
+  });
+
   it('대표색과 틀', () => {
     const data = projectSchema.parse(raw());
     expect(data.color).toBe('#1D1D1F');

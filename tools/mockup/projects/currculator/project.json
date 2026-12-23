@@ -166,69 +166,6 @@
     "web-3": [
       {
         "kind": "box",
-        "x": 355,
-        "y": 321,
-        "w": 79,
-        "h": 53,
-        "r": 11,
-        "z": 14
-      },
-      {
-        "kind": "box",
-        "x": 443,
-        "y": 321,
-        "w": 79,
-        "h": 53,
-        "r": 11,
-        "z": 14
-      },
-      {
-        "kind": "box",
-        "x": 531,
-        "y": 321,
-        "w": 79,
-        "h": 53,
-        "r": 11,
-        "z": 14
-      },
-      {
-        "kind": "box",
-        "x": 619,
-        "y": 321,
-        "w": 79,
-        "h": 53,
-        "r": 11,
-        "z": 14
-      },
-      {
-        "kind": "box",
-        "x": 706,
-        "y": 321,
-        "w": 79,
-        "h": 53,
-        "r": 11,
-        "z": 14
-      },
-      {
-        "kind": "box",
-        "x": 794,
-        "y": 321,
-        "w": 79,
-        "h": 53,
-        "r": 11,
-        "z": 14
-      },
-      {
-        "kind": "box",
-        "x": 882,
-        "y": 321,
-        "w": 79,
-        "h": 53,
-        "r": 11,
-        "z": 14
-      },
-      {
-        "kind": "box",
         "x": 1231,
         "y": 804,
         "w": 175,
@@ -395,6 +332,15 @@
       {
         "kind": "box",
         "x": 21,
+        "y": 753,
+        "w": 348,
+        "h": 50,
+        "r": 8,
+        "z": 24
+      },
+      {
+        "kind": "box",
+        "x": 21,
         "y": 653,
         "w": 348,
         "h": 50,
@@ -405,15 +351,6 @@
         "kind": "box",
         "x": 21,
         "y": 703,
-        "w": 348,
-        "h": 50,
-        "r": 8,
-        "z": 24
-      },
-      {
-        "kind": "box",
-        "x": 21,
-        "y": 753,
         "w": 348,
         "h": 50,
         "r": 8,
@@ -646,14 +583,15 @@
     "problem": [
       "web-3",
       "web-2"
-    ],
-    "choice1": [
-      "phone-1"
     ]
   },
   "shots": {
     "problem": {
-      "type": "clay"
+      "type": "clay",
+      "pieces": {
+        "web-3": [],
+        "web-2": []
+      }
     },
     "goals": {
       "type": "material",
@@ -664,7 +602,10 @@
       ],
       "screens": [
         "phone-1"
-      ]
+      ],
+      "pieces": {
+        "phone-1": []
+      }
     },
     "approach": {
       "type": "shadow",
@@ -672,20 +613,24 @@
       "screens": [
         "web-1",
         "phone-1"
-      ]
+      ],
+      "pieces": {
+        "web-1": [],
+        "phone-1": []
+      }
     },
     "choice1": {
-      "type": "exploded"
-    },
-    "choice2": {
       "type": "macro",
-      "screens": [
-        "phone-2"
-      ],
       "focus": [
-        105,
-        375
-      ]
+        195,
+        728
+      ],
+      "screens": [
+        "phone-1"
+      ],
+      "pieces": {
+        "phone-1": []
+      }
     },
     "gallery": {
       "type": "lineup",
@@ -696,19 +641,23 @@
         "phone-2",
         "web-2",
         "phone-3"
-      ]
-    },
-    "result": {
-      "type": "reflection",
-      "screens": [
-        "web-2"
-      ]
+      ],
+      "pieces": {
+        "phone-1": [],
+        "web-1": [],
+        "phone-2": [],
+        "web-2": [],
+        "phone-3": []
+      }
     },
     "objectImage": {
       "type": "object",
       "screens": [
         "web-1"
-      ]
+      ],
+      "pieces": {
+        "web-1": []
+      }
     }
   }
 }

@@ -44,17 +44,25 @@ screens:
     image: /images/portfolio/currculator/screens/phone3/image.webp
     alt: '휴대폰에서 본 책 계획 달력. 날짜마다 읽을 쪽수와 절이 있다. 배포 전 기능'
 heroCaption: '첫 화면에서 강의나 책을 고르면, 휴대폰 화면처럼 달력에 날짜별 계획이 채워집니다'
+objectImage: /images/portfolio/currculator/objectImage.webp
 problem:
   say: '공부를 시작하기도 전에, 언제 어디까지 할지 나누느라 시간을 썼습니다.'
   body: |-
     온라인 강의와 책으로 혼자 공부하면서 직접 겪은 불편입니다. 강의는 길이가 제각각인 수업 수십 개로, 책은 분량이 다른 여러 장으로 이루어져 있습니다. 하루 한 시간, 하루 서른 쪽이라고 정해도 어디까지가 그만큼인지 알려면 목차를 보며 하나씩 더해야 했습니다.
 
     그래서 강의 주소나 책 제목만 넣으면 목차를 찾아 이 계산을 대신하고, 요일마다 다른 공부 시간과 쉬는 날에 맞춘 날짜별 계획으로 보여 주는 앱을 만들기로 했습니다.
+  media:
+    image: /images/portfolio/currculator/problem/media/image.webp
+    alt: '먹색 바닥 위 노트북에 요일별 공부 시간과 쉬는 날을 정하는 일정 설정 화면이 보인다'
+    caption: '요일마다 다른 공부 시간과 쉬는 날을 정하는 화면입니다'
 goals:
   body: |-
     첫 목표는 강의 주소를 넣는 것부터 완성된 계획을 보는 것까지 막힘없이 이어지는 것이었습니다. 이 흐름을 먼저 완성한 뒤 책으로 넓혔습니다. 회원 가입은 빼고, 만든 계획은 사용자의 브라우저에 저장했습니다.
 
     두 가지는 꼭 지키기로 했습니다. 사이트가 프로그램으로 읽지 말라고 안내한 페이지는 읽지 않습니다. 그리고 수업이나 책의 절을 중간에 자르거나 순서를 바꾸지 않습니다.
+  media:
+    image: /images/portfolio/currculator/goals/media/image.webp
+    alt: '나무 책상 위 휴대폰에 11월 강의 달력과 그날의 수업 목록이 보이고, 옆에 연필과 검은 공책이 있다'
 approach:
   say: '목차를 읽는 일과 계획을 짜는 일을 따로 나눴습니다.'
   body: |-
@@ -67,6 +75,10 @@ approach:
     image: /images/portfolio/currculator/approach/diagram/image.svg
     alt: '강의 주소나 책 제목을 넣으면 서버가 접속해도 되는 주소인지 검사하고 강의와 책 정보를 읽어 같은 형식의 목차로 바꾼다. 브라우저는 이 목차를 날짜별로 나눠 계획으로 보여 주고 저장한다'
     caption: '사이트마다 다른 읽기는 서버가, 늘 같은 계획 짜기는 브라우저가 맡습니다'
+  media:
+    image: /images/portfolio/currculator/approach/media/image.webp
+    alt: '창살 그림자가 드리운 자리에 강의와 책 중 하나를 고르는 노트북 화면과 강의 달력이 뜬 휴대폰이 나란히 있다'
+    caption: '강의나 책을 고르면 날짜별 계획이 됩니다'
 choice1:
   title: '하루 목표에 가장 가까운 곳에서 끊기'
   body: |-
@@ -79,6 +91,10 @@ choice1:
     image: /images/portfolio/currculator/choice1/diagram/image.svg
     alt: '25, 20, 18, 30분 수업을 차례로 들을 때 두 개에서 끊으면 45분, 세 개에서 끊으면 63분이다. 목표 60분에 더 가까운 63분을 고른다'
     caption: '목표 60분에 더 가까운 63분에서 하루를 끝냅니다'
+  media:
+    image: /images/portfolio/currculator/choice1/media/image.webp
+    alt: '휴대폰의 강의 달력 화면을 가까이에서 본 모습. 11월 2일에 들을 수업 세 줄에 초점이 맞춰져 있다'
+    caption: '수업들이 하루 목표에 맞춰 날짜별로 묶입니다'
 choice2:
   title: '쪽 번호가 없는 책도 나눌 수 있게 하기'
   body: |-
@@ -94,6 +110,10 @@ choice2:
 gallery:
   body: |-
     첫 화면에서 강의와 책 가운데 하나를 고릅니다. 강의 계획은 컴퓨터와 휴대폰에서 달력으로 보고, 날짜를 누르면 그날 들을 수업이 나옵니다. 책은 나누는 방식을 고르면 날짜마다 읽을 쪽수가 달력에 나옵니다. 책을 나누는 화면과 책 계획 화면은 아직 배포 전입니다.
+  media:
+    image: /images/portfolio/currculator/gallery/media/image.webp
+    alt: '검은 바닥에 다섯 화면이 나란히 있다. 왼쪽부터 강의 달력, 강의와 책 고르기, 책 나누는 방식, 강의의 한 주 계획, 책 달력이다'
+    caption: '책을 나누는 화면과 책 계획 화면은 배포 전입니다'
 result:
   say: '실제 온라인 강의 5개로 시험해, 단순한 규칙보다 하루 목표에 더 가까운 계획을 만들었습니다.'
   body: |-
