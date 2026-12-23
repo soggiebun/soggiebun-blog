@@ -51,12 +51,12 @@
       {"kind": "box", "x": 287.3, "y": 283, "w": 82.7, "h": 44, "r": 22, "z": 12}
     ]
   },
-  "play": {"problem": ["web-1", "web-2"], "choice1": ["phone-1", "phone-2"]},
+  "play": {"problem": ["web-1", "web-2"]},
   "shots": {
     "problem": {"type": "material", "surface": "stone", "props": ["map", "pebbles"]},
     "goals": {"type": "object", "screens": ["phone-1"]},
-    "approach": {"type": "exploded", "screens": ["web-1"]},
-    "choice1": {"type": "clay"},
+    "approach": {"type": "exploded", "screens": ["web-1"], "pieces": { "web-1": [1, 6, 8, 9, 10, 11] }},
+    "choice1": {"type": "clay", "screens": ["phone-2"]},
     "choice2": {"type": "macro", "screens": ["web-2"], "focus": [513, 596]},
     "gallery": {"type": "lineup", "arrange": "row", "screens": ["web-1", "phone-1", "phone-2", "phone-3", "web-2"]},
     "result": {"type": "shadow", "shadow": "leaves", "screens": ["web-2", "phone-3"]},
