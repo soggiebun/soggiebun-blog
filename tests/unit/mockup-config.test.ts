@@ -260,6 +260,24 @@ describe('설정 검사', () => {
     p.shots.approach.pieces = { 'web-1': [9] };
     expect(checkProject(p, SCREENS).join()).toMatch(/approach.*9번/);
   });
+  test('pieces에 그 칸에 나오지 않는 화면을 적으면 이름과 나오는 화면을 알려 준다', () => {
+    expect(errors((p) => (p.shots.approach.pieces = { 'phone-1': [0] }))).toMatch(/shots\.approach.*phone-1.*나오지 않는.*web-1/);
+    expect(errors((p) => (p.shots.approach.pieces = { 'web-1': [0] }))).toBe('');
+    // 영상에 나오는 화면은 모두 이 칸의 화면이다
+    expect(
+      errors((p) => {
+        p.lifts['web-2'] = [{ ...p.lifts['web-1'][0] }];
+        p.play = { approach: ['web-1', 'web-2'] };
+        p.shots.approach.pieces = { 'web-2': [0] };
+      }),
+    ).toBe('');
+  });
+  test.each([[1], ['0'], [null], [{ 0: true }]])('pieces의 값이 배열이 아니면 적는 법을 알려 준다: %j', (value) => {
+    expect(errors((p) => (p.shots.approach.pieces = { 'web-1': value }))).toMatch(/shots\.approach.*web-1.*\[0, 1\]/);
+  });
+  test.each([[[0]], ['web-1'], [3], [null]])('pieces 자체가 화면별 묶음이 아니면 적는 법을 알려 준다: %j', (value) => {
+    expect(errors((p) => (p.shots.approach.pieces = value))).toMatch(/shots\.approach.*pieces.*"web-1": \[0, 1\]/);
+  });
   test('영상은 6~10.2초이고, 화면 분해가 아니면 두 장이 필요하다', () => {
     expect(errors((p) => (p.play.problem = ['web-1']))).toContain('두 장');
     expect(errors((p) => (p.play.problem = ['web-1', { screen: 'web-2', seconds: 9 }]))).toContain('10.2');

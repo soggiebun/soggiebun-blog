@@ -119,7 +119,19 @@ export function checkProject(p, screens) {
     for (const x of new Set([...(s.screens ?? []), ...used])) has(x, at);
     for (const [k, type] of Object.entries(ONLY))
       if (s[k] !== undefined && s.type !== type && TYPES.includes(s.type)) out.push(`${at}: ${k}는 ${type}에서만 써요 (지금 ${s.type})`);
-    for (const [name, picked] of Object.entries(s.pieces ?? {})) {
+    const isGroup = s.pieces !== null && typeof s.pieces === 'object' && !Array.isArray(s.pieces);
+    if (s.pieces !== undefined && !isGroup) out.push(`${at}: pieces는 화면마다 조각 번호를 묶어 적어요 → { "web-1": [0, 1] }`);
+    // 이 칸의 사진과 영상에 나오는 화면
+    const shown = new Set([...used, ...(used.length ? playOf(p, slot).map((x) => x.screen) : [])]);
+    for (const [name, picked] of Object.entries(isGroup ? s.pieces : {})) {
+      if (shown.size && !shown.has(name)) {
+        out.push(`${at}: pieces의 ${name}은 이 칸에 나오지 않는 화면이에요 (나오는 화면: ${[...shown].join(', ')})`);
+        continue;
+      }
+      if (!Array.isArray(picked)) {
+        out.push(`${at}: pieces의 ${name}은 조각 번호를 [0, 1]처럼 배열로 적어요 → ${JSON.stringify(picked)}`);
+        continue;
+      }
       const list = p.lifts?.[name] ?? [];
       for (const i of picked) {
         if (!list[i]) out.push(`${at}: pieces의 ${name} ${i}번 조각이 lifts에 없어요`);
