@@ -1,17 +1,21 @@
 import { getCollection } from 'astro:content';
 import { isValidSlug } from './posts';
+import { coverShot, type CoverShot } from './project-layout';
 import type { Screen } from './project-schema';
 import { visibleProjects, type Project } from './projects';
 import { portfolioPath } from './urls';
 
+/** 소개 페이지의 앱 카드 */
 export type ProjectCard = {
   slug: string;
   title: string;
   summary?: string;
   platform?: string;
+  color?: string;
   cardImage?: Screen;
-  status: Project['status'];
-  href: string | null; // 공개 예정은 상세 페이지가 없어 null
+  /** 카드 그림이 없을 때 대신 쓰는, 목록과 같은 대표 화면 */
+  shot?: CoverShot;
+  href: string;
 };
 
 /** 보이는 프로젝트를 화면 순서대로. 개발 서버에서는 초안도 나온다. */
@@ -27,15 +31,19 @@ export async function getProjects(): Promise<Project[]> {
   return visibleProjects(projects, import.meta.env.DEV);
 }
 
+/** 상세가 있는 앱만 화면 순서대로. 공개 예정은 뺀다. */
 export async function getProjectCards(): Promise<ProjectCard[]> {
   const projects = await getProjects();
-  return projects.map(({ slug, title, summary, platform, cardImage, status }) => ({
-    slug,
-    title,
-    summary,
-    platform,
-    cardImage,
-    status,
-    href: status === 'upcoming' ? null : portfolioPath(slug),
-  }));
+  return projects
+    .filter((p) => p.status !== 'upcoming')
+    .map(({ slug, title, summary, platform, color, cardImage, kind, screens }) => ({
+      slug,
+      title,
+      summary,
+      platform,
+      color,
+      cardImage,
+      shot: cardImage ? undefined : coverShot(kind, screens),
+      href: portfolioPath(slug),
+    }));
 }

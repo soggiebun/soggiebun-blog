@@ -34,7 +34,8 @@ test('기본 정보', () => {
   expect(p.color?.toUpperCase()).toBe('#F0603F');
   expect(p.startDate?.toISOString().slice(0, 10)).toBe('2026-11-10');
   expect(p.endDate).toBeUndefined();
-  expect(p.links).toEqual([{ label: 'GitHub (비공개)', url: 'https://github.com/healtheefart/booting' }]);
+  // 저장소가 비공개라 링크를 걸지 않는다.
+  expect(p.links).toEqual([]);
 });
 
 test('모든 구간에 본문이 있다', () => {

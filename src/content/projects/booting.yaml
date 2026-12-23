@@ -19,9 +19,6 @@ tech:
   - Expo(React Native)
   - PGlite
   - Jest
-links:
-  - label: GitHub (비공개)
-    url: https://github.com/healtheefart/booting
 screens:
   phone1:
     image: /images/portfolio/booting/screens/phone1/image.webp
