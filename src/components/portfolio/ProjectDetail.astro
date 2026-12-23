@@ -14,11 +14,6 @@ export interface Props {
 const { project, next } = Astro.props;
 const palette = project.color ? paletteOf(project.color) : GRAY_PALETTE;
 const sections = sectionsOf(project);
-const jumps = [
-  { id: 'problem', label: '과제' },
-  { id: 'approach', label: '접근' },
-  { id: 'result', label: '결과' },
-].filter((j) => sections.some((key) => key === j.id));
 
 const style = [
   `--deep:${palette.deep}`,
@@ -33,13 +28,6 @@ const style = [
   {
     sections.length > 0 && (
       <div class="story">
-        {jumps.length > 0 && (
-          <nav class="jump" aria-label="본문 바로 가기">
-            {jumps.map((j) => (
-              <a href={`#${j.id}`}>{j.label}</a>
-            ))}
-          </nav>
-        )}
         {sections.map((key) => (
           <StorySection project={project} name={key} />
         ))}
@@ -69,52 +57,9 @@ const style = [
     position: relative;
     padding-top: 104px;
   }
-  .jump {
-    position: absolute;
-    left: var(--gut);
-    top: 112px;
-    border: 1px solid var(--ink);
-  }
-  .jump a {
-    display: block;
-    min-width: 92px;
-    padding: 10px 16px;
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 24px;
-    text-decoration: none;
-  }
-  .jump a + a {
-    border-top: 1px solid var(--ink);
-  }
-  .jump a:hover {
-    background: var(--deep);
-    color: var(--on-deep);
-  }
-  .jump a:focus-visible {
-    position: relative;
-    outline: 3px solid var(--ink);
-    outline-offset: 3px;
-  }
   @media (max-width: 1100px) {
     .story {
       padding-top: 72px;
-    }
-    .jump {
-      position: static;
-      display: grid;
-      grid-auto-columns: 1fr;
-      grid-auto-flow: column;
-      width: min(640px, 100% - 32px);
-      margin: 0 auto 56px var(--col-left, auto);
-    }
-    .jump a {
-      min-width: 0;
-      text-align: center;
-    }
-    .jump a + a {
-      border-top: 0;
-      border-left: 1px solid var(--ink);
     }
   }
   /* 가운데 기둥이 첫 화면 글의 왼쪽 선과 조금만 어긋나는 폭에서는 그 선에 맞춘다. */

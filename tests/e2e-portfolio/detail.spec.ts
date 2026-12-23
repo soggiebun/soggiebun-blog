@@ -78,21 +78,18 @@ test('위쪽: 틀에 맞는 기기와 캡션이 보인다', async ({ page }) => 
   await expect(phones).toHaveCount(1);
 });
 
-test('바로 가기: 있는 구간으로만 이어지고 제목이 헤더에 가리지 않는다', async ({ page }) => {
+test('본문 목차 상자가 없고, 구간 주소로 열면 제목이 헤더에 가리지 않는다', async ({ page }) => {
   await open(page, 'web-full');
-  const jump = page.getByRole('navigation', { name: '본문 바로 가기' }).locator('a');
-  await expect(jump).toHaveText(['과제', '접근', '결과']);
-  for (const [i, id] of ['problem', 'approach', 'result'].entries()) {
-    await expect(jump.nth(i)).toHaveAttribute('href', `#${id}`);
-    await jump.nth(i).click();
-    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+  await expect(page.locator('main').getByRole('navigation')).toHaveCount(0);
+  await expect(page.locator('main a[href^="#"]')).toHaveCount(0);
+  for (const id of ['problem', 'approach', 'result']) {
+    await page.goto(`/portfolio/web-full/#${id}`);
     await expect
       .poll(async () => {
         const top = (await boxOf(page.locator(`#${id}`))).y;
         return top >= 118 && top < 300;
       })
       .toBe(true);
-    await page.evaluate(() => window.scrollTo(0, 0));
   }
 });
 
@@ -488,8 +485,6 @@ for (const width of [375, 761, 768, 900, 1024, 1440]) {
       const lefts = await columns.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left));
       expect(lefts.length, slug).toBeGreaterThan(5);
       for (const left of lefts) expect(left, slug).toBeCloseTo(expected, 0);
-      // 넓은 화면의 바로 가기는 왼쪽 여백에 따로 선다
-      if (width <= 1100) expect((await boxOf(page.locator('.jump'))).x, slug).toBeCloseTo(width > 760 ? expected : 16, 0);
     }
   });
 }
