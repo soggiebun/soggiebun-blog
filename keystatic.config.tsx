@@ -35,14 +35,14 @@ const picture = (size?: string) => ({
 const screen = (label: string) => fields.object(picture(), { label });
 const diagram = () =>
   fields.object(
-    { ...picture('SVG나 PNG, 폭 880px'), caption: fields.text({ label: '캡션' }) },
+    { ...picture('SVG나 PNG, 폭 880px'), caption: fields.text({ label: '캡션', description: '화면에는 나오지 않고 화면 낭독기가 구조도 이름으로 읽어요.' }) },
     { label: '구조도', description: '대체 글에는 무엇이 어디로 흐르는지 적어요.' },
   );
 const mockup = (size: string) =>
   fields.object(
     {
       ...picture(`${size}. 영상 칸에는 정지 화면을 넣어요.`),
-      caption: fields.text({ label: '캡션' }),
+      caption: fields.text({ label: '캡션', description: '화면에는 나오지 않아요.' }),
       video: fields.file({ label: '영상 (mp4)', description: '영상 칸에만 넣어요. 소리 없는 mp4.', ...PROJECT_DIR }),
     },
     { label: '목업', description: size },
@@ -248,7 +248,7 @@ export default config({
           },
           { label: '앱 화면 캡처', description: '공개 필수: 웹앱형은 웹 화면 1, 모바일앱형은 휴대폰 화면 1' },
         ),
-        heroCaption: fields.text({ label: '첫 화면 캡션' }),
+        heroCaption: fields.text({ label: '첫 화면 캡션', description: '화면에는 나오지 않아요.' }),
         problem: fields.object(
           {
             say: fields.text({ label: '한 문장' }),

@@ -30,11 +30,12 @@ const webpSize = (image: string): number[] => {
 
 test('기본 정보', () => {
   const p = data();
-  expect(p).toMatchObject({ title: '부팅', titleEn: 'Booting', status: 'published', kind: 'mobile', order: 4 });
+  expect(p).toMatchObject({ title: '부팅', titleEn: 'Booting', status: 'published', kind: 'mobile', order: 0 });
   expect(p.color?.toUpperCase()).toBe('#F0603F');
   expect(p.startDate?.toISOString().slice(0, 10)).toBe('2026-11-10');
   expect(p.endDate).toBeUndefined();
-  expect(p.links).toEqual([{ label: 'GitHub (비공개)', url: 'https://github.com/healtheefart/booting' }]);
+  // 저장소가 비공개라 링크를 걸지 않는다.
+  expect(p.links).toEqual([]);
 });
 
 test('모든 구간에 본문이 있다', () => {
@@ -90,7 +91,7 @@ test.each([
 });
 
 test.each([
-  ['phone1', '교환독서와 가족의 오늘 영상이 보이는 챌린지 화면'],
+  ['phone1', '밝은 바탕 가운데에 부팅 로고가 있는, 앱을 켜면 처음 나오는 화면'],
   ['phone2', '엄마의 쪽지에 가족이 영상으로 답한 채팅 화면'],
   ['phone3', '가족 네 명이 읽은 쪽수가 보이는 교환독서 상세 화면'],
 ] as const)('%s 화면', (key, alt) => {

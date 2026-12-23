@@ -2,7 +2,7 @@ title: 부팅
 titleEn: Booting
 status: published
 kind: mobile
-order: 4
+order: 0
 color: "#F0603F"
 platform: iOS · Android (출시 전)
 headline: |-
@@ -19,20 +19,17 @@ tech:
   - Expo(React Native)
   - PGlite
   - Jest
-links:
-  - label: GitHub (비공개)
-    url: https://github.com/healtheefart/booting
 screens:
   phone1:
     image: /images/portfolio/booting/screens/phone1/image.webp
-    alt: 교환독서와 가족의 오늘 영상이 보이는 챌린지 화면
+    alt: 밝은 바탕 가운데에 부팅 로고가 있는, 앱을 켜면 처음 나오는 화면
   phone2:
     image: /images/portfolio/booting/screens/phone2/image.webp
     alt: 엄마의 쪽지에 가족이 영상으로 답한 채팅 화면
   phone3:
     image: /images/portfolio/booting/screens/phone3/image.webp
     alt: 가족 네 명이 읽은 쪽수가 보이는 교환독서 상세 화면
-heroCaption: 가족과 함께 하는 목표를 모아 보고 바로 영상을 찍는 첫 화면
+heroCaption: 앱을 켜면 부팅 로고가 먼저 맞이한다
 objectImage: /images/portfolio/booting/objectImage.webp
 problem:
   say: 전화는 너무 본격적이고, 카톡은 놓치기 쉬웠다.

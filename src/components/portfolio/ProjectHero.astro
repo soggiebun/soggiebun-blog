@@ -92,11 +92,9 @@ const second = mobile ? screens.phone2 : screens.phone1;
       <figure class="shot">
         <DeviceFrame kind="web" src={main.image} alt={main.alt} loading="eager" />
         {second && <div class="over"><DeviceFrame kind="phone" src={second.image} alt={second.alt} loading="eager" /></div>}
-        {project.heroCaption && <figcaption>{project.heroCaption}</figcaption>}
       </figure>
     )
   }
-  {mobile && main && project.heroCaption && <p class="cap">{project.heroCaption}</p>}
 </div>
 
 <style>
@@ -205,13 +203,6 @@ const second = mobile ? screens.phone2 : screens.phone1;
   .links a:hover {
     text-decoration-thickness: 2px;
   }
-  figcaption,
-  .cap {
-    font-family: var(--mono);
-    font-size: 13px;
-    line-height: 1.5;
-    letter-spacing: 0.02em;
-  }
 
   /* 웹앱형 */
   .hero--web {
@@ -297,12 +288,6 @@ const second = mobile ? screens.phone2 : screens.phone1;
     right: calc(var(--hero-u) * 3);
     bottom: 0;
   }
-  figcaption {
-    margin-top: 12px;
-  }
-  .hero--web:not(.is-solo) figcaption {
-    max-width: calc(100% - var(--hero-u) * 25);
-  }
 
   /* 모바일앱형: 왼쪽 58칸이 글, 그 오른쪽이 대표색 면 */
   .hero--mobile {
@@ -338,9 +323,6 @@ const second = mobile ? screens.phone2 : screens.phone1;
   }
   .p2 {
     display: none;
-  }
-  .cap {
-    padding: 12px var(--gut) 0 calc(var(--gut) + var(--hero-u) * 58);
   }
   .hero--mobile.is-bare .top {
     min-height: 0;
@@ -387,9 +369,6 @@ const second = mobile ? screens.phone2 : screens.phone1;
       --w: 24cqw;
       right: 8px;
     }
-    .hero--web:not(.is-solo) figcaption {
-      max-width: 64cqw;
-    }
 
     .hero--mobile .top {
       min-height: 0;
@@ -423,8 +402,9 @@ const second = mobile ? screens.phone2 : screens.phone1;
       right: 16px;
       bottom: 6cqw;
     }
-    .cap {
-      padding: 9cqw 16px 0;
+    /* 대표색 면 아래로 6cqw 나온 휴대폰만큼 자리를 남긴다. */
+    .hero--mobile:not(.is-bare) {
+      margin-bottom: 6cqw;
     }
   }
 </style>
