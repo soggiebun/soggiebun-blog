@@ -10,9 +10,12 @@ test('소개의 앱 카드는 공개한 앱과 수와 순서가 같고, 없으�
   await expect(apps.locator('[data-app]')).toHaveCount(count);
   test.skip(count === 0, '공개된 앱이 없다');
 
-  const names = await apps.locator('h3').allInnerTexts();
+  // 이름은 화면마다 한글·영문이 다를 수 있어 상세 주소로 비교한다.
+  const hrefs = (links: Element[]) => links.map((a) => a.getAttribute('href'));
+  const inAbout = await apps.locator('h3 a').evaluateAll(hrefs);
+  expect(inAbout).toHaveLength(count);
   await page.goto('/portfolio/');
-  expect(await page.locator('[data-project] h2:has(a)').allInnerTexts()).toEqual(names);
+  expect(await page.locator('[data-project] h2 a').evaluateAll(hrefs)).toEqual(inAbout);
 });
 
 test.describe('공개된 앱이 있을 때', () => {

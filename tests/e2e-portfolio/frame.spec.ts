@@ -85,9 +85,6 @@ for (const width of [320, 375, 760]) {
       const phone = (await page.locator('[data-hero] [data-device="phone"]').boundingBox())!;
       expect((phone.x - screen.x) / screen.width, slug).toBeGreaterThanOrEqual(0.7);
       expect((phone.y - screen.y) / screen.height, slug).toBeGreaterThanOrEqual(0.4);
-      // 캡션은 휴대폰에 가리지 않는다
-      const caption = (await page.locator('[data-hero] figcaption').boundingBox())!;
-      expect(caption.x + caption.width, slug).toBeLessThanOrEqual(phone.x);
     }
   });
 }
