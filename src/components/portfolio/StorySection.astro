@@ -32,7 +32,7 @@ const layout = shotLayout(project.kind, name);
 
 <section class:list={['part', { 'part--major': major }]} data-section={name}>
   <div class="txt">
-    {major ? <h2 id={name} tabindex="-1">{title}</h2> : <h3>{title}</h3>}
+    {major ? <h2 id={name}>{title}</h2> : <h3>{title}</h3>}
     {section.say && <p class="say"><Lines text={section.say} /></p>}
     {paragraphs(section.body ?? '').map((p) => <p><Lines text={p} /></p>)}
   </div>
@@ -65,9 +65,6 @@ const layout = shotLayout(project.kind, name);
     letter-spacing: -0.035em;
     /* 위에 붙는 헤더(118px)에 가리지 않게 */
     scroll-margin-top: 140px;
-  }
-  h2:focus {
-    outline: none;
   }
   h3 {
     font-size: 24px;
