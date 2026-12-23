@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { clean } from './lib/clean.mjs';
 import { encode } from './lib/encode.mjs';
 import { finish } from './lib/finish.mjs';
+import { bare, corners, flicker, report } from './lib/flicker.mjs';
 import { WORK, checkProject, loadProject, outputOf } from './lib/project.mjs';
 import { frames, stageOf, still, withStage } from './lib/render.mjs';
 
@@ -65,5 +66,8 @@ await withStage(async (page) => {
     const file = outputOf(slug, slot, 'video');
     encode(work(slot, 'clean'), file);
     console.log(`${slot} ${s.type} ${s.size.join('×')} ${s.dur.toFixed(1)}초 ${(fs.statSync(file).size / 1e6).toFixed(2)}MB, 걸린 시간 ${took()} → ${short(file)}`);
+    const at = bare(r.quads, ...s.size);
+    const jumps = report(flicker(at.length ? corners(file).map((row) => at.map((k) => row[k])) : []));
+    if (jumps) console.log(`  확인: ${slot} 영상의 ${jumps}`);
   }
 });
