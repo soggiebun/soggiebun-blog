@@ -22,6 +22,10 @@ test('영상 없이 정지 이미지만 쓴다', () => {
 
 test('YAML의 모든 이미지가 있다', () => {
   const paths = [...new Set(JSON.stringify(load()).match(/\/images\/portfolio\/kontrip\/[^"]+/g) ?? [])];
-  expect(paths.length).toBeGreaterThanOrEqual(16);
+  expect(paths.length).toBeGreaterThanOrEqual(14);
   expect(paths.filter((p) => !existsSync(`public${p}`))).toEqual([]);
+});
+
+test('사진 출처를 결과 글에 적는다', () => {
+  expect(load().result.body).toContain('화면 속 장소 사진 출처: 한국관광공사');
 });

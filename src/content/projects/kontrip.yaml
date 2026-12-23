@@ -23,10 +23,10 @@ links: []
 screens:
   web1:
     image: /images/portfolio/kontrip/screens/web1/image.webp
-    alt: 컴퓨터로 연 지도 화면. 왼쪽에 장소 목록이 있고 지도 위에 번호가 붙은 핀 다섯 개가 있다
+    alt: 컴퓨터로 여행 일정을 짜는 화면. 1일차에 들를 곳 세 곳이 순서대로 있고 옆 지도에 위치가 보인다
   web2:
     image: /images/portfolio/kontrip/screens/web2/image.webp
-    alt: 컴퓨터로 여행 일정을 짜는 화면. 1일차에 들를 곳 세 곳이 순서대로 있고 옆 지도에 위치가 보인다
+    alt: 컴퓨터로 연 지도 화면. 왼쪽에 장소 목록이 있고 지도 위에 번호가 붙은 핀 다섯 개가 있다
   phone1:
     image: /images/portfolio/kontrip/screens/phone1/image.webp
     alt: 휴대폰으로 연 지도 화면. 아래에 장소 목록이 펼쳐져 있다
@@ -36,7 +36,7 @@ screens:
   phone3:
     image: /images/portfolio/kontrip/screens/phone3/image.webp
     alt: 휴대폰으로 연 여행 일정 화면. 날짜별로 들를 곳이 보인다
-heroCaption: "지도에서 촬영지를 찾는 화면. 장소 사진 출처: 한국관광공사"
+heroCaption: "날짜별로 들를 곳을 담아 여행 코스를 짜는 화면. 장소 사진 출처: 한국관광공사"
 objectImage: /images/portfolio/kontrip/objectImage.webp
 problem:
   say: 한국어를 모르는 팬은 드라마 속 그 장소가 어디인지 찾기 어렵습니다.
@@ -66,8 +66,8 @@ approach:
     caption: 지도를 열고 목록이 나올 때까지
   media:
     image: /images/portfolio/kontrip/approach/media/image.webp
-    alt: 지도 화면이 층층이 나뉘어 떠 있다. 장소 목록, 지도 위 번호, 고른 장소의 정보가 따로 보인다
-    caption: 지도 화면을 나눈 모습. 장소 목록, 지도 위 번호, 고른 장소의 정보
+    alt: 컴퓨터로 연 지도 화면. 왼쪽부터 장소 목록, 고른 장소의 정보, 번호 핀이 꽂힌 지도가 보인다
+    caption: 지도 화면. 왼쪽부터 장소 목록, 고른 장소의 정보, 지도
 choice1:
   title: 관광 정보가 늦어도 장소 화면은 열립니다
   body: |-
@@ -78,10 +78,6 @@ choice1:
     image: /images/portfolio/kontrip/choice1/diagram/image.svg
     alt: 장소를 누르면 소개, 휠체어 이용 정보, 반려동물 정보를 동시에 요청한다. 반려동물 정보가 시간 안에 오지 않아 나머지 둘만 모아 장소 화면을 여는 흐름
     caption: 하나가 늦어도 나머지로 화면을 엽니다
-  media:
-    image: /images/portfolio/kontrip/choice1/media/image.webp
-    alt: 휴대폰으로 연 장소 화면. 제주목 관아의 사진과 소개, 휠체어 이용 정보가 보인다
-    caption: 장소를 눌러 소개와 이용 정보를 보는 화면
 choice2:
   title: 일정을 저장할 때 되풀이되던 일을 줄였습니다
   body: |-
@@ -92,10 +88,6 @@ choice2:
     image: /images/portfolio/kontrip/choice2/diagram/image.svg
     alt: 다섯 곳이 담긴 일정을 저장할 때의 비교. 예전에는 장소를 한 곳씩 다섯 번 찾았고, 지금은 다섯 곳을 모아 한꺼번에 찾고 함께 저장한다
     caption: 다섯 곳이 담긴 일정을 저장할 때
-  media:
-    image: /images/portfolio/kontrip/choice2/media/image.webp
-    alt: 여행 일정 화면을 가까이에서 본 모습. 들를 곳 세 곳이 순서대로 이어져 있다
-    caption: 하루에 들를 곳을 순서대로 담은 일정
 gallery:
   body: |-
     왼쪽부터 지도에서 장소 찾기, 휴대폰으로 찾기, 장소 살펴보기, 완성한 일정 보기, 컴퓨터에서 일정 짜기입니다.
@@ -108,6 +100,8 @@ result:
     지도에서 장소를 고르고, 정보를 확인하고, 날짜별 일정에 담아 저장할 수 있습니다. 관광 정보 일부가 오지 않아도 장소 화면은 열립니다.
 
     지금은 휴대폰에서 더 쓰기 편하도록 화면을 고치며 계속 개발하고 있습니다.
+
+    화면 속 장소 사진 출처: 한국관광공사
   media:
     image: /images/portfolio/kontrip/result/media/image.webp
     alt: 나뭇잎 그림자가 드리운 벽 앞에 노트북과 휴대폰이 있고 같은 여행 일정이 떠 있다

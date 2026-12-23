@@ -61,7 +61,7 @@
 | 기간 | 시작 `2026-05-25`, 종료일 비움(진행 중) | 첫 커밋, 사용자 답변 "계속 개발 중" |
 | 기술 | Java 21, Spring Boot, jOOQ, PostgreSQL · PostGIS, Next.js, TypeScript | `README.md`, `package.json` |
 | 링크 | `links: []` | |
-| 첫 화면 캡션 | 지도에서 촬영지를 찾는 화면. 장소 사진 출처: 한국관광공사 | |
+| 첫 화면 캡션 | 날짜별로 들를 곳을 담아 여행 코스를 짜는 화면. 장소 사진 출처: 한국관광공사 | 페이지에는 캡션이 나오지 않아 사진 출처를 "결과" 글 끝에도 적는다 |
 
 ## 구간별 글
 
@@ -109,6 +109,8 @@
 - **본문:** 지도에서 장소를 고르고, 정보를 확인하고, 날짜별 일정에 담아 저장할 수 있습니다. 관광 정보 일부가 오지 않아도 장소 화면은 열립니다.
 
   지금은 휴대폰에서 더 쓰기 편하도록 화면을 고치며 계속 개발하고 있습니다.
+
+  화면 속 장소 사진 출처: 한국관광공사
 - **근거:** 아래 테스트, `kontrip-frontend/docs/mobile/plans/`, 사용자 답변
 
 ### 확인한 방법
@@ -165,22 +167,19 @@
 |---|---|---|---|---|
 | 과제 (영상) | 실물 재질: 접힌 종이 지도, 돌 | `web-1` → `web-2` | 목록 첫 카드, 번호 핀, 상세 패널 | 16:9 |
 | 목표와 제약 | 단독 오브제 | `phone-1` | 번호 핀, 펼친 목록 | 1:1 |
-| 접근 | 화면 분해 | `web-1` | 목록 카드 5장, 번호 핀, 상세 패널을 층으로 나눔 | 16:9 |
-| 선택 1 (영상) | 점토 세트 | `phone-1` → `phone-2` | 누르는 장소 카드, 무장애 정보 칸 | 4:5 |
-| 선택 2 | 초근접 | `web-2` | 들르는 곳 카드 3장과 순서 선 | 4:3 |
+| 접근 | 화면 한 장(3D 아님): 옅은 회청색 배경 위의 둥근 창과 커서, 주소창 없음 | `web-1` | 없음 | 16:9 |
 | 화면 모음 | 나란히 | 5장 모두 | 없음 | 12:5 |
 | 결과 | 빛과 그림자: 나뭇잎 | `web-2`, `phone-3` | 경로가 그려진 지도 | 16:9 |
 | 다음 프로젝트용 물체 | 단독 오브제 | `web-1` | 없음 | 1:1 |
 
+- 화면 속 카드를 띄우지 않는다(`pieces`를 화면마다 빈 배열로 둔다).
 - **캡션**(화면만 보고 무엇을 하는지 알 수 있게 쓴다)
   - 과제: 지도에서 촬영지를 찾는 화면
-  - 접근: 지도 화면을 나눈 모습. 장소 목록, 지도 위 번호, 고른 장소의 정보
-  - 선택 1: 장소를 눌러 소개와 이용 정보를 보는 화면
-  - 선택 2: 하루에 들를 곳을 순서대로 담은 일정
+  - 접근: 지도 화면. 왼쪽부터 장소 목록, 고른 장소의 정보, 지도
   - 결과: 같은 일정을 컴퓨터와 휴대폰에서 본 화면
 - **과제 영상:** 목록 첫 장소를 누르면 지도 화면이 옆으로 넘어가고 코스 화면의 카드가 솟는다. 화면당 3.6초, 모두 7.2초.
-- **선택 1 영상:** 장소 카드를 누르면 상세로 넘어가고 소개와 휠체어 이용 정보가 차례로 솟는다. 화면당 3.2초, 모두 6.4초.
-- 유형 7가지를 쓰고, 같은 유형이 이어지지 않으며, 점토 세트는 한 번이다.
+- 선택 1과 선택 2는 구조도만 쓰고 목업은 넣지 않는다.
+- 접근 그림과 첫 화면의 `web1`(여행 코스)은 `node tools/mockup/projects/kontrip/flat.mjs`로 만든다. 지도 화면은 `web2`에 둔다.
 
 ## 공통 틀에 바라는 점
 
@@ -252,12 +251,12 @@ test('틀, 대표색, 기간', () => {
 
 **Files:**
 - Create: `tools/mockup/projects/kontrip/project.json`
-- Create: `public/images/portfolio/kontrip/{problem,goals,approach,choice1,choice2,gallery,result}/media/image.webp`, `{problem,choice1}/media/video.mp4`, `objectImage.webp`
+- Create: `public/images/portfolio/kontrip/{problem,goals,approach,gallery,result}/media/image.webp`, `objectImage.webp`
 
 **Interfaces:**
 - Consumes: 공통 도구의 `project.json` 규격, `node cli.mjs still|video <slug> [칸…] [--draft]`, Task 3의 `screens/`
 
-- [ ] **Step 1: `project.json`을 쓴다.** `kind: "web"`, `color: "#22A6AA"`, `play: { "problem": ["web-1","web-2"], "choice1": ["phone-1","phone-2"] }`. `shots`는 "목업" 표를 따른다. `lifts` 좌표는 캡처에서 재고, 누르는 카드 하나에만 `tap`을 준다.
+- [ ] **Step 1: `project.json`을 쓴다.** `kind: "web"`, `color: "#22A6AA"`, `play: { "problem": ["web-1","web-2"] }`. `shots`는 "목업" 표를 따른다. `lifts` 좌표는 캡처에서 재고, 누르는 카드 하나에만 `tap`을 준다.
 - [ ] **Step 2: 설정 검사.** `npx vitest run tests/unit/mockup-config.test.ts` → PASS
 - [ ] **Step 3: 낮은 품질로 먼저 만든다.** `tools/mockup`에서 `node cli.mjs still kontrip --draft`. 사용자에게 한 화면에 모아 보여 주고 확인받는다.
 - [ ] **Step 4: 완성본을 만든다.** `node cli.mjs still kontrip`
@@ -269,7 +268,7 @@ test('틀, 대표색, 기간', () => {
 **Files:**
 - Modify: `tests/unit/project-kontrip.test.ts`, `src/content/projects/kontrip.yaml`
 
-- [ ] **Step 1: 파일 검사를 더한다.** 테스트 `YAML의 모든 이미지가 있다`: YAML에서 `/images/portfolio/kontrip/`로 시작하는 값을 모두 모아 `public` 아래에 없는 것의 목록이 `[]`이고, 모은 값이 16개 이상이다. `npx vitest run tests/unit/project-kontrip.test.ts` → PASS
+- [ ] **Step 1: 파일 검사를 더한다.** 테스트 `YAML의 모든 이미지가 있다`: YAML에서 `/images/portfolio/kontrip/`로 시작하는 값을 모두 모아 `public` 아래에 없는 것의 목록이 `[]`이고, 모은 값이 14개 이상이다. `npx vitest run tests/unit/project-kontrip.test.ts` → PASS
 - [ ] **Step 2: 초안으로 화면을 본다.** 빈 포트에서 dev 서버를 띄우고 `verifier`가 `portfolio/kontrip/`을 1280·768·375px로 찍는다. 가로 넘침과 빈칸을 확인하고 내가 띄운 서버만 끈다.
 - [ ] **Step 3: 용량 확인.** `public/images/portfolio/kontrip` 합계가 3MB 안팎인지 본다. 크게 넘으면 큰 이미지부터 줄인다.
 - [ ] **Step 4: 사용자에게 글과 화면을 보여 주고 공개해도 되는지 묻는다.**
@@ -279,11 +278,10 @@ test('틀, 대표색, 기간', () => {
 ## 나중에 할 일: 목업 영상
 
 - 2026.12.23에 영상은 나중 작업으로 미뤘다. 지금은 정지 이미지만으로 페이지를 완성한다.
-- 대상은 과제 영상과 선택 1 영상이다. 구성은 "목업" 절의 설명을 따른다.
-- `project.json`의 `play`에는 과제만 남겨 둔다. 정지 이미지도 `play`의 첫 화면을 쓰므로, 선택 1은 장소 상세(`phone-2`)로 찍으려고 뺐다.
-- 선택 1 영상을 만들 때 `play`에 `"choice1": ["phone-1", "phone-2"]`를 다시 넣는다.
+- 대상은 과제 영상이다. 구성은 "목업" 절의 설명을 따른다.
+- `project.json`의 `play` 설정은 지우지 않고 남겨 둔다.
 - 시작할 때 할 일
   - `ffmpeg` 설치를 사용자에게 확인받는다.
-  - `node cli.mjs video kontrip problem choice1`로 만든다.
-  - `kontrip.yaml`의 `problem`, `choice1`에 `video` 줄을 다시 넣는다.
-  - 길이(7.2초, 6.4초), 소리 없음, 멈춤 단추, 움직임 줄이기의 정지 화면을 확인한다.
+  - `node cli.mjs video kontrip problem`으로 만든다.
+  - `kontrip.yaml`의 `problem`에 `video` 줄을 다시 넣는다.
+  - 길이(7.2초), 소리 없음, 멈춤 단추, 움직임 줄이기의 정지 화면을 확인한다.
