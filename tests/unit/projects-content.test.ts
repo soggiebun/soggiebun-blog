@@ -58,12 +58,12 @@ describe('getProjectCards', () => {
 
   test('카드에 쓰는 칸만 돌려주고, 없는 칸은 비운다', async () => {
     load(
-      entry('a', { title: '하나', order: 1, summary: '설명', platform: '웹', color: '#22A6AA', role: '역할' }),
+      entry('a', { title: '하나', titleEn: 'One', order: 1, summary: '설명', platform: '웹', color: '#22A6AA', role: '역할' }),
       entry('b', { title: '둘', order: 2 }),
     );
     expect(await getProjectCards()).toEqual([
-      { slug: 'a', title: '하나', summary: '설명', platform: '웹', color: '#22A6AA', href: '/portfolio/a/' },
-      { slug: 'b', title: '둘', href: '/portfolio/b/' },
+      { slug: 'a', name: 'One', summary: '설명', platform: '웹', color: '#22A6AA', href: '/portfolio/a/' },
+      { slug: 'b', name: '둘', href: '/portfolio/b/' },
     ]);
   });
 

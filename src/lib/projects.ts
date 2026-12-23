@@ -88,7 +88,7 @@ export function paragraphs(text: string): string[] {
     .filter(Boolean);
 }
 
-/** 상세 맨 위와 공유 이미지에서 가장 크게 쓰는 앱 이름. */
+/** 목록, 상세 맨 위, 소개의 앱 카드, 공유 이미지에서 가장 크게 쓰는 앱 이름. */
 export function displayName(p: Pick<Project, 'title' | 'titleEn'>): string {
   return p.titleEn ?? p.title;
 }
