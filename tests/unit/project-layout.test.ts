@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { spreadLayout } from '../../src/lib/project-layout';
+import { coverShot, spreadLayout } from '../../src/lib/project-layout';
 import type { Project } from '../../src/lib/projects';
 
 const NAMES = ['web1', 'web2', 'phone1', 'phone2', 'phone3'] as const;
@@ -50,5 +50,7 @@ describe('spreadLayout', () => {
   ])('%s에 %j가 있으면 %s를 %s 틀로 보여 준다', (kind, names, picked, device) => {
     const { shot } = spreadLayout(kind, screensOf(...names));
     expect([shot?.screen.alt, shot?.device]).toEqual([picked, device]);
+    // 소개 페이지 카드도 같은 화면을 쓴다
+    expect(coverShot(kind, screensOf(...names))).toEqual({ device, screen: shot?.screen });
   });
 });
