@@ -49,6 +49,7 @@ class Screen {
     this.cx = this.cv.getContext('2d', { willReadFrequently: true });
     this.tex = this.texture(this.cv);
     this.glow = d.glow ?? 0.12;
+    this.reflect = d.reflect ?? 1; // 바깥 빛을 되비추는 몫
     const g = new THREE.ShapeGeometry(rr(this.W * U, this.H * U, (web ? 10 : 44) * U), 24);
     const [p, uv] = [g.attributes.position, g.attributes.uv];
     for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (this.W * U) + 0.5, p.getY(i) / (this.H * U) + 0.5);
@@ -62,7 +63,7 @@ class Screen {
     return t;
   }
   lit(map, roughness) {
-    return new THREE.MeshPhysicalMaterial({ map, roughness, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: this.glow });
+    return new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color().setScalar(this.reflect), roughness, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: this.glow });
   }
   async prep(names) {
     this.img = {};
@@ -104,7 +105,7 @@ class Screen {
       let o;
       if (l.kind === 'dome') {
         const c = this.color(...(l.sample ?? [l.x + l.w / 2, l.y + l.h / 2]));
-        o = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 40), mat(c, { roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25, emissive: c, emissiveIntensity: this.glow }));
+        o = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 40), mat(c.clone().multiplyScalar(this.reflect), { roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25, emissive: c, emissiveIntensity: this.glow }));
         u.sc = [(l.w / 2) * U, (l.h / 2) * U, z];
       } else {
         const b = Math.min(0.03, z * 0.3);
@@ -442,6 +443,11 @@ window.trace = async (spp) => {
   off.forEach(([o, p]) => p.remove(o));
   pt.setScene(cur.scene, cur.cam);
   off.forEach(([o, p]) => p.add(o));
+  // 라이브러리는 다시 찍을 때 표본을 섞지 않은 순서로 되돌려 한쪽으로 치우친다(두 번째 렌더링부터 밝기가 달라진다).
+  // 표본을 새로 만들게 해서 늘 첫 렌더링과 똑같이 찍는다
+  const noise = pt._pathTracer.material.stratifiedTexture;
+  noise.init(1, 1);
+  noise.generator.seed = 0;
   pt.renderSample();
   while (pt.samples > 1.5) {
     await tick();

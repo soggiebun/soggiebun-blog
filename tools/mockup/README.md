@@ -55,6 +55,7 @@ node cli.mjs video <slug> [칸…]
   - PowerShell: `$env:MAX=500; node cli.mjs video <slug>` (끝나면 `Remove-Item Env:MAX`)
 - 장면, 캡처, 재질 사진을 바꾸면 영상을 처음부터 다시 찍는다.
 - 화면이 소품에 가려지거나 소품을 놓을 자리가 없으면 "확인:"으로 알려 준다.
+- 영상을 다 찍으면 네 귀퉁이 바탕의 밝기를 프레임마다 재서, 0.5(0~255 기준) 넘게 튄 프레임 번호를 "확인:"으로 알려 준다. 마지막에서 처음으로 돌아가는 곳도 본다. 그림자가 지나가며 천천히 변한 것과 기기 화면이 걸친 귀퉁이는 빼고 센다.
 
 ## 캡처
 
@@ -146,12 +147,14 @@ node -e "import('./lib/deps.mjs').then(({sharp})=>sharp('입력.png').resize(160
 | `material` 실물 재질 | `surface`, `props`, `screens` 여러 장 |
 | `shadow` 빛과 그림자 | `shadow`, `screens` 여러 장 |
 | `macro` 초근접 | `focus: [x, y]` 초점을 맞출 화면 좌표. 없으면 `tap` 조각 |
-| `exploded` 화면 분해 | 첫 화면 한 장. 조각의 `on`이 층이 된다 |
+| `exploded` 화면 분해 | 첫 화면 한 장. 조각의 `on`이 층이 된다. `pieces`로 띄울 조각을 고른다 |
 | `reflection` 반사면 | `screens` 여러 장 |
 | `lineup` 나란히 | `arrange`, `screens` 여러 장 |
 | `object` 단독 오브제 | 첫 화면 한 장 |
 
 `screens`를 적지 않으면 웹앱형은 `web-1`(세로 칸은 `phone-1`), 모바일앱형은 `phone-1`, `lineup`은 다섯 장(모바일은 세 장)을 쓴다. 영상 칸은 `play`의 화면이 첫 기기에 나오고, `screens`의 나머지는 옆 기기에 놓인다.
+
+**화면 분해 요령:** 큰 카드 2~4개와 그 위의 것만 띄운다. 작은 아이콘과 단추를 다 띄우면 겹쳐 보인다. 떠오른 조각은 사진에서 위쪽(뒤)을 가리므로, 제목 바로 아래의 카드는 띄우지 않는다. 같은 화면을 다른 칸에서도 쓰면 `lifts`는 그대로 두고 그 칸에만 조각 번호를 적는다: `"pieces": { "web-1": [1, 2, 4] }`. `on`이 있는 조각은 받침도 함께 적는다.
 
 **재질 `surface`:** `oak` 나무 책상 · `workbench` 짙은 나무 작업대 · `stone` 돌바닥 · `linen` 구김 있는 면 천 · `teddy` 포근한 담요 · `hanji` 나무 위에 겹친 한지
 
@@ -196,14 +199,14 @@ RTX 4070 노트북에서 잰 값이다. 처음 실행할 때는 준비에 1분�
 | 초안(`--draft`) 한 장 | 2~20초 |
 | 정지 이미지, 전체 폭 1920 | 27~89초 |
 | 정지 이미지, 1280 | 20~71초 |
-| 영상 하나 | 5~10분(화면 분해 6.4초가 약 5분) |
-| 앱 하나(이미지 7~8장, 영상 2개) | 20~30분 |
+| 영상 하나 | 4~15분(화면 분해 6.4초 4분, 그림자 6.4초 7분, 점토 가로 9.6초 15분) |
+| 앱 하나(이미지 7~8장, 영상 2개) | 20~35분 |
 
 - 찍는 동안 그래픽 카드를 거의 다 쓴다. 다른 무거운 일과 함께 돌리지 않는다.
 
 ## 바닥색 맞추기
 
-점토 바닥은 빛을 받아 코드와 다르게 찍힌다. 그래서 찍힌 바닥이 대표색이 되는 재질 색을 재어 `stage/worlds.js`의 `FLOOR`에 적어 두었다. 네 구도에서 CIEDE2000 차이가 모두 2 이내다. `#1d1d1f`처럼 거의 검은 색은 기기와 소품이 묻히지 않게 자판과 테두리를 밝히고 뒤쪽 빛을 세게 준다(`worlds.js`의 `dark`). 새 색을 쓰거나 점토 세트의 빛을 바꾸면 다시 잰다.
+점토 바닥은 빛을 받아 코드와 다르게 찍힌다. 그래서 찍힌 바닥이 대표색이 되는 재질 색을 재어 `stage/worlds.js`의 `FLOOR`에 적어 두었다. 네 구도에서 CIEDE2000 차이가 모두 3 이내다(한도 5). `#1d1d1f`처럼 거의 검은 색은 기기와 소품이 묻히지 않게 자판과 테두리를 밝히고 뒤쪽 빛을 세게 준다(`worlds.js`의 `dark`). 새 색을 쓰거나 점토 세트의 빛을 바꾸면 다시 잰다.
 
 ```
 node lib/floor.mjs '#22a6aa'
@@ -235,4 +238,4 @@ node lib/floor.mjs '#22a6aa'
 | `lib/project.mjs` | 설정 검사와 출력 경로 |
 | `lib/render.mjs`, `clean.mjs`, `encode.mjs`, `finish.mjs` | 찍기 → 다듬기 → mp4, WebP |
 
-테스트: `npx vitest run tests/unit/mockup` (저장소 맨 위에서). `mockup-config.test.ts`(설정과 배치), `mockup-phone.test.ts`(휴대폰 화면), `mockup-clean.test.ts`(영상 다듬기), `mockup-stage.test.ts`(서버와 잠금)가 있다. `projects/`에 있는 모든 설정도 함께 검사한다.
+테스트: `npx vitest run tests/unit/mockup` (저장소 맨 위에서). `mockup-config.test.ts`(설정과 배치), `mockup-phone.test.ts`(휴대폰 화면), `mockup-clean.test.ts`(영상 다듬기), `mockup-flicker.test.ts`(바탕 깜빡임), `mockup-encode.test.ts`(영상 색), `mockup-stage.test.ts`(서버와 잠금)가 있다. `projects/`에 있는 모든 설정도 함께 검사한다.

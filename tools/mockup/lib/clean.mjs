@@ -27,6 +27,21 @@ export function grow(m, w, h, r) {
   return pass(pass(m, w, h, 1, w), h, w, w, 1);
 }
 
+/** 멈춘 구간과 맞닿은 움직이는 프레임 n장씩. held의 밝기에서 edge(바로 옆 프레임)의 밝기를 뺀 만큼을 weight로 더하면 이어진다. */
+export function seams(quiet, total, n = 8) {
+  const calm = new Set(quiet);
+  const at = (i) => (i + total) % total;
+  return quiet.flatMap((held) => [-1, 1].flatMap((dir) => {
+    const out = [];
+    for (let j = 0; j < n; j++) {
+      const frame = at(held + dir * (j + 1));
+      if (calm.has(frame)) break;
+      out.push({ frame, held, edge: at(held + dir), weight: 1 - j / n });
+    }
+    return out;
+  }));
+}
+
 /** dir의 프레임을 다듬어 out에 쓴다. quads: 화면 네 귀퉁이, quiet: 멈춘 구간의 프레임 번호, denoise: 잡음 제거 세기. */
 export async function clean(dir, plate, out, { quads, quiet, denoise = 4.5 }) {
   for (const d of [out, `${out}-n`]) {
@@ -94,4 +109,21 @@ export async function clean(dir, plate, out, { quads, quiet, denoise = 4.5 }) {
   }
   for (const [f, k] of key) if (first.get(k) !== f) fs.copyFileSync(path.join(out, first.get(k)), path.join(out, f));
   fs.rmSync(`${out}-n`, { recursive: true, force: true });
+  // 멈춘 구간은 표본이 많아 그림자 가장자리의 밝기가 조금 다르다. 넘어가는 순간이 튀지 않게 옆 프레임들의 옅은 밝기 차이만 서서히 맞춘다
+  const name = (i) => path.join(out, files[i]);
+  const gaps = new Map();
+  const add = new Map();
+  for (const { frame, held, edge, weight } of seams(quiet, files.length)) {
+    const id = `${held}-${edge}`;
+    if (!gaps.has(id)) {
+      const [H, E] = [(await raw(name(held), 6)).data, (await raw(name(edge), 6)).data];
+      gaps.set(id, Float32Array.from(H, (v, i) => Math.max(-8, Math.min(8, v - E[i]))));
+    }
+    add.set(frame, [...(add.get(frame) ?? []), [gaps.get(id), weight]]);
+  }
+  for (const [i, list] of add) {
+    const { data } = await raw(name(i));
+    for (let k = 0; k < L; k++) data[k] = Math.max(0, Math.min(255, Math.round(list.reduce((v, [d, w]) => v + d[k] * w, data[k]))));
+    await sharp(data, { raw: { width: w, height: h, channels: 3 } }).png({ compressionLevel: 2 }).toFile(name(i));
+  }
 }

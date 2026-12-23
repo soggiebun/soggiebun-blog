@@ -22,7 +22,7 @@ export async function withStage(fn) {
   }).catch((e) => {
     server.close();
     unlock();
-    throw new Error(`브라우저를 띄우지 못했어요.\n${e.message.split('\n')[0]}`);
+    throw new Error(`브라우저를 띄우지 못했어요. 목업 도구가 이미 돌고 있는지 확인해 주세요(한 번에 하나만 찍어요)\n${e.message.split('\n')[0]}`);
   });
   try {
     const page = browser.pages()[0] ?? (await browser.newPage());
