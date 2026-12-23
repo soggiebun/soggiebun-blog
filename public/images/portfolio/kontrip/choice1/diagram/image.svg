@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="324" viewBox="0 0 880 324" role="img" aria-labelledby="t" font-family="SUIT, Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif" font-size="17" fill="#121212">
+<title id="t">하나가 늦어도 나머지로 화면을 엽니다</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="#121212" stroke-width="1.2"/></marker></defs>
+<rect width="880" height="324" fill="#DCEAE8"/>
+<rect x="16.5" y="122.5" width="127" height="80" fill="#fff7f4" stroke="#121212"/><text x="79.5" y="156.0" text-anchor="middle" font-weight="700">장소를</text><text x="79.5" y="180.0" text-anchor="middle" font-weight="500">누름</text>
+<rect x="176.5" y="122.5" width="127" height="80" fill="#fff7f4" stroke="#121212"/><text x="239.5" y="156.0" text-anchor="middle" font-weight="700">동시에</text><text x="239.5" y="180.0" text-anchor="middle" font-weight="500">요청</text>
+<polyline points="144,162 174,162" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<rect x="336.5" y="26.5" width="207" height="72" fill="#fff7f4" stroke="#121212"/><text x="439.5" y="56.0" text-anchor="middle" font-weight="700">장소 소개</text><text x="439.5" y="80.0" text-anchor="middle" font-weight="500">도착</text>
+<polyline points="304,162 320,162 320,62 334,62" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<polyline points="544,62 560,62 560,162 574,162" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<rect x="336.5" y="126.5" width="207" height="72" fill="#fff7f4" stroke="#121212"/><text x="439.5" y="156.0" text-anchor="middle" font-weight="700">휠체어 이용 정보</text><text x="439.5" y="180.0" text-anchor="middle" font-weight="500">도착</text>
+<polyline points="304,162 320,162 320,162 334,162" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<polyline points="544,162 560,162 560,162 574,162" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<rect x="336.5" y="226.5" width="207" height="72" fill="none" stroke="#121212" stroke-dasharray="5 4"/><text x="439.5" y="256.0" text-anchor="middle" font-weight="700">반려동물 정보</text><text x="439.5" y="280.0" text-anchor="middle" font-weight="500">시간 초과</text>
+<polyline points="304,162 320,162 320,262 334,262" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<rect x="576.5" y="122.5" width="127" height="80" fill="#22A6AA" stroke="#121212"/><text x="639.5" y="156.0" text-anchor="middle" font-weight="700">온 것만</text><text x="639.5" y="180.0" text-anchor="middle" font-weight="700">모으기</text>
+<rect x="736.5" y="122.5" width="127" height="80" fill="#fff7f4" stroke="#121212"/><text x="799.5" y="168.0" text-anchor="middle" font-weight="700">장소 화면</text>
+<polyline points="704,162 734,162" fill="none" stroke="#121212" marker-end="url(#a)"/>
+</svg>
