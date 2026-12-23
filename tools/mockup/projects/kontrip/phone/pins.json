@@ -1,0 +1,65 @@
+{
+ "pins": [
+  {
+   "rank": 1,
+   "x": 102,
+   "y": 287,
+   "w": 36,
+   "h": 48
+  },
+  {
+   "rank": 2,
+   "x": 266,
+   "y": 303,
+   "w": 36,
+   "h": 48
+  },
+  {
+   "rank": 3,
+   "x": 140,
+   "y": 198,
+   "w": 36,
+   "h": 48
+  },
+  {
+   "rank": 4,
+   "x": 288,
+   "y": 194,
+   "w": 36,
+   "h": 48
+  },
+  {
+   "rank": 5,
+   "x": 183,
+   "y": 382,
+   "w": 36,
+   "h": 48
+  }
+ ],
+ "box": {
+  "x": 0,
+  "y": 141,
+  "width": 390,
+  "height": 708,
+  "top": 141,
+  "right": 390,
+  "bottom": 849,
+  "left": 0
+ },
+ "logo": [
+  {
+   "href": "http://map.kakao.com/",
+   "r": {
+    "x": 106.453125,
+    "y": 830,
+    "width": 32,
+    "height": 10,
+    "top": 830,
+    "right": 138.453125,
+    "bottom": 840,
+    "left": 106.453125
+   },
+   "p": "<div style=\"margin: 0px 4px; float: left;\"><a target=\"_blank\" href=\"http://map.kakao.com/\" style=\"float: left; width: 32px; height: 10px;\"><img src=\"http://t1.kakaocdn.net/mapjsapi/images/2x/m_bi_b.png\" alt=\"Kakao 맵으로 이동(새창열림)\" style=\"float: left; width: 32px; height: 10px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none;\"></a><div style=\"font: 11px / 11px "
+  }
+ ]
+}

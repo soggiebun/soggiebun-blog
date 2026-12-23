@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="258" viewBox="0 0 880 258" role="img" aria-labelledby="t" font-family="SUIT, Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif" font-size="17" fill="#121212">
+<title id="t">지도를 열고 목록이 나올 때까지</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="#121212" stroke-width="1.2"/></marker></defs>
+<rect width="880" height="258" fill="#DCEAE8"/>
+<rect x="178.5" y="30.5" width="524" height="164" fill="none" stroke="#121212" stroke-dasharray="5 4"/>
+<text x="192" y="58" text-anchor="start" font-weight="700" font-size="17">데이터베이스가 하는 일</text>
+<rect x="16.5" y="78.5" width="143" height="96" fill="#fff7f4" stroke="#121212"/><text x="87.5" y="120.0" text-anchor="middle" font-weight="700">지금 보는</text><text x="87.5" y="144.0" text-anchor="middle" font-weight="500">지도</text>
+<polyline points="160,126 190,126" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<rect x="192.5" y="78.5" width="143" height="96" fill="#fff7f4" stroke="#121212"/><text x="263.5" y="120.0" text-anchor="middle" font-weight="700">그 안의 장소</text><text x="263.5" y="144.0" text-anchor="middle" font-weight="500">모두 찾기</text>
+<polyline points="336,126 366,126" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<rect x="368.5" y="78.5" width="143" height="96" fill="#22A6AA" stroke="#121212"/><text x="439.5" y="120.0" text-anchor="middle" font-weight="700">종류별로</text><text x="439.5" y="144.0" text-anchor="middle" font-weight="700">줄 세우기</text>
+<polyline points="512,126 542,126" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<rect x="544.5" y="78.5" width="143" height="96" fill="#fff7f4" stroke="#121212"/><text x="615.5" y="120.0" text-anchor="middle" font-weight="700">한 줄로</text><text x="615.5" y="144.0" text-anchor="middle" font-weight="500">합치기</text>
+<polyline points="688,126 718,126" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<rect x="720.5" y="78.5" width="143" height="96" fill="#fff7f4" stroke="#121212"/><text x="791.5" y="120.0" text-anchor="middle" font-weight="700">화면의</text><text x="791.5" y="144.0" text-anchor="middle" font-weight="500">목록</text>
+<text x="440" y="232" text-anchor="middle" font-weight="500" font-size="17">사진이 있는 곳, 촬영지·관광지 먼저</text>
+</svg>

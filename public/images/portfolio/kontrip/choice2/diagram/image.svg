@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="316" viewBox="0 0 880 316" role="img" aria-labelledby="t" font-family="SUIT, Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif" font-size="17" fill="#121212">
+<title id="t">다섯 곳이 담긴 일정을 저장할 때</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="#121212" stroke-width="1.2"/></marker></defs>
+<rect width="880" height="316" fill="#DCEAE8"/>
+<text x="16" y="42" text-anchor="start" font-weight="700" font-size="19">예전: 다섯 곳이면 다섯 번</text>
+<rect x="16.5" y="62.5" width="199" height="64" fill="#fff7f4" stroke="#121212"/><text x="115.5" y="100.0" text-anchor="middle" font-weight="700">1번 장소 찾기</text>
+<rect x="256.5" y="62.5" width="199" height="64" fill="#fff7f4" stroke="#121212"/><text x="355.5" y="100.0" text-anchor="middle" font-weight="700">2번 장소 찾기</text>
+<rect x="664.5" y="62.5" width="199" height="64" fill="#fff7f4" stroke="#121212"/><text x="763.5" y="100.0" text-anchor="middle" font-weight="700">5번 장소 찾기</text>
+<polyline points="216,94 254,94" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<polyline points="456,94 530,94" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<text x="560" y="99" text-anchor="middle" font-weight="700" font-size="22">…</text>
+<polyline points="588,94 662,94" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<path d="M16 160.5H864" stroke="#121212"/>
+<text x="16" y="204" text-anchor="start" font-weight="700" font-size="19">지금: 다섯 곳을 한꺼번에</text>
+<rect x="16.5" y="224.5" width="199" height="64" fill="#fff7f4" stroke="#121212"/><text x="115.5" y="262.0" text-anchor="middle" font-weight="700">다섯 곳 모으기</text>
+<rect x="340.5" y="224.5" width="199" height="64" fill="#22A6AA" stroke="#121212"/><text x="439.5" y="262.0" text-anchor="middle" font-weight="700">한꺼번에 찾기</text>
+<rect x="664.5" y="224.5" width="199" height="64" fill="#fff7f4" stroke="#121212"/><text x="763.5" y="262.0" text-anchor="middle" font-weight="700">함께 저장</text>
+<polyline points="216,256 338,256" fill="none" stroke="#121212" marker-end="url(#a)"/>
+<polyline points="540,256 662,256" fill="none" stroke="#121212" marker-end="url(#a)"/>
+</svg>
