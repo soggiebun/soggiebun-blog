@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**상태:** 사용자 승인(2026.12.23). Task 1~3 완료, Task 4는 정지 이미지 완료, 영상은 미룸.
+**상태:** 사용자 승인(2026.12.23). Task 1~5 완료(2026.12.23 공개), 영상 2개는 미룸.
 
 **Goal:** `/portfolio/booting/`에서 부팅의 문제, 백엔드 설계 판단, 결과를 사실대로 읽을 수 있게 한다.
 
