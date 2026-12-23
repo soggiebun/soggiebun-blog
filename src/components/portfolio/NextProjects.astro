@@ -10,7 +10,7 @@ export interface Props {
 const { projects } = Astro.props;
 ---
 
-<section class="next" aria-label={projects.length > 0 ? "다음 프로젝트" : undefined} data-next>
+<section class="next" aria-label={projects.length > 0 ? '다음 프로젝트' : undefined} data-next>
   {
     projects.length > 0 && (
       <>
@@ -21,7 +21,7 @@ const { projects } = Astro.props;
             const color = (!upcoming && p.color) || GRAY_PALETTE.deep;
             return (
               <li>
-                {p.objectImage ? (
+                {!upcoming && p.objectImage ? (
                   <img class="object" src={p.objectImage} alt="" loading="lazy" decoding="async" />
                 ) : (
                   <div class="object" data-object style={`background:${color}`} />

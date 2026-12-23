@@ -255,7 +255,7 @@ export default config({
             body: body(),
             media: mockup('웹앱형: 영상 1280×720 · 모바일앱형: 1280×1600'),
           },
-          { label: '과제', description: '공개 필수: 한 문장, 본문, 목업' },
+          { label: '과제', description: '공개 필수: 한 문장, 본문' },
         ),
         goals: fields.object(
           { body: body(), media: mockup('웹앱형: 1280×1280 · 모바일앱형: 영상 1280×720') },

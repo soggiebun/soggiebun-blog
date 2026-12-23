@@ -3,7 +3,9 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import PostTable from '../../src/components/PostTable.astro';
 import TopicColumns from '../../src/components/TopicColumns.astro';
 import Figure from '../../src/components/Figure.astro';
+import NextProjects from '../../src/components/portfolio/NextProjects.astro';
 import type { PostMeta } from '../../src/lib/posts';
+import { projectSchema, type ProjectData } from '../../src/lib/project-schema';
 
 const post: PostMeta = {
   slug: 'a-post',
@@ -133,5 +135,28 @@ describe('LeadCarousel', () => {
     expect(html).toContain('aria-label="1 / 3"');
     expect(html.match(/\sinert(\s|=|>)/g)).toHaveLength(2);
     expect(html.match(/data-section="lead"/g)).toHaveLength(1);
+  });
+});
+
+describe('NextProjects', () => {
+  const render = async (status: 'draft' | 'upcoming') => {
+    const data = projectSchema.parse({ title: '장부', status, platform: '웹', color: '#22a6aa', objectImage: '/object.webp' }) as ProjectData;
+    const c = await AstroContainer.create();
+    return c.renderToString(NextProjects, { props: { projects: [{ ...data, slug: 'jangboo' }] } });
+  };
+
+  it('공개 예정은 물체 이미지와 대표색, 링크 없이 이름과 "공개 예정"만 보인다', async () => {
+    const html = await render('upcoming');
+    expect(html).toContain('장부');
+    expect(html).toContain('공개 예정');
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain('#22a6aa');
+    expect(html).not.toContain('/portfolio/jangboo/');
+  });
+
+  it('상세가 있는 프로젝트는 물체 이미지와 링크가 보인다', async () => {
+    const html = await render('draft');
+    expect(html).toContain('src="/object.webp"');
+    expect(html).toContain('href="/portfolio/jangboo/"');
   });
 });
