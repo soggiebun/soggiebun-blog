@@ -260,8 +260,8 @@ test('틀, 대표색, 기간', () => {
 - [ ] **Step 1: `project.json`을 쓴다.** `kind: "web"`, `color: "#22A6AA"`, `play: { "problem": ["web-1","web-2"], "choice1": ["phone-1","phone-2"] }`. `shots`는 "목업" 표를 따른다. `lifts` 좌표는 캡처에서 재고, 누르는 카드 하나에만 `tap`을 준다.
 - [ ] **Step 2: 설정 검사.** `npx vitest run tests/unit/mockup-config.test.ts` → PASS
 - [ ] **Step 3: 낮은 품질로 먼저 만든다.** `tools/mockup`에서 `node cli.mjs still kontrip --draft`. 사용자에게 한 화면에 모아 보여 주고 확인받는다.
-- [ ] **Step 4: 완성본을 만든다.** `node cli.mjs still kontrip`, `node cli.mjs video kontrip problem choice1`
-- [ ] **Step 5: 확인.** `verifier`가 비율, 용량, 영상 길이(7.2초, 6.4초), 소리 없음을 확인한다. 화면 글자가 읽히고 소품이 화면을 가리지 않는지도 본다.
+- [ ] **Step 4: 완성본을 만든다.** `node cli.mjs still kontrip`
+- [ ] **Step 5: 확인.** `verifier`가 비율과 용량을 확인한다. 화면 글자가 읽히고 소품이 화면을 가리지 않는지도 본다.
 - [ ] **Step 6: 커밋(사용자 확인 뒤).** `content: Kontrip 목업`
 
 ### Task 5: 합쳐서 확인하고 공개
@@ -269,9 +269,20 @@ test('틀, 대표색, 기간', () => {
 **Files:**
 - Modify: `tests/unit/project-kontrip.test.ts`, `src/content/projects/kontrip.yaml`
 
-- [ ] **Step 1: 파일 검사를 더한다.** 테스트 `YAML의 모든 이미지와 영상이 있다`: YAML에서 `/images/portfolio/kontrip/`로 시작하는 값을 모두 모아 `public` 아래에 없는 것의 목록이 `[]`이고, 모은 값이 18개 이상이다. `npx vitest run tests/unit/project-kontrip.test.ts` → PASS
-- [ ] **Step 2: 초안으로 화면을 본다.** 빈 포트에서 dev 서버를 띄우고 `verifier`가 `portfolio/kontrip/`을 1280·768·375px로 찍는다. 가로 넘침, 빈칸, 영상 멈춤 단추, 움직임 줄이기의 정지 화면을 확인하고 내가 띄운 서버만 끈다.
-- [ ] **Step 3: 용량 확인.** `public/images/portfolio/kontrip` 합계가 3MB 안팎인지 본다. 크게 넘으면 영상부터 줄인다.
+- [ ] **Step 1: 파일 검사를 더한다.** 테스트 `YAML의 모든 이미지가 있다`: YAML에서 `/images/portfolio/kontrip/`로 시작하는 값을 모두 모아 `public` 아래에 없는 것의 목록이 `[]`이고, 모은 값이 16개 이상이다. `npx vitest run tests/unit/project-kontrip.test.ts` → PASS
+- [ ] **Step 2: 초안으로 화면을 본다.** 빈 포트에서 dev 서버를 띄우고 `verifier`가 `portfolio/kontrip/`을 1280·768·375px로 찍는다. 가로 넘침과 빈칸을 확인하고 내가 띄운 서버만 끈다.
+- [ ] **Step 3: 용량 확인.** `public/images/portfolio/kontrip` 합계가 3MB 안팎인지 본다. 크게 넘으면 큰 이미지부터 줄인다.
 - [ ] **Step 4: 사용자에게 글과 화면을 보여 주고 공개해도 되는지 묻는다.**
 - [ ] **Step 5: 승인되면 `status: published`로 바꾸고 전체 검사를 한다.** `npm test`, `npm run build`, `E2E_PORT=4400 npm run test:e2e` → 모두 PASS. 타입 검사는 공통 틀 계획의 명령을 쓴다.
 - [ ] **Step 6: 커밋, `main` 병합, push를 각각 확인받는다.** push하면 바로 배포된다. 커밋 문구는 `content: Kontrip 포트폴리오 공개`.
+
+## 나중에 할 일: 목업 영상
+
+- 2026.12.23에 영상은 나중 작업으로 미뤘다. 지금은 정지 이미지만으로 페이지를 완성한다.
+- 대상은 과제 영상과 선택 1 영상이다. 구성은 "목업" 절의 설명을 따른다.
+- `project.json`의 `play` 설정은 지우지 않고 남겨 둔다.
+- 시작할 때 할 일
+  - `ffmpeg` 설치를 사용자에게 확인받는다.
+  - `node cli.mjs video kontrip problem choice1`로 만든다.
+  - `kontrip.yaml`의 `problem`, `choice1`에 `video` 줄을 다시 넣는다.
+  - 길이(7.2초, 6.4초), 소리 없음, 멈춤 단추, 움직임 줄이기의 정지 화면을 확인한다.

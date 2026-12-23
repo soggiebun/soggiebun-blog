@@ -46,7 +46,6 @@ problem:
     image: /images/portfolio/kontrip/problem/media/image.webp
     alt: 종이 지도 위에 놓인 노트북. 지도에서 장소를 고르자 여행 일정 화면으로 넘어간다
     caption: 지도에서 촬영지를 고르고 여행 일정에 담는 모습
-    video: /images/portfolio/kontrip/problem/media/video.mp4
 goals:
   body: |-
     작품을 찾고, 장소를 살펴보고, 일정을 짜는 일을 한 서비스 안에서 끝내는 것이 목표였습니다. 여행 중에는 휴대폰으로 보므로 작은 화면에서도 같은 일을 할 수 있어야 했습니다.
@@ -83,7 +82,6 @@ choice1:
     image: /images/portfolio/kontrip/choice1/media/image.webp
     alt: 휴대폰에서 장소를 누르자 소개와 휠체어 이용 정보가 나온다
     caption: 장소를 누르면 소개와 이용 정보가 나옵니다
-    video: /images/portfolio/kontrip/choice1/media/video.mp4
 choice2:
   title: 일정을 저장할 때 되풀이되던 일을 줄였습니다
   body: |-

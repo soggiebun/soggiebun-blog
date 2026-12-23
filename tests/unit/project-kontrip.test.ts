@@ -15,3 +15,7 @@ test('틀, 대표색, 기간', () => {
   expect(raw).toMatchObject({ kind: 'web', color: '#22A6AA', platform: '웹', order: 1, links: [] });
   expect(raw.endDate ?? null).toBeNull();
 });
+
+test('영상 없이 정지 이미지만 쓴다', () => {
+  expect(JSON.stringify(load())).not.toMatch(/"video"|\.mp4/);
+});
