@@ -8,7 +8,7 @@ export interface Props {
   app: ProjectCard;
 }
 
-const { slug, title, summary, platform, color, cardImage, shot, href } = Astro.props.app;
+const { slug, name, summary, platform, color, cardImage, shot, href } = Astro.props.app;
 const { deep } = color ? paletteOf(color) : GRAY_PALETTE;
 ---
 
@@ -26,7 +26,7 @@ const { deep } = color ? paletteOf(color) : GRAY_PALETTE;
     )
   }
   <div class="app__info">
-    <h3><a href={href}>{title}</a></h3>
+    <h3><a href={href}>{name}</a></h3>
     <div class="app__row">
       {summary && <p>{summary}</p>}
       <p class="app__more" aria-hidden="true">자세히 보기 →</p>

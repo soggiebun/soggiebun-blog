@@ -2,13 +2,14 @@ import { getCollection } from 'astro:content';
 import { isValidSlug } from './posts';
 import { coverShot, type CoverShot } from './project-layout';
 import type { Screen } from './project-schema';
-import { visibleProjects, type Project } from './projects';
+import { displayName, visibleProjects, type Project } from './projects';
 import { portfolioPath } from './urls';
 
 /** 소개 페이지의 앱 카드 */
 export type ProjectCard = {
   slug: string;
-  title: string;
+  /** 목록과 상세 맨 위에 쓰는 이름 */
+  name: string;
   summary?: string;
   platform?: string;
   color?: string;
@@ -36,9 +37,9 @@ export async function getProjectCards(): Promise<ProjectCard[]> {
   const projects = await getProjects();
   return projects
     .filter((p) => p.status !== 'upcoming')
-    .map(({ slug, title, summary, platform, color, cardImage, kind, screens }) => ({
+    .map(({ slug, title, titleEn, summary, platform, color, cardImage, kind, screens }) => ({
       slug,
-      title,
+      name: displayName({ title, titleEn }),
       summary,
       platform,
       color,

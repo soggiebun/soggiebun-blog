@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>출고계산: 떡마다 만들 양</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header class="top">
+  <button class="menu">메뉴</button>
+  <h1>출고계산</h1>
+</header>
+<div class="band"><h2>만들 양</h2><span>크기를 누르면 주문이 나와요</span></div>
+<section class="make">
+  <div><h3>송편</h3><p>16되 <small>(4말)</small></p></div>
+  <div class="sizes">
+    <button class="size" aria-label="송편 1되 4개 남음">1되 <b>4개</b></button>
+    <button class="size" aria-label="송편 2되 2개 남음">2되 <b>2개</b></button>
+    <button class="size" aria-label="송편 3되 1개 남음">3되 <b>1개</b></button>
+    <button class="size" aria-label="송편 5되 1개 남음">5되 <b>1개</b></button>
+    <button class="size packed" aria-label="송편 2빗 모두 포장함"><span class="bit">2빗</span> <svg style="stroke-width:3" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  </div>
+</section>
+<section class="make">
+  <div><h3>완두송편</h3><p>1되 3빗</p></div>
+  <div class="sizes">
+    <button class="size" aria-label="완두송편 1되 1개 남음">1되 <b>1개</b></button>
+    <button class="size packed" aria-label="완두송편 2되 모두 포장함">2되 <svg style="stroke-width:3" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <button class="size" aria-label="완두송편 3빗 1개 남음"><span class="bit">3빗</span> <b>1개</b></button>
+  </div>
+</section>
+<section class="make">
+  <div><h3>시루</h3><p>3되 2빗</p></div>
+  <div class="sizes">
+    <button class="size packed" aria-label="시루 1되 모두 포장함">1되 <svg style="stroke-width:3" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <button class="size packed" aria-label="시루 2되 모두 포장함">2되 <svg style="stroke-width:3" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <button class="size" aria-label="시루 3되 1개 남음">3되 <b>1개</b></button>
+    <button class="size" aria-label="시루 2빗 1개 남음"><span class="bit">2빗</span> <b>1개</b></button>
+  </div>
+</section>
+<section class="make">
+  <div><h3>백시루</h3><p>2되</p></div>
+  <div class="sizes">
+    <button class="size" aria-label="백시루 1되 2개 남음">1되 <b>2개</b></button>
+    <button class="size packed" aria-label="백시루 2되 모두 포장함">2되 <svg style="stroke-width:3" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  </div>
+</section>
+<section class="make">
+  <div><h3>꿀백시루</h3><p>3되</p></div>
+  <div class="sizes">
+    <button class="size" aria-label="꿀백시루 1되 1개 남음">1되 <b>1개</b></button>
+    <button class="size" aria-label="꿀백시루 2되 1개 남음">2되 <b>1개</b></button>
+  </div>
+</section>
+<section class="make">
+  <div><h3>호박시루</h3><p>2되 2빗</p></div>
+  <div class="sizes">
+    <button class="size" aria-label="호박시루 1되 2개 남음">1되 <b>2개</b></button>
+    <button class="size packed" aria-label="호박시루 2되 모두 포장함">2되 <svg style="stroke-width:3" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <button class="size" aria-label="호박시루 2빗 1개 남음"><span class="bit">2빗</span> <b>1개</b></button>
+  </div>
+</section>
+<section class="make">
+  <div><h3>모듬시루</h3><p>3되</p></div>
+  <div class="sizes">
+    <button class="size" aria-label="모듬시루 1되 1개 남음">1되 <b>1개</b></button>
+    <button class="size" aria-label="모듬시루 2되 1개 남음">2되 <b>1개</b></button>
+  </div>
+</section>
+<section class="make">
+  <div><h3>찹쌀시루</h3><p>1되</p></div>
+  <div class="sizes">
+    <button class="size" aria-label="찹쌀시루 1되 1개 남음">1되 <b>1개</b></button>
+    <button class="size packed" aria-label="찹쌀시루 2되 모두 포장함">2되 <svg style="stroke-width:3" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  </div>
+</section>
+<section class="make">
+  <div><h3>팥시루</h3><p>3되</p></div>
+  <div class="sizes">
+    <button class="size" aria-label="팥시루 1되 1개 남음">1되 <b>1개</b></button>
+    <button class="size" aria-label="팥시루 2되 1개 남음">2되 <b>1개</b></button>
+  </div>
+</section>
+<section class="make">
+  <div><h3>삼색시루</h3><p>4되 <small>(1말)</small></p></div>
+  <div class="sizes">
+    <button class="size" aria-label="삼색시루 1되 2개 남음">1되 <b>2개</b></button>
+    <button class="size" aria-label="삼색시루 2되 1개 남음">2되 <b>1개</b></button>
+  </div>
+</section>
+</body>
+</html>

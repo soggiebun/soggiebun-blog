@@ -16,10 +16,10 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/about/');
 });
 
-test('공개 예정을 뺀 앱이 순서대로 나오고 이름, 설명, 플랫폼이 데이터와 같다', async ({ page }) => {
+test('공개 예정을 뺀 앱이 순서대로 나오고 이름(영문, 없으면 제목), 설명, 플랫폼이 데이터와 같다', async ({ page }) => {
   const cards = page.locator('[data-about="apps"] [data-app]');
   expect(await cards.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.app))).toEqual(SLUGS);
-  await expect(cards.locator('h3')).toHaveText(['예시 웹앱 전체', '예시 모바일앱 전체', '예시 모바일앱 최소', '예시 웹앱 최소']);
+  await expect(cards.locator('h3')).toHaveText(['ExampleLongWebAppName', 'Example', 'Example Mobile App', '예시 웹앱 최소']);
   await expect(cards.first()).toContainText('예시 한 줄 설명');
   await expect(cards.nth(1)).toContainText('예시 iOS · Android');
 });

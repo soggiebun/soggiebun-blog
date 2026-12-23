@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="264" viewBox="0 0 880 264" font-family="SUIT Variable, SUIT, sans-serif">
+<rect width="100%" height="100%" fill="#DEE4F4"/>
+<rect x="28" y="28" width="144" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="100" y="79">새 휴대폰</tspan></text>
+<path d="M176 73h17m-6 -5l6 5l-6 5" fill="none" stroke="#121212"/>
+<rect x="198" y="28" width="144" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="270" y="66.5">관리자가</tspan><tspan x="270" y="91.5">기기 등록</tspan></text>
+<path d="M346 73h17m-6 -5l6 5l-6 5" fill="none" stroke="#121212"/>
+<rect x="368" y="28" width="144" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="440" y="79">PIN 입력</tspan></text>
+<path d="M516 73h17m-6 -5l6 5l-6 5" fill="none" stroke="#121212"/>
+<rect x="538" y="28" width="144" height="90" fill="#3182F6" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="610" y="66.5">주문을 볼 때마다</tspan><tspan x="610" y="91.5">기기 확인</tspan></text>
+<path d="M686 73h17m-6 -5l6 5l-6 5" fill="none" stroke="#121212"/>
+<rect x="708" y="28" width="144" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="780" y="66.5">손님 주문</tspan><tspan x="780" y="91.5">보임</tspan></text>
+<rect x="28" y="146" width="144" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="100" y="184.5">등록 안 된</tspan><tspan x="100" y="209.5">기기</tspan></text>
+<path d="M176 191h17m-6 -5l6 5l-6 5" fill="none" stroke="#121212"/>
+<rect x="198" y="146" width="144" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="270" y="197">거절</tspan></text>
+</svg>
