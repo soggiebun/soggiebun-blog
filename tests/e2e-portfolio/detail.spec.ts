@@ -129,13 +129,13 @@ test('폭과 비율: 375px에서는 좁은 화면 비율을 쓴다', async ({ pa
   await page.setViewportSize({ width: 375, height: 800 });
   await open(page, 'web-full');
   for (const [key, width, ratio] of [
-    ['problem', 375, 1],
+    ['problem', 375, 4 / 3],
     ['goals', 343, 1],
-    ['approach', 375, 16 / 10],
+    ['approach', 375, 16 / 9],
     ['choice1', 343, 4 / 5],
     ['choice2', 343, 4 / 3],
-    ['gallery', 375, 6 / 5],
-    ['result', 375, 5 / 4],
+    ['gallery', 375, 12 / 5],
+    ['result', 375, 16 / 10],
   ] as const) {
     const box = await boxOf(section(page, key).locator('[data-shot]'));
     expect(box.width, key).toBeCloseTo(width, 0);

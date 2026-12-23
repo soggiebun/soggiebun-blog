@@ -7,12 +7,13 @@ const LONG = `https://example.com/${'verylongaddress'.repeat(10)}`;
  * 글자 사각형이 모두 자기 자리와 화면 안에 있는지 잰다.
  * 상세는 넘친 글을 잘라(overflow-x: clip) 문서의 scrollWidth만으로는 넘침을 알 수 없다.
  * `long`이면 자리를 먼저 잰 뒤 글을 끊을 곳 없는 긴 주소로 바꾼다. 구조도 상자 안은 옆으로 밀 수 있어 뺀다.
+ * `root`를 주면 그 안의 글만 본다.
  */
-export async function expectTextFits(page: Page, { long = false } = {}) {
+export async function expectTextFits(page: Page, { long = false, root = 'main' } = {}) {
   await page.evaluate(() => document.fonts.ready);
-  const { checked, outside, scroll, client } = await page.evaluate((text) => {
+  const { checked, outside, scroll, client } = await page.evaluate(({ text, root }) => {
     const client = document.documentElement.clientWidth;
-    const items = [...document.querySelectorAll<HTMLElement>('main :is(p, dt, dd, h2, h3, figcaption, a)')]
+    const items = [...document.querySelectorAll<HTMLElement>(`${root} :is(p, dt, dd, h2, h3, figcaption, a)`)]
       .filter((el) => el.checkVisibility() && el.textContent!.trim() && !el.closest('[role="region"]'))
       .filter((el) => !el.querySelector('a, p'))
       .map((el) => {
@@ -37,7 +38,7 @@ export async function expectTextFits(page: Page, { long = false } = {}) {
       return fits ? [] : [`${name}: ${Math.round(min)}~${Math.round(max)}, 자리 ${Math.round(left)}~${Math.round(right)}`];
     });
     return { checked: items.length, outside, scroll: document.documentElement.scrollWidth, client };
-  }, long ? LONG : '');
+  }, { text: long ? LONG : '', root });
   expect(checked).toBeGreaterThan(0);
   expect(outside).toEqual([]);
   expect(scroll).toBeLessThanOrEqual(client);

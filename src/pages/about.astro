@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AppCard from '../components/portfolio/AppCard.astro';
 import { Content } from '../content/about.md';
 import { AI_USAGE, CAREER, CONTACT, PROFILE, STRENGTHS, TOOLS } from '../content/about';
+import { getProjectCards } from '../lib/projects-content';
 
 const description =
   '이하정, 필요한 서비스를 먼저 찾아내고 기획부터 개발까지 완성하는 백엔드 개발자. 강점과 경력, 연락처를 소개해요.';
@@ -9,6 +11,7 @@ const description =
 // 한 줄 소개는 쉼표 뒤에서 먼저 줄이 바뀌게 묶는다.
 const taglineParts = PROFILE.tagline.split(/(?<=,) /);
 const tools = [...TOOLS.map((t) => ({ label: t.label, text: t.items.join(', ') })), { label: 'AI 활용', text: AI_USAGE }];
+const apps = await getProjectCards();
 ---
 
 <BaseLayout title="소개" description={description} activeNav="about">
@@ -89,6 +92,17 @@ const tools = [...TOOLS.map((t) => ({ label: t.label, text: t.items.join(', ') }
         </div>
       </div>
     </section>
+
+    {
+      apps.length > 0 && (
+        <section class="about__sec" data-about="apps">
+          <h2>직접 만든 앱</h2>
+          <div class="about__apps">
+            {apps.map((app) => <AppCard app={app} />)}
+          </div>
+        </section>
+      )
+    }
 
     <section class="about__sec" data-about="tools">
       <h2>도구</h2>
@@ -430,6 +444,12 @@ const tools = [...TOOLS.map((t) => ({ label: t.label, text: t.items.join(', ') }
     line-height: 1.7;
   }
 
+  .about__apps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
   .about__tools > div {
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr);
@@ -477,6 +497,7 @@ const tools = [...TOOLS.map((t) => ({ label: t.label, text: t.items.join(', ') }
     .about__intro,
     .about__firm,
     .about__projects,
+    .about__apps,
     .about__tools > div {
       grid-template-columns: minmax(0, 1fr);
     }
