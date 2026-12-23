@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>주문표: 가져감으로 바꾼 뒤</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header class="top">
+  <button class="menu">메뉴</button>
+  <h1>주문표</h1>
+  <div class="seg" role="group" aria-label="보기"><button aria-pressed="false">표</button><button aria-pressed="true">시간별</button></div>
+</header>
+<div class="tools">
+  <button class="chip" aria-pressed="true">전체</button>
+  <button class="chip" aria-pressed="false">포장 미완</button>
+  <button class="chip" aria-pressed="false">안 가져감</button>
+  <button class="find"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5"/></svg>찾기</button>
+</div>
+<div class="band"><h2>9시</h2><span>주문 5건</span><span>포장 미완 <b>1건</b></span><span>안 가져감 <b>3건</b></span></div>
+<article class="card done on">
+  <div class="head">
+    <time>09:00</time><h3>김하늘</h3><span class="badge green">받음</span>
+    <span class="no">1번</span><span class="tel">010-0000-0101</span><span class="state"><svg style="stroke-width:3" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>가져감</span>
+  </div>
+  <ul class="cakes-done" aria-label="모두 포장됨">
+    <li><svg style="stroke-width:3" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>송편 2되</li>
+    <li><svg style="stroke-width:3" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>시루 1되</li>
+    <li><svg style="stroke-width:3" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>기름떡 10개</li>
+  </ul>
+  <div class="foot">
+    <button class="memo"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>메모 추가</button>
+    <button class="undo">가져감 취소하기</button>
+  </div>
+</article>
+<article class="card">
+  <div class="head">
+    <time>09:00</time><h3>박서준</h3><span class="badge green">계좌이체 완료</span>
+    <span class="no">2번</span><span class="tel">010-0000-0102</span><span class="state ready">준비 완료</span>
+  </div>
+  <button class="cake" aria-pressed="true"><span class="box"><svg style="stroke-width:3" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>완두송편</span><span>1되</span></button>
+  <button class="cake" aria-pressed="true"><span class="box"><svg style="stroke-width:3" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>약밥</span><span>1되</span></button>
+  <div class="foot">
+    <button class="memo has"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>보자기 포장</button>
+    <button class="pick go">가져감</button>
+  </div>
+</article>
+<article class="card done">
+  <div class="head">
+    <time>09:00</time><h3>이도윤</h3><span class="badge green">받음</span>
+    <span class="no">3번</span><span class="tel">010-0000-0103</span><span class="state"><svg style="stroke-width:3" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>가져감</span>
+  </div>
+  <ul class="cakes-done" aria-label="모두 포장됨">
+    <li><svg style="stroke-width:3" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>송편 1되</li>
+    <li><svg style="stroke-width:3" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>꿀백시루 1되</li>
+  </ul>
+  <div class="foot">
+    <button class="memo"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>메모 추가</button>
+    <button class="undo">가져감 취소하기</button>
+  </div>
+</article>
+<article class="card">
+  <div class="head">
+    <time>09:30</time><h3>정민서</h3><span class="badge orange">나중에 받음</span>
+    <span class="no">4번</span><span class="tel">010-0000-0104</span><span class="state">1/3 포장</span>
+  </div>
+  <button class="cake" aria-pressed="true"><span class="box"><svg style="stroke-width:3" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>백시루</span><span>2되</span></button>
+  <button class="cake" aria-pressed="false"><span class="box"></span><span>송편</span><span>1되</span></button>
+  <button class="cake" aria-pressed="false"><span class="box"></span><span>기름떡</span><span>20개</span></button>
+  <div class="foot">
+    <button class="memo"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>메모 추가</button>
+    <button class="pick">가져감</button>
+  </div>
+</article>
+</body>
+</html>

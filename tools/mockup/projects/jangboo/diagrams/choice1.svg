@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="264" viewBox="0 0 880 264" font-family="SUIT Variable, SUIT, sans-serif">
+<rect width="100%" height="100%" fill="#DEE4F4"/>
+<rect x="28" y="28" width="186.5" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="121.25" y="66.5">손님이</tspan><tspan x="121.25" y="91.5">떡을 가져감</tspan></text>
+<path d="M218.5 73h17m-6 -5l6 5l-6 5" fill="none" stroke="#121212"/>
+<rect x="240.5" y="28" width="186.5" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="333.75" y="66.5">'가져감'을</tspan><tspan x="333.75" y="91.5">누름</tspan></text>
+<path d="M431 73h17m-6 -5l6 5l-6 5" fill="none" stroke="#121212"/>
+<rect x="453" y="28" width="186.5" height="90" fill="#3182F6" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="546.25" y="66.5">떡을 모두</tspan><tspan x="546.25" y="91.5">포장 완료로</tspan></text>
+<path d="M643.5 73h17m-6 -5l6 5l-6 5" fill="none" stroke="#121212"/>
+<rect x="665.5" y="28" width="186.5" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="758.75" y="66.5">만들 양에서</tspan><tspan x="758.75" y="91.5">빠짐</tspan></text>
+<rect x="28" y="146" width="186.5" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="121.25" y="184.5">다른 기기에서</tspan><tspan x="121.25" y="209.5">포장 취소</tspan></text>
+<path d="M218.5 191h17m-6 -5l6 5l-6 5" fill="none" stroke="#121212"/>
+<rect x="240.5" y="146" width="186.5" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="333.75" y="184.5">가져간 주문인지</tspan><tspan x="333.75" y="209.5">확인</tspan></text>
+<path d="M431 191h17m-6 -5l6 5l-6 5" fill="none" stroke="#121212"/>
+<rect x="453" y="146" width="186.5" height="90" fill="#DEE4F4" stroke="#121212"/>
+<text text-anchor="middle" font-size="18" font-weight="700" fill="#121212"><tspan x="546.25" y="197">거절</tspan></text>
+</svg>
