@@ -53,13 +53,10 @@
   },
   "play": {"problem": ["web-1", "web-2"]},
   "shots": {
-    "problem": {"type": "material", "surface": "stone", "props": ["map", "pebbles"]},
-    "goals": {"type": "object", "screens": ["phone-1"]},
-    "approach": {"type": "exploded", "screens": ["web-1"], "pieces": { "web-1": [1, 6, 8, 9, 10, 11] }},
-    "choice1": {"type": "clay", "screens": ["phone-2"]},
-    "choice2": {"type": "macro", "screens": ["web-2"], "focus": [513, 596]},
-    "gallery": {"type": "lineup", "arrange": "row", "screens": ["web-1", "phone-1", "phone-2", "phone-3", "web-2"]},
-    "result": {"type": "shadow", "shadow": "leaves", "screens": ["web-2", "phone-3"]},
-    "objectImage": {"type": "object", "screens": ["web-1"]}
+    "problem": {"type": "material", "surface": "stone", "props": ["map", "pebbles"], "pieces": {"web-1": [], "web-2": []}},
+    "goals": {"type": "object", "screens": ["phone-1"], "pieces": {"phone-1": []}},
+    "gallery": {"type": "lineup", "arrange": "row", "screens": ["web-1", "phone-1", "phone-2", "phone-3", "web-2"], "pieces": {"web-1": [], "phone-1": [], "phone-2": [], "phone-3": [], "web-2": []}},
+    "result": {"type": "shadow", "shadow": "leaves", "screens": ["web-2", "phone-3"], "pieces": {"web-2": [], "phone-3": []}},
+    "objectImage": {"type": "object", "screens": ["web-1"], "pieces": {"web-1": []}}
   }
 }
