@@ -406,6 +406,9 @@ function reflection({ W, screens, aspect }) {
   };
 }
 
+/** 화면이 스스로 빛나는 몫을 늘리고 반사를 줄인다. 색 바닥이나 색 몸체에서 튄 빛이 흰 화면을 물들이지 않게 한다. */
+const OWN = { glow: 0.66, reflect: 0.3 };
+
 /** 나란히: 여러 대를 줄(row), 높낮이(steps), 서로 기댐(lean), 함께 보는 자리(table)로 놓는다. */
 function lineup({ W, screens, aspect, shot }) {
   const phones = screens.filter((s) => kindOf(s) === 'phone');
@@ -434,11 +437,11 @@ function lineup({ W, screens, aspect, shot }) {
     // 둥근 모서리(0.575)까지 셈해 바닥과 옆 기기에 꼭 닿게 한다
     const z = 3.775 * c + 1.505 * s + 0.575;
     const devices = phones.map((name, i) => {
-      if (i === (phones.length === 2 ? -1 : 1)) return { t: 'phone', screen: name, rot: [88, 0, 0], p: [0, 0, 4.37], glow: 0.34 };
+      if (i === (phones.length === 2 ? -1 : 1)) return { t: 'phone', screen: name, rot: [88, 0, 0], p: [0, 0, 4.37], ...OWN };
       const side = i === 0 ? -1 : 1;
       const gap = phones.length === 2 ? 0 : 2.08;
       const far = (Math.max(0, i - 2) * 4.16) / c;
-      return { t: 'phone', screen: name, rot: [88, 0, 0], spin: side * a, p: [side * (gap + 1.505 * c + 3.775 * s + 0.575 + far), -0.02, z], glow: 0.34 };
+      return { t: 'phone', screen: name, rot: [88, 0, 0], spin: side * a, p: [side * (gap + 1.505 * c + 3.775 * s + 0.575 + far), -0.02, z], ...OWN };
     });
     const cam = fit(devices.flatMap(bodyCorners), {
       dir: [-3, -40, 5], up: [0, 0, 1], fov: 20, fill: [0.86, 0.74], center: [0, -0.02],
@@ -500,8 +503,8 @@ function object({ W, screens, aspect }) {
   const web = kindOf(screens[0]) === 'web';
   const devices = [
     web
-      ? { t: 'laptop', open: 118, a: 14, p: [0, 0], screen: screens[0], glow: 0.02 }
-      : { t: 'phone', screen: screens[0], p: [0, 0], glow: 0.02 },
+      ? { t: 'laptop', open: 118, a: 14, p: [0, 0], screen: screens[0], ...OWN, glow: 0.48 }
+      : { t: 'phone', screen: screens[0], p: [0, 0], ...OWN, glow: 0.48 },
   ];
   const cam = fit(devices.flatMap(bodyCorners), web
     ? { dir: [8, -32, 31], fov: 30, fill: [0.78, 0.8] }
@@ -529,7 +532,15 @@ export function sceneOf(p, slot, { video = false } = {}) {
   if (!BUILD[shot?.type]) throw new Error(`${slot}: 모르는 유형이에요 → ${shot?.type}`);
   const size = SLOTS[p.kind][slot][video ? 'video' : 'size'];
   const play = playOf(p, slot);
-  const lifts = p.lifts ?? {};
+  const lifts = { ...p.lifts };
+  // 화면 분해에서 고른 조각만 남긴다. 받침 번호(on)는 새 순서로 바꾼다
+  for (const [name, picked] of Object.entries(shot.pieces ?? {})) {
+    const order = [...picked].sort((a, b) => a - b);
+    lifts[name] = order.map((i) => {
+      const l = lifts[name][i];
+      return l.on === undefined ? l : { ...l, on: order.indexOf(l.on) };
+    });
+  }
   const W = worldOf(p.color, p.floor);
   const s = BUILD[shot.type]({
     W, screens: screensOf(p, slot), aspect: SLOTS[p.kind][slot].size[0] / SLOTS[p.kind][slot].size[1], kind: p.kind, shot, lifts,
