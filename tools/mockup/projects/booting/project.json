@@ -236,20 +236,38 @@
       ],
       "screens": [
         "phone-1"
-      ]
+      ],
+      "pieces": {
+        "phone-1": []
+      }
     },
     "goals": {
-      "type": "clay"
+      "type": "clay",
+      "pieces": {
+        "phone-5": [],
+        "phone-3": []
+      }
     },
     "approach": {
       "type": "shadow",
-      "shadow": "window"
+      "shadow": "window",
+      "pieces": {
+        "phone-1": [],
+        "phone-2": []
+      }
     },
     "choice1": {
       "type": "macro",
       "screens": [
         "phone-4"
-      ]
+      ],
+      "focus": [
+        195,
+        339
+      ],
+      "pieces": {
+        "phone-4": []
+      }
     },
     "choice2": {
       "type": "lineup",
@@ -258,19 +276,30 @@
         "phone-1",
         "phone-2",
         "phone-3"
-      ]
+      ],
+      "pieces": {
+        "phone-1": [],
+        "phone-2": [],
+        "phone-3": []
+      }
     },
     "result": {
       "type": "reflection",
       "screens": [
         "phone-2"
-      ]
+      ],
+      "pieces": {
+        "phone-2": []
+      }
     },
     "objectImage": {
       "type": "object",
       "screens": [
         "phone-3"
-      ]
+      ],
+      "pieces": {
+        "phone-3": []
+      }
     }
   }
 }
