@@ -90,18 +90,14 @@ test.each([
 });
 
 test.each([
-  ['phone1', '교환독서와 가족의 오늘 영상이 보이는 챌린지 화면 개선 시안'],
-  ['phone2', '엄마의 쪽지에 가족이 영상으로 답한 채팅 화면 개선 시안'],
-  ['phone3', '가족 네 명이 읽은 쪽수가 보이는 교환독서 상세 화면 개선 시안'],
+  ['phone1', '교환독서와 가족의 오늘 영상이 보이는 챌린지 화면'],
+  ['phone2', '엄마의 쪽지에 가족이 영상으로 답한 채팅 화면'],
+  ['phone3', '가족 네 명이 읽은 쪽수가 보이는 교환독서 상세 화면'],
 ] as const)('%s 화면', (key, alt) => {
   const image = `/images/portfolio/booting/screens/${key}/image.webp`;
   expect(data().screens[key]).toEqual({ image, alt });
 
   expect(webpSize(image)).toEqual([1170, 2532]);
-});
-
-test('화면 캡션에 개선 시안임을 밝히고, 그 말은 줄이 나뉘지 않는다', () => {
-  expect(data().heroCaption).toMatch(/\(개선\u00a0시안\)$/);
 });
 
 test('첫 화면에 요약문을 두지 않는다', () => {
@@ -117,7 +113,7 @@ test.each([
   ['result', 1920, 1080, '엄마의 쪽지에 영상으로 답한 가족 채팅', '가족 채팅이 보이는 휴대폰이 서 있고 바닥에 화면이 비친다'],
 ] as const)('%s 목업', (key, width, height, caption, alt) => {
   const image = `/images/portfolio/booting/${key}/media/image.webp`;
-  expect(data()[key].media).toEqual({ image, alt, caption: `${caption} (개선\u00a0시안)` });
+  expect(data()[key].media).toEqual({ image, alt, caption });
   expect(webpSize(image)).toEqual([width, height]);
 });
 
@@ -137,7 +133,6 @@ test.each([
   ['choice1', '인터넷이 없는 곳에서 앱을 새로 켜면'],
   ['choice2', '같은 알림이 두 번 갈 수 있다'],
   ['choice2', '알림은 사라질 수 있'],
-  ['result', '아직 앱에 적용하지 않았다'],
 ] as const)('%s에 한계를 밝힌다: %s', (key, text) => {
   expect(data()[key].body).toContain(text);
 });

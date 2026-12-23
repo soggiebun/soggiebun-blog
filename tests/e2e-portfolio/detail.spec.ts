@@ -493,3 +493,25 @@ for (const width of [375, 761, 768, 900, 1024, 1440]) {
     }
   });
 }
+
+// 과제 목업은 선택이다. 그림이 없으면 글과 다음 구간 사이는 구간 여백만 남는다.
+for (const [width, major] of [[1280, 128], [768, 128], [375, 88]] as const) {
+  test(`과제에 그림이 없을 때: ${width}px에서 다음 구간까지의 간격`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const gap = async (next: string) => {
+      const text = await boxOf(section(page, 'problem').locator('p').last());
+      return (await boxOf(section(page, next).locator(':is(h2, h3)'))).y - (text.y + text.height);
+    };
+    for (const slug of ['web-min', 'mobile-min']) {
+      await open(page, slug);
+      await expect(section(page, 'problem').locator('[data-shot]')).toHaveCount(0);
+      expect(await gap('approach'), slug).toBeCloseTo(major, 0);
+    }
+    // 목표와 제약까지 있는 예시는 과제 그림도 있으므로, 그림을 빼고 잰다
+    for (const slug of ['web-full', 'mobile-full']) {
+      await open(page, slug);
+      await section(page, 'problem').locator('figure').evaluate((el) => el.remove());
+      expect(await gap('goals'), slug).toBeCloseTo(48, 0);
+    }
+  });
+}

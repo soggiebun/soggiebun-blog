@@ -126,7 +126,6 @@ const publishedSchema = fields(false).superRefine((value, ctx) => {
   need(data.screens[firstScreen], `screens.${firstScreen}`);
   need(data.problem.say, 'problem.say');
   need(data.problem.body, 'problem.body');
-  need(data.problem.media, 'problem.media');
   need(data.approach.say, 'approach.say');
   need(data.approach.body, 'approach.body');
   need(

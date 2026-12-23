@@ -36,7 +36,6 @@ const required = [
   'tech',
   'problem.say',
   'problem.body',
-  ...shot('problem.media'),
   'approach.say',
   'approach.body',
   'result.say',
@@ -54,7 +53,7 @@ test.each([
 
 const media = (p: string, video = false) => [...shot(p), `${p}.caption`, ...(video ? [`${p}.video`] : [])];
 const common = [
-  ...required.filter((p) => !p.startsWith('problem.media')),
+  ...required,
   'order',
   'kind',
   'titleEn',

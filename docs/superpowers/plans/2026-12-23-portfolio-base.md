@@ -79,7 +79,7 @@
 4. **사용:** 확정한 시안을 `screens/phone-*`와 목업에 쓴다.
 
 - 앱의 디자인 토큰, 글꼴, 말투와 실제 기능을 지킨다. 없는 기능은 그리지 않고, 데이터는 지어낸 값만 쓴다.
-- [제안] 앱에 아직 적용하지 않은 시안이면 캡션에 "개선 시안"이라고 적는다. 앱에 적용하면 뺀다.
+- [결정, 2026.12.23] "개선 시안"이라는 말은 캡션, 대체 글, 본문 어디에도 적지 않는다. 네 앱 공통이다.
 - 시안은 390×780으로 만들고, 위 40px 상태 표시줄과 아래 24px 제스처 막대를 합쳐 390×844로 쓴다. 브라우저로 여는 웹앱은 주소창도 보이게 한다.
 
 ### 웹 화면
@@ -134,7 +134,7 @@
 | 선택 2 | 나란히: 서로 기댄 기기 |
 | 결과 | 반사면 |
 
-- **섞는 규칙:** 한 앱에 5가지 이상을 쓴다. 같은 유형을 이어 놓지 않고, 점토 세트는 앱마다 한 번만 쓴다. 앱별 세션은 글에 더 맞는 유형으로 바꿀 수 있지만 이 규칙은 지킨다.
+- **섞는 규칙:** 한 앱에 5가지 이상을 쓴다. 목업이 5장보다 적으면 장마다 유형이 달라야 한다(4장이면 4가지) [결정, 2026.12.23]. 같은 유형을 이어 놓지 않고, 점토 세트는 앱마다 한 번만 쓴다. 앱별 세션은 글에 더 맞는 유형으로 바꿀 수 있지만 이 규칙은 지킨다.
 - **시리즈로 묶는 것:** 같은 기기 모양, 칸별 폭과 비율, 실제 앱 화면. 대표색은 바닥, 소품, 그림자 진 벽 중 한 곳에는 보이게 한다. 단독 오브제와 초근접은 예외다.
 - **빛과 각도:** 장면마다 달라도 된다. 빛은 한 방향으로 하고, 화면 속 글자는 읽혀야 한다.
 - **소품:** 앱의 상황을 떠올리게 하는 물건 1~4개. 화면을 가리지 않는다. 사람, 손, 실제 상표, 읽히는 글자는 넣지 않는다.
@@ -254,7 +254,7 @@ export function projectYear(p: Project): string;          // '2026', '2025–202
   - `어떤 색이어도 읽힌다`: `#000000`, `#ffffff`, `#777777`, `#ffd400`에서도 `onDeep`/`deep` ≥ 4.5, `#121212`/`pale` ≥ 4.5, `title`/`#fff7f4` ≥ 3
   - `대표색`: `#22a6aa`, `#22A6AA`는 통과, `22a6aa`, `teal`, `#fff`는 실패
   - `초안은 제목만 있어도 통과`, `공개 예정은 제목만 있어도 통과`
-  - `공개는 필수 칸이 비면 실패`: 완전한 자료에서 하나씩 뺀 `test.each`. 대상은 `color`, `platform`, `summary`, `outcome`, `role`, `startDate`, `tech`, `problem.say`, `problem.body`, `problem.media`, `approach.say`, `approach.body`, `result.say`, `result.body`, `proof.body`. 오류의 `path`가 그 칸을 가리킨다.
+  - `공개는 필수 칸이 비면 실패`: 완전한 자료에서 하나씩 뺀 `test.each`. 대상은 `color`, `platform`, `summary`, `outcome`, `role`, `startDate`, `tech`, `problem.say`, `problem.body`, `approach.say`, `approach.body`, `result.say`, `result.body`, `proof.body`. 오류의 `path`가 그 칸을 가리킨다. `problem.media`는 필수가 아니다 [결정, 2026.12.23].
   - `접근은 구조도나 목업 중 하나만 있어도 통과, 둘 다 없으면 실패`
   - `첫 화면`: 웹앱형은 `screens.web1`, 모바일앱형은 `screens.phone1`이 없으면 실패
   - `이미지가 있으면 대체 글 필수`, `글 없이 목업만 있는 구간은 실패`, `종료일이 시작일보다 빠르면 실패`
@@ -294,7 +294,7 @@ export const portfolioPath = (slug?: string): string; // '/portfolio/' 또는 `/
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다.** 예시 5개가 `projectSchema`를 통과한다. `*-min`은 필수 칸만 있고 `web-min`에는 휴대폰 화면이 없다. `*-full`은 모든 칸이 차 있다. 공개 예시 4개가 앱 네 색을 하나씩 쓴다. `portfolioPath()`와 `portfolioPath('kontrip')`의 값도 확인한다.
 - [ ] **Step 2: 실패 확인.** `npx vitest run tests/unit/project-fixtures.test.ts tests/unit/urls.test.ts` → FAIL
-- [ ] **Step 3: 컬렉션과 함수를 만든다.** `projects`는 `glob({ pattern: '*.yaml' })`. slug는 `isValidSlug`로 검사한다. `PORTFOLIO_FIXTURES=1`인데 `WORKERS_CI`가 있으면 오류로 멈춘다. 예시 이미지는 이미 있는 `/apple-touch-icon.png`를 쓴다.
+- [ ] **Step 3: 컬렉션과 함수를 만든다.** `projects`는 `glob({ pattern: '*.yaml' })`. slug는 `isValidSlug`로 검사한다. `PORTFOLIO_FIXTURES=1`인데 개발 서버(`astro dev`)가 아니면 오류로 멈춘다. 예시 이미지는 이미 있는 `/apple-touch-icon.png`를 쓴다.
 - [ ] **Step 4: 편집기에 "프로젝트" 메뉴를 더한다.** `path: 'src/content/projects/*'`, `format: { data: 'yaml' }`, `slugField: 'title'`. 이미지와 영상은 `directory: 'public/images/portfolio'`, `publicPath: '/images/portfolio/'`. 영상은 `fields.file`. 대표색은 `#rrggbb`만 받는 글자 칸이다. 필드 이름은 `ProjectData`와 1:1이고, 상태 기본값은 `draft`다. 각 목업 칸의 설명에 권장 크기를 적는다(예: `영상, 1280×720`).
 - [ ] **Step 5: 통과 확인.** 같은 명령 → PASS. `npm run build` → 성공(프로젝트 0개)
 - [ ] **Step 6: 편집기를 직접 확인한다.** 빈 포트에서 dev 서버를 띄우고 Playwright로 새 프로젝트를 만들어 이미지, SVG 구조도, mp4를 올리고 저장한 뒤 다시 연다. 파일이 `public/images/portfolio/<slug>/`에 있고 값이 그대로다. 손으로 쓴 YAML(이미지 이름이 `problem.webp`)도 열고 저장해 경로가 깨지지 않는지 본다. 만든 시험 파일은 지우고 서버를 끈다.
@@ -356,7 +356,7 @@ export const portfolioPath = (slug?: string): string; // '/portfolio/' 또는 `/
 - [ ] **Step 2: 실패 확인.** `npx vitest run tests/unit/og.test.ts` → FAIL
 - [ ] **Step 3: 구현한다.** 글의 공유 이미지 배치를 그대로 쓰고 색만 `deep`/`onDeep`, 위 글자는 `SOGGIEBUN · <label>`(플랫폼)로 한다.
 - [ ] **Step 4: 통과 확인.** 위 명령과 `npm run test:e2e:portfolio` → PASS
-- [ ] **Step 5: 예시 자료로 배포용 빌드를 확인한다.** `PORTFOLIO_FIXTURES=1 npm run build` → `dist/client/portfolio/`에 목록과 공개 4개가 있고 `upcoming`은 없다. 사이트맵에 5개 주소, RSS에 0개. 끝나면 일반 빌드로 되돌려 예시가 남지 않은 것을 확인한다.
+- [ ] **Step 5: 예시 자료로 주소를 확인한다.** 예시는 개발 서버에서만 읽으므로 `npm run test:e2e:portfolio`로 본다: 목록과 공개 4개의 상세가 열리고 `upcoming`은 상세가 없다. `PORTFOLIO_FIXTURES=1 npm run build`는 오류로 멈춘다. 사이트맵과 RSS는 일반 빌드(`npm run test:e2e`)로 확인한다.
 - [ ] **Step 6: 커밋.** `feat: 포트폴리오 공유 이미지와 검색 정보`
 
 ### Task 6: 목업 도구와 스타일 견본
@@ -364,7 +364,7 @@ export const portfolioPath = (slug?: string): string; // '/portfolio/' 또는 `/
 **Files:**
 - Create: `tools/mockup/{package.json,package-lock.json,cli.mjs,README.md}`, `tools/mockup/stage/{index.html,mock.js,scenes.js,worlds.js}`, `tools/mockup/lib/{server,render,clean,encode,finish}.mjs`, `tools/mockup/projects/sample-web/`, `tools/mockup/projects/sample-mobile/`, `tests/unit/mockup-config.test.ts`
 - Modify: `.gitignore`(`tools/mockup/.work/`)
-- 원본: `docs/superpowers/specs/2026-12-23-portfolio-mockups/mockup-tool/`
+- 원본: 시안 때 쓴 `mockup-tool/`. `tools/mockup/`으로 대체돼 지웠다(2026.12.23).
 
 **Interfaces (Produces):** 앱별 세션이 쓰는 규격이다.
 
@@ -382,7 +382,7 @@ node cli.mjs video <slug> [칸…]
 출력: public/images/portfolio/<slug>/{problem/media/video.mp4,problem/media/image.webp,goals/media/image.webp,…,objectImage.webp}
 ```
 
-- [ ] **Step 1: 실패하는 테스트를 쓴다.** `worldOf('#22a6aa')`가 대표색 세트와 밝은 세트를 돌려주고, `scenes.js`에 여덟 유형이 모두 있으며, 칸별 출력 비율이 `shotLayout`과 같다. 같은 유형이 이어지거나, 점토 세트가 두 번이거나, 유형이 5가지보다 적으면 이유를 알리며 실패한다(견본용 `sample-*`은 제외). `project.json`이 잘못되면(없는 화면, 화면 밖 좌표) 빠진 이름을 알려 준다.
+- [ ] **Step 1: 실패하는 테스트를 쓴다.** `worldOf('#22a6aa')`가 대표색 세트와 밝은 세트를 돌려주고, `scenes.js`에 여덟 유형이 모두 있으며, 칸별 출력 비율이 `shotLayout`과 같다. 같은 유형이 이어지거나, 점토 세트가 두 번이거나, 유형이 5가지(목업이 5장보다 적으면 그 장수)보다 적으면 이유를 알리며 실패한다(견본용 `sample-*`은 제외). `project.json`이 잘못되면(없는 화면, 화면 밖 좌표) 빠진 이름을 알려 준다.
 - [ ] **Step 2: 실패 확인.** `npx vitest run tests/unit/mockup-config.test.ts` → FAIL
 - [ ] **Step 3: 도구를 옮기고 고친다.**
   - 절대 경로와 `../mock/out` 경로를 없애고 `import.meta.dirname` 기준으로 바꾼다. 중간 파일은 `.work/`에 둔다.
