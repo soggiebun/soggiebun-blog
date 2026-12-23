@@ -1,10 +1,12 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { PROFILE } from '../../src/content/about';
 import { expectTextFits } from './text-fit';
 
 // 순서 칸(1, 2) 다음에 순서가 없는 것들이 slug순으로 온다.
 const SLUGS = ['web-full', 'mobile-full', 'mobile-min', 'upcoming', 'web-min'];
 const TITLES = ['예시 웹앱 전체', '예시 모바일앱 전체', '예시 모바일앱 최소', '예시 공개 예정', '예시 웹앱 최소'];
+
+/** 이미지가 나오는 지면과 그 기기 */
+const DEVICES = { 'web-full': 'web', 'mobile-full': 'phone', 'mobile-min': 'phone', 'web-min': 'web' };
 
 const spread = (page: Page, slug: string) => page.locator(`[data-project="${slug}"]`);
 const boxOf = async (l: Locator) => (await l.boundingBox())!;
@@ -63,10 +65,10 @@ for (const width of [375, 360]) test(`${width}px에서 현재 메뉴 항목이 �
   expect(await menu.evaluate((el) => el.scrollLeft)).toBe(0);
 });
 
-test('제목은 soggiebun 하나이고 직군이 보인다', async ({ page }) => {
+test('제목은 포트폴리오 하나이고 옛 문구가 없다', async ({ page }) => {
   await expect(page).toHaveTitle('포트폴리오 | soggiebun');
-  expect(await page.evaluate(() => [...document.querySelectorAll('h1')].map((h) => h.textContent))).toEqual(['soggiebun']);
-  await expect(page.locator('main').getByText(PROFILE.job, { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => [...document.querySelectorAll('h1')].map((h) => h.textContent))).toEqual(['포트폴리오']);
+  await expect(page.locator('main')).not.toContainText('백엔드 개발자');
 });
 
 test('지면이 순서대로 놓이고 번호가 No.1부터 이어진다', async ({ page }) => {
@@ -96,7 +98,7 @@ test('지면마다 링크는 제목 하나이고, 지면 어디를 눌러도 상
     await expect(link).toHaveCount(1);
     await expect(link).toHaveAttribute('href', `/portfolio/${slug}/`);
   }
-  // 왼쪽 위의 큰 화면을 누른다
+  // 왼쪽 위의 이미지 면을 누른다
   await spread(page, 'web-full').click({ position: { x: 60, y: 60 } });
   await expect(page).toHaveURL(/\/portfolio\/web-full\/$/);
   await expect(page).toHaveTitle('예시 웹앱 전체 | soggiebun');
@@ -128,26 +130,45 @@ test('소개와 연락 보기가 소개 페이지로 간다', async ({ page }) =
   await expect(page).toHaveURL(/\/about\/$/);
 });
 
-test('화면이 다 있으면 기기가 모두 보인다', async ({ page }) => {
-  await expect(spread(page, 'web-full').locator('[data-device="web"]')).toHaveCount(2);
-  await expect(spread(page, 'web-full').locator('[data-device="phone"]')).toHaveCount(2);
-  await expect(spread(page, 'mobile-full').locator('[data-device="web"]')).toHaveCount(0);
-  await expect(spread(page, 'mobile-full').locator('[data-device="phone"]')).toHaveCount(3);
-});
-
-test('없는 화면의 칸은 접히고 남은 칸이 지면 폭을 채운다', async ({ page }) => {
-  const webMin = spread(page, 'web-min');
-  await expect(webMin.locator('[data-device="phone"]')).toHaveCount(0);
-  await expect(webMin.locator('[data-device="web"]')).toHaveCount(1);
-  await expect(spread(page, 'mobile-min').locator('[data-device="phone"]')).toHaveCount(1);
-
-  for (const slug of ['web-min', 'mobile-min']) {
-    const cells = spread(page, slug).locator('[data-cell]');
+test('화면이 몇 장이든 지면마다 이미지는 하나이고, 정보와 함께 지면 폭을 채운다', async ({ page }) => {
+  for (const [slug, device] of Object.entries(DEVICES)) {
+    const article = spread(page, slug);
+    await expect(article.locator('img')).toHaveCount(1);
+    await expect(article.locator('[data-device]')).toHaveCount(1);
+    await expect(article.locator('[data-device]')).toHaveAttribute('data-device', device);
+    const cells = article.locator('[data-cell]');
     await expect(cells).toHaveCount(2);
-    const sum = (await boxOf(cells.nth(0))).width + (await boxOf(cells.nth(1))).width;
-    expect(Math.abs(sum - (await boxOf(spread(page, slug))).width)).toBeLessThan(1);
+    const [plate, entry, whole] = [await boxOf(cells.nth(0)), await boxOf(cells.nth(1)), await boxOf(article)];
+    expect(Math.abs(plate.width - (whole.width * 8) / 12)).toBeLessThan(1);
+    expect(Math.abs(plate.width + entry.width - whole.width)).toBeLessThan(1);
   }
+  await expect(spread(page, 'upcoming').locator('img')).toHaveCount(0);
 });
+
+for (const width of [1280, 768, 375]) {
+  test(`${width}px에서 이미지 전체가 면 가운데에 보이고, 면 높이가 모두 같다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => document.fonts.ready);
+    const heights: number[] = [];
+    for (const slug of Object.keys(DEVICES)) {
+      const plate = await boxOf(spread(page, slug).locator('[data-cell]').first());
+      const device = await boxOf(spread(page, slug).locator('[data-device]'));
+      const left = device.x - plate.x;
+      const top = device.y - plate.y;
+      const right = plate.width - left - device.width;
+      const bottom = plate.height - top - device.height;
+      for (const gap of [left, top, right, bottom]) expect(gap).toBeGreaterThan(8);
+      expect(Math.abs(left - right)).toBeLessThan(1);
+      expect(Math.abs(top - bottom)).toBeLessThan(1);
+      heights.push(plate.height);
+      if (width <= 900) {
+        const entry = await boxOf(spread(page, slug).locator('[data-cell]').nth(1));
+        expect(entry.y).toBeGreaterThanOrEqual(plate.y + plate.height - 1);
+      }
+    }
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1);
+  });
+}
 
 test('키보드 초점이 지면 전체에 보인다', async ({ page }) => {
   const link = spread(page, 'web-full').locator('a');
@@ -167,7 +188,7 @@ test('움직임 줄이기에서는 hover로 화면이 커지지 않는다', asyn
   const scale = async () => {
     await spread(page, 'web-full').hover({ position: { x: 60, y: 60 } });
     return spread(page, 'web-full')
-      .locator('[data-cut]')
+      .locator('[data-shot]')
       .evaluate((el) => {
         el.getAnimations().forEach((a) => a.finish());
         return new DOMMatrix(getComputedStyle(el).transform).a;
@@ -177,6 +198,11 @@ test('움직임 줄이기에서는 hover로 화면이 커지지 않는다', asyn
   expect(await scale()).toBe(1);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect.poll(scale).toBeGreaterThan(1);
+  // 커져도 면 밖으로 잘리지 않는다
+  const plate = await boxOf(spread(page, 'web-full').locator('[data-cell]').first());
+  const device = await boxOf(spread(page, 'web-full').locator('[data-device]'));
+  expect(device.x).toBeGreaterThan(plate.x);
+  expect(device.y).toBeGreaterThan(plate.y);
 });
 
 for (const width of [1280, 1000, 768, 375]) {
