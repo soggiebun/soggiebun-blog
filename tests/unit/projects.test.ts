@@ -79,24 +79,24 @@ test('shotLayout: 칸별 폭과 비율', () => {
   ];
   const table = (kind: Project['kind']) => Object.fromEntries(keys.map((k) => [k, shotLayout(kind, k)]));
   expect(table('web')).toStrictEqual({
-    problem: { width: 'full', ratio: '16 / 9', mobileRatio: '1 / 1' },
+    problem: { width: 'full', ratio: '16 / 9', mobileRatio: '4 / 3' },
     goals: { width: 'mid', ratio: '1 / 1' },
-    approach: { width: 'full', ratio: '16 / 9', mobileRatio: '16 / 10' },
+    approach: { width: 'full', ratio: '16 / 9' },
     choice1: { width: 'mid', ratio: '4 / 5' },
     choice2: { width: 'wide', ratio: '4 / 3' },
-    gallery: { width: 'full', ratio: '12 / 5', mobileRatio: '6 / 5' },
-    result: { width: 'full', ratio: '16 / 9', mobileRatio: '5 / 4' },
+    gallery: { width: 'full', ratio: '12 / 5' },
+    result: { width: 'full', ratio: '16 / 9', mobileRatio: '16 / 10' },
     proof: null,
     regrets: null,
   });
   expect(table('mobile')).toStrictEqual({
     problem: { width: 'mid', ratio: '4 / 5' },
-    goals: { width: 'full', ratio: '16 / 9', mobileRatio: '1 / 1' },
+    goals: { width: 'full', ratio: '16 / 9', mobileRatio: '4 / 3' },
     approach: { width: 'mid', ratio: '4 / 5' },
     choice1: { width: 'wide', ratio: '4 / 3' },
-    choice2: { width: 'full', ratio: '16 / 9', mobileRatio: '5 / 4' },
+    choice2: { width: 'full', ratio: '16 / 9', mobileRatio: '16 / 10' },
     gallery: null,
-    result: { width: 'full', ratio: '16 / 9', mobileRatio: '5 / 4' },
+    result: { width: 'full', ratio: '16 / 9', mobileRatio: '16 / 10' },
     proof: null,
     regrets: null,
   });
