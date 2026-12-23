@@ -110,6 +110,8 @@ test('첫 화면에 요약문을 두지 않는다', () => {
 
 test.each([
   ['problem', 1280, 1600, "가족과 함께 책을 읽는 '교환독서' 챌린지", '담요 위에 책, 머그컵과 함께 놓인 휴대폰에 챌린지 화면이 보인다'],
+  ['goals', 1920, 1080, '챌린지마다 지금까지 얼마나 했는지 첫 화면에서 보인다', '점토로 만든 듯한 소품 사이에 놓인 휴대폰에 챌린지 화면이 보인다'],
+  ['approach', 1280, 1600, '첫 화면의 [기록하기]에서 바로 영상 기록을 시작한다', '창문 그림자가 드리운 면 위에 놓인 휴대폰에 챌린지 화면이 보인다'],
   ['choice1', 1280, 960, '인터넷이 연결되면 올라갈 기록', '휴대폰 화면을 가까이서 본 모습. 올리기를 기다리고 있다는 안내가 보인다'],
   ['choice2', 1920, 1080, '한 사람이 기록하면 다른 가족에게도 소식이 간다', '서로 기대어 선 휴대폰 세 대. 가운데에 가족 채팅이 보인다'],
   ['result', 1920, 1080, '엄마의 쪽지에 영상으로 답한 가족 채팅', '가족 채팅이 보이는 휴대폰이 서 있고 바닥에 화면이 비친다'],
@@ -122,4 +124,20 @@ test.each([
 test('다음 프로젝트 이미지', () => {
   expect(data().objectImage).toBe('/images/portfolio/booting/objectImage.webp');
   expect(webpSize('/images/portfolio/booting/objectImage.webp')).toEqual([1280, 1280]);
+});
+
+test('공개 상태로 바꿔도 필수 칸이 모두 차 있다', () => {
+  const result = projectSchema.safeParse({ ...parse(source()), status: 'published' });
+  expect(result.success ? [] : result.error.issues).toEqual([]);
+});
+
+// 앱 코드와 대조해 확인한 한계. 글을 다듬다가 빠지면 사실과 달라진다.
+test.each([
+  ['choice1', '앱을 켜 둔 상태라면'],
+  ['choice1', '인터넷이 없는 곳에서 앱을 새로 켜면'],
+  ['choice2', '같은 알림이 두 번 갈 수 있다'],
+  ['choice2', '알림은 사라질 수 있'],
+  ['result', '아직 앱에 적용하지 않았다'],
+] as const)('%s에 한계를 밝힌다: %s', (key, text) => {
+  expect(data()[key].body).toContain(text);
 });
