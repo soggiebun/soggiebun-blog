@@ -260,6 +260,13 @@ describe('설정 검사', () => {
     p.shots.approach.pieces = { 'web-1': [9] };
     expect(checkProject(p, SCREENS).join()).toMatch(/approach.*9번/);
   });
+  test('다른 유형에서도 pieces를 비워 그 칸의 화면만 평평하게 할 수 있다', () => {
+    const p = good();
+    p.shots.gallery.pieces = Object.fromEntries(Object.keys(SCREENS).map((n) => [n, []]));
+    expect(checkProject(p, SCREENS)).toEqual([]);
+    expect(Object.values(sceneOf(p, 'gallery').lifts).flat()).toEqual([]);
+    expect(sceneOf(p, 'result').lifts['web-1']).toHaveLength(1);
+  });
   test('pieces에 그 칸에 나오지 않는 화면을 적으면 이름과 나오는 화면을 알려 준다', () => {
     expect(errors((p) => (p.shots.approach.pieces = { 'phone-1': [0] }))).toMatch(/shots\.approach.*phone-1.*나오지 않는.*web-1/);
     expect(errors((p) => (p.shots.approach.pieces = { 'web-1': [0] }))).toBe('');
