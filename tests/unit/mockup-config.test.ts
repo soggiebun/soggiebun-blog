@@ -278,6 +278,35 @@ describe('설정 검사', () => {
   test.each([[[0]], ['web-1'], [3], [null]])('pieces 자체가 화면별 묶음이 아니면 적는 법을 알려 준다: %j', (value) => {
     expect(errors((p) => (p.shots.approach.pieces = value))).toMatch(/shots\.approach.*pieces.*"web-1": \[0, 1\]/);
   });
+  test('쓰는 칸만 적어도 되고, 그 칸이 쓰는 화면만 있으면 된다', () => {
+    const p = {
+      slug: 'demo',
+      kind: 'web',
+      color: '#3182f6',
+      shots: {
+        goals: { type: 'shadow' },
+        approach: { type: 'lineup', screens: ['web-1', 'phone-1'] },
+        choice1: { type: 'clay' },
+        gallery: { type: 'exploded' },
+      } as Record<string, any>,
+    };
+    const { 'web-1': web, 'phone-1': phone } = SCREENS;
+    expect(checkProject(p, { 'web-1': web, 'phone-1': phone })).toEqual([]);
+    // 점토 세로 칸의 기본 화면은 phone-1이다. 그 칸이 있을 때만 필요하다
+    p.shots.approach.screens = ['web-1'];
+    expect(checkProject(p, { 'web-1': web }).join('\n')).toMatch(/shots\.choice1.*phone-1\.png/);
+    delete p.shots.choice1;
+    expect(checkProject(p, { 'web-1': web })).toEqual([]);
+  });
+  test('shots에 칸이 하나도 없으면 알려 준다', () => {
+    for (const shots of [{}, undefined])
+      expect(checkProject({ ...good(), play: {}, shots }, SCREENS).join('\n')).toMatch(/shots에 .*하나 이상/);
+  });
+  test('play에만 있고 shots에 없는 칸은 이름과 고치는 법을 알려 준다', () => {
+    expect(errors((p) => delete p.shots.problem)).toMatch(/play\.problem.*shots에도 problem/);
+    expect(errors((p) => (p.play.objectImage = ['web-1']))).toMatch(/play\.objectImage.*영상을 넣을 수 없는 칸/);
+    expect(errors((p) => (p.play.intro = ['web-1']))).toMatch(/play\.intro.*영상을 넣을 수 없는 칸/);
+  });
   test('영상은 6~10.2초이고, 화면 분해가 아니면 두 장이 필요하다', () => {
     expect(errors((p) => (p.play.problem = ['web-1']))).toContain('두 장');
     expect(errors((p) => (p.play.problem = ['web-1', { screen: 'web-2', seconds: 9 }]))).toContain('10.2');

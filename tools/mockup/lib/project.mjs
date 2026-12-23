@@ -101,7 +101,7 @@ export function checkProject(p, screens) {
   }
 
   const shots = p.shots ?? {};
-  for (const slot of Object.keys(slots)) if (!shots[slot]) out.push(`shots.${slot}이 없어요`);
+  if (!Object.keys(shots).length) out.push(`shots에 찍을 칸을 하나 이상 적어요 (${Object.keys(slots).join(', ')})`);
   for (const [slot, s] of Object.entries(shots)) {
     const at = `shots.${slot}`;
     if (!slots[slot]) {
@@ -147,8 +147,12 @@ export function checkProject(p, screens) {
 
   for (const [slot, list] of Object.entries(p.play ?? {})) {
     const at = `play.${slot}`;
-    if (!shots[slot] || slot === 'objectImage') {
-      out.push(`${at}: 영상을 넣을 칸이 없어요`);
+    if (!slots[slot] || slot === 'objectImage') {
+      out.push(`${at}: 영상을 넣을 수 없는 칸이에요 (${Object.keys(slots).filter((x) => x !== 'objectImage').join(', ')})`);
+      continue;
+    }
+    if (!shots[slot]) {
+      out.push(`${at}: 영상을 넣으려면 shots에도 ${slot} 칸을 적어요`);
       continue;
     }
     const names = list.map((x) => (typeof x === 'string' ? x : x.screen));
