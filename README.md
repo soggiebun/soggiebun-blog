@@ -2,6 +2,26 @@
 
 Astro로 만든 개발 블로그예요. 글은 MDX 파일 하나가 글 하나이고, 웹 편집기(Keystatic)로 쓰거나 파일을 직접 고칠 수 있어요. 글 페이지·목록·피드·OG 이미지는 빌드 때 정적 파일로 만들어지고, 서버로 도는 곳은 편집기(`/keystatic`, `/api/keystatic`)뿐이에요.
 
+## 이 사이트를 만든 방법
+
+개발 블로그에 소개와 포트폴리오를 더해, "나는 어떤 개발자인가"를 보여 주는 사이트예요.
+
+- 사이트: https://blog.soggiebun.com (소개: [`/about/`](https://blog.soggiebun.com/about/))
+- 만든 도구: Astro(글과 화면을 웹 페이지 파일로 미리 만들어 두는 도구), Cloudflare Workers(인터넷 주소로 누구나 열 수 있게 올려 주는 곳), Claude Code
+- 순서: 레퍼런스 조사 → 시안 비교 → 선택 → 설계 문서 → 구현 → 테스트와 화면 확인 → 배포
+- 문구 기준은 [`brand.md`](brand.md), 디자인 기준은 [`DESIGN.md`](DESIGN.md)
+
+### AI 사용 지도
+
+| 부분 | 만든 도구 | 쓴 프롬프트·스킬 | 사람이 결정한 것 |
+| --- | --- | --- | --- |
+| 블로그 디자인 | Claude Code | `superpowers:brainstorming`, [설계 문서](docs/superpowers/specs/2026-12-07-soggiebun-blog-design.md) | 미색 배경과 세리프 분위기, 메뉴 구성, 글 주제 4가지 |
+| 글쓰기 편집기 | Claude Code + Keystatic | `superpowers:brainstorming`, [설계 문서](docs/superpowers/specs/2026-12-08-keystatic-admin-design.md) | 웹에서 글을 쓰는 방식, 편집기 종류 |
+| 소개 페이지 | Claude Code | [위임 로그 1](docs/위임로그/이하정.md), [설계 문서](docs/superpowers/specs/2026-12-23-about-page-design.md) | 한 줄 소개와 강점의 방향, 시안(C안), 경력 구조 |
+| 포트폴리오 (만드는 중) | Claude Code | [위임 로그 2](docs/위임로그/이하정.md) | 실을 앱 4개, 목록과 상세의 방향, 브랜드 색을 쓰는 원칙 |
+| 휴대폰 화면 점검 | Claude Code + Playwright(브라우저를 자동으로 움직여 확인하는 도구) | [`verifier`](.claude/agents/verifier.md), [`/check`](.claude/skills/check/SKILL.md) | 확인 결과를 보고 고칠지 말지 |
+| AI 작업 규칙 | Claude Code | [`CLAUDE.md`](CLAUDE.md), [설계 문서](docs/superpowers/specs/2026-12-10-harness-design.md) | 커밋과 배포는 사람이 확인한 뒤에만, 세션 운영 방식 |
+
 ## 목차
 
 1. [시작하기](#시작하기)
