@@ -3,7 +3,8 @@ import { expectTextFits } from './text-fit';
 
 // 순서 칸(1, 2) 다음에 순서가 없는 것들이 slug순으로 온다.
 const SLUGS = ['web-full', 'mobile-full', 'mobile-min', 'upcoming', 'web-min'];
-const TITLES = ['예시 웹앱 전체', '예시 모바일앱 전체', '예시 모바일앱 최소', '예시 공개 예정', '예시 웹앱 최소'];
+// 상세 맨 위와 같은 이름: 영문 이름, 없으면 제목
+const TITLES = ['ExampleLongWebAppName', 'Example', 'Example Mobile App', '예시 공개 예정', '예시 웹앱 최소'];
 
 /** 이미지가 나오는 지면과 그 기기 */
 const DEVICES = { 'web-full': 'web', 'mobile-full': 'phone', 'mobile-min': 'phone', 'web-min': 'web' };
@@ -11,12 +12,11 @@ const DEVICES = { 'web-full': 'web', 'mobile-full': 'phone', 'mobile-min': 'phon
 const spread = (page: Page, slug: string) => page.locator(`[data-project="${slug}"]`);
 const boxOf = async (l: Locator) => (await l.boundingBox())!;
 
-/** 지면이 빈틈없이 채워졌는지: 칸 넓이의 합이 지면(위아래 1px 선 제외)과 같고, 서로 겹치지 않는다. */
+/** 지면이 빈틈없이 채워졌는지: 칸 넓이의 합이 지면(테두리 제외)과 같고, 서로 겹치지 않는다. */
 async function expectFilled(article: Locator) {
   const { inner, cells } = await article.evaluate((el) => {
-    const r = el.getBoundingClientRect();
     return {
-      inner: { x: r.x, width: r.width, height: el.clientHeight },
+      inner: { width: el.clientWidth, height: el.clientHeight },
       cells: [...el.querySelectorAll('[data-cell]')].map((c) => {
         const b = c.getBoundingClientRect();
         return { x: b.x, y: b.y, width: b.width, height: b.height };
@@ -106,6 +106,32 @@ test('지면마다 링크는 제목 하나이고, 지면 어디를 눌러도 상
   await expect(page).toHaveURL(/\/portfolio\/$/);
 });
 
+test('목록의 앱 이름이 상세 맨 위의 이름과 같다', async ({ page }) => {
+  for (const slug of SLUGS.filter((s) => s !== 'upcoming')) {
+    await page.goto('/portfolio/');
+    const name = (await spread(page, slug).locator('h2').innerText()).trim();
+    await page.goto(`/portfolio/${slug}/`);
+    await expect(page.locator('main h1')).toHaveText(name);
+  }
+});
+
+for (const width of [1280, 768, 375]) {
+  test(`${width}px에서 지면 네 변에 테두리가 있고 글이 테두리에 붙지 않는다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of SLUGS) {
+      const { borders, paddings } = await spread(page, slug).evaluate((el) => {
+        const [s, e] = [getComputedStyle(el), getComputedStyle(el.querySelector('.entry')!)];
+        return {
+          borders: [s.borderTop, s.borderRight, s.borderBottom, s.borderLeft],
+          paddings: [e.paddingLeft, e.paddingRight].map(parseFloat),
+        };
+      });
+      expect(borders).toEqual(Array(4).fill('1px solid rgb(18, 18, 18)'));
+      for (const p of paddings) expect(p).toBeGreaterThanOrEqual(16);
+    }
+  });
+}
+
 test('공개 예정은 링크 없이 "공개 예정"이 보이고 상세 주소가 없다', async ({ page, request }) => {
   const upcoming = spread(page, 'upcoming');
   await expect(upcoming.getByText('공개 예정', { exact: true })).toBeVisible();
@@ -138,9 +164,10 @@ test('화면이 몇 장이든 지면마다 이미지는 하나이고, 정보와 
     await expect(article.locator('[data-device]')).toHaveAttribute('data-device', device);
     const cells = article.locator('[data-cell]');
     await expect(cells).toHaveCount(2);
-    const [plate, entry, whole] = [await boxOf(cells.nth(0)), await boxOf(cells.nth(1)), await boxOf(article)];
-    expect(Math.abs(plate.width - (whole.width * 8) / 12)).toBeLessThan(1);
-    expect(Math.abs(plate.width + entry.width - whole.width)).toBeLessThan(1);
+    const [plate, entry] = [await boxOf(cells.nth(0)), await boxOf(cells.nth(1))];
+    const inner = await article.evaluate((el) => el.clientWidth);
+    expect(Math.abs(plate.width - (inner * 8) / 12)).toBeLessThan(1);
+    expect(Math.abs(plate.width + entry.width - inner)).toBeLessThan(1);
   }
   await expect(spread(page, 'upcoming').locator('img')).toHaveCount(0);
 });

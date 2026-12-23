@@ -1,5 +1,5 @@
 ---
-// 구조도. 좁은 화면에서는 그림을 640px로 두고 이 상자 안에서만 옆으로 민다. 누르면 원본이 열린다.
+// 구조도. 좁은 화면에서는 그림을 640px로 두고 이 상자 안에서만 옆으로 민다. 누르면 원본이 열린다. 캡션은 보이지 않고 상자 이름으로만 읽힌다.
 import type { Diagram } from '../../lib/project-schema';
 
 export interface Props {
@@ -15,7 +15,6 @@ const { diagram } = Astro.props;
       <img src={diagram.image} alt="" loading="lazy" decoding="async" />
     </a>
   </div>
-  {diagram.caption && <figcaption>{diagram.caption}</figcaption>}
 </figure>
 
 <script>
@@ -60,14 +59,6 @@ const { diagram } = Astro.props;
   a:focus-visible {
     outline: 3px solid var(--ink);
     outline-offset: -6px;
-  }
-  figcaption {
-    margin-top: 12px;
-    padding: 0 16px;
-    font-family: var(--mono);
-    font-size: 13px;
-    line-height: 1.5;
-    text-align: center;
   }
   @media (max-width: 760px) {
     .diagram {

@@ -37,7 +37,6 @@ const style = `--r:${layout.ratio};--rm:${layout.mobileRatio ?? layout.ratio}`;
       )
     }
   </div>
-  {media.caption && <figcaption>{media.caption}</figcaption>}
 </figure>
 
 <script>
@@ -74,14 +73,6 @@ const style = `--r:${layout.ratio};--rm:${layout.mobileRatio ?? layout.ratio}`;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-  }
-  figcaption {
-    margin-top: 12px;
-    padding: 0 16px;
-    font-family: var(--mono);
-    font-size: 13px;
-    line-height: 1.5;
-    text-align: center;
   }
   .play {
     position: absolute;
