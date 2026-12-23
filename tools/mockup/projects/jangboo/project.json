@@ -458,7 +458,10 @@
       "shadow": "lattice",
       "screens": [
         "phone-3"
-      ]
+      ],
+      "pieces": {
+        "phone-3": []
+      }
     },
     "approach": {
       "type": "lineup",
@@ -471,7 +474,12 @@
       ]
     },
     "choice1": {
-      "type": "clay"
+      "type": "clay",
+      "pieces": {
+        "phone-1": [],
+        "phone-5": [],
+        "phone-2": []
+      }
     },
     "choice2": {
       "type": "macro",

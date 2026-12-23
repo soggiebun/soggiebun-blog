@@ -30,14 +30,18 @@ describe('떡집 대목 장부', () => {
     expect(result.error?.issues).toBeUndefined();
   });
 
-  it('정한 네 칸에만 목업이 있다', () => {
+  it('정한 두 칸에만 목업이 있다', () => {
     const d = data();
-    expect(Object.keys(d).filter((key) => d[key]?.media)).toEqual(['goals', 'approach', 'choice1', 'gallery']);
+    expect(Object.keys(d).filter((key) => d[key]?.media)).toEqual(['goals', 'choice1']);
+  });
+
+  it('화면 모음 구간이 없다', () => {
+    expect(data().gallery).toBeUndefined();
   });
 
   it('글이 모두 있다', () => {
     const d = data();
-    for (const key of ['problem', 'goals', 'approach', 'choice1', 'choice2', 'gallery', 'result', 'proof', 'regrets']) {
+    for (const key of ['problem', 'goals', 'approach', 'choice1', 'choice2', 'result', 'proof', 'regrets']) {
       expect(d[key]?.body, key).toMatch(/\S/);
     }
     for (const key of ['problem', 'approach', 'result']) expect(d[key].say, key).toMatch(/\S/);
@@ -48,11 +52,9 @@ describe('떡집 대목 장부', () => {
     const files = leaves(data()).filter(([, value]) => /\.(webp|png|svg|mp4|jpe?g)$/.test(value));
     expect(files.map(([path]) => path).sort()).toEqual([
       'approach/diagram/image',
-      'approach/media/image',
       'choice1/diagram/image',
       'choice1/media/image',
       'choice2/diagram/image',
-      'gallery/media/image',
       'goals/media/image',
       'screens/phone1/image',
       'screens/phone2/image',
