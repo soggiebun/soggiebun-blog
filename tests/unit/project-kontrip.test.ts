@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test, expect } from 'vitest';
 import { parse } from 'yaml';
 import { projectSchema } from '../../src/lib/project-schema';
@@ -18,4 +18,10 @@ test('틀, 대표색, 기간', () => {
 
 test('영상 없이 정지 이미지만 쓴다', () => {
   expect(JSON.stringify(load())).not.toMatch(/"video"|\.mp4/);
+});
+
+test('YAML의 모든 이미지가 있다', () => {
+  const paths = [...new Set(JSON.stringify(load()).match(/\/images\/portfolio\/kontrip\/[^"]+/g) ?? [])];
+  expect(paths.length).toBeGreaterThanOrEqual(16);
+  expect(paths.filter((p) => !existsSync(`public${p}`))).toEqual([]);
 });
