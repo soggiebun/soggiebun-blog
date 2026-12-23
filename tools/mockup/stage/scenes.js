@@ -533,7 +533,7 @@ export function sceneOf(p, slot, { video = false } = {}) {
   const size = SLOTS[p.kind][slot][video ? 'video' : 'size'];
   const play = playOf(p, slot);
   const lifts = { ...p.lifts };
-  // 화면 분해에서 고른 조각만 남긴다. 받침 번호(on)는 새 순서로 바꾼다
+  // 이 칸에서 고른 조각만 남긴다. 빈 배열이면 평평한 화면이다. 받침 번호(on)는 새 순서로 바꾼다
   for (const [name, picked] of Object.entries(shot.pieces ?? {})) {
     const order = [...picked].sort((a, b) => a - b);
     lifts[name] = order.map((i) => {

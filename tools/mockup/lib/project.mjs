@@ -58,7 +58,7 @@ export function mixProblems(kind, shots) {
 
 const SHOT_KEYS = ['type', 'surface', 'props', 'shadow', 'screens', 'arrange', 'focus', 'pieces'];
 /** 특정 유형에서만 쓰는 항목. */
-const ONLY = { surface: 'material', props: 'material', shadow: 'shadow', arrange: 'lineup', focus: 'macro', pieces: 'exploded' };
+const ONLY = { surface: 'material', props: 'material', shadow: 'shadow', arrange: 'lineup', focus: 'macro' };
 const LIFT_KEYS = ['kind', 'x', 'y', 'w', 'h', 'r', 'z', 'on', 'tap', 'sample', 'bar'];
 
 /** 설정의 잘못을 모두 모아 돌려준다. 비어 있으면 통과. */
