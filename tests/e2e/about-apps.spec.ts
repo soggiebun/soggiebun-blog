@@ -10,12 +10,11 @@ test('소개의 앱 카드는 공개한 앱과 수와 순서가 같고, 없으�
   await expect(apps.locator('[data-app]')).toHaveCount(count);
   test.skip(count === 0, '공개된 앱이 없다');
 
-  // 이름은 화면마다 한글·영문이 다를 수 있어 상세 주소로 비교한다.
-  const hrefs = (links: Element[]) => links.map((a) => a.getAttribute('href'));
-  const inAbout = await apps.locator('h3 a').evaluateAll(hrefs);
+  const nameAndHref = (links: Element[]) => links.map((a) => [a.textContent, a.getAttribute('href')]);
+  const inAbout = await apps.locator('h3 a').evaluateAll(nameAndHref);
   expect(inAbout).toHaveLength(count);
   await page.goto('/portfolio/');
-  expect(await page.locator('[data-project] h2 a').evaluateAll(hrefs)).toEqual(inAbout);
+  expect(await page.locator('[data-project] h2 a').evaluateAll(nameAndHref)).toEqual(inAbout);
 });
 
 test.describe('공개된 앱이 있을 때', () => {
@@ -40,7 +39,7 @@ test.describe('공개된 앱이 있을 때', () => {
     const href = await card.locator('a').getAttribute('href');
     await card.click({ position: { x: 20, y: 20 } });
     await expect(page).toHaveURL((url) => url.pathname === href);
-    await expect(page).toHaveTitle(`${name} | soggiebun`);
+    await expect(page.locator('main h1')).toHaveText(name);
   });
 
   for (const width of [1280, 768, 375]) {
