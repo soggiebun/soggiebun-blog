@@ -25,7 +25,6 @@ export type ProjectData = {
   links: { label: string; url: string }[];
   screens: { web1?: Screen; web2?: Screen; phone1?: Screen; phone2?: Screen; phone3?: Screen };
   heroCaption?: string;
-  cardImage?: Omit<Screen, 'video'>;
   objectImage?: string;
   problem: { say?: string; body?: string; media?: Media };
   goals: { body?: string; media?: Media };
@@ -98,7 +97,6 @@ function fields(lenient: boolean) {
     ),
     screens: group({ web1: screen, web2: screen, phone1: screen, phone2: screen, phone3: screen }),
     heroCaption: text,
-    cardImage: picture({}),
     objectImage: text,
     problem: group({ say: text, body: text, media }),
     goals: group({ body: text, media }),

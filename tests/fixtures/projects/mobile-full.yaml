@@ -39,9 +39,6 @@ screens:
     image: /apple-touch-icon.png
     alt: 예시 휴대폰 화면 3
 heroCaption: 예시 첫 화면 캡션
-cardImage:
-  image: /apple-touch-icon.png
-  alt: 예시 카드 그림
 objectImage: /apple-touch-icon.png
 problem:
   say: 예시 과제 한 문장

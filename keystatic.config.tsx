@@ -36,7 +36,7 @@ const screen = (label: string) =>
   fields.object(
     {
       ...picture('영상을 넣으면 재생 전 정지 화면으로 써요.'),
-      video: fields.file({ label: '영상 (mp4)', description: '선택. 상세에서는 계속 반복되고, 목록과 소개 카드에서는 마우스를 올릴 때만 재생돼요. 첫 장면을 이미지와 같게 만든 소리 없는 mp4.', ...PROJECT_DIR }),
+      video: fields.file({ label: '영상 (mp4)', description: '선택. 상세에서는 계속 반복되고, 목록에서는 마우스를 올릴 때만 재생돼요. 첫 장면을 이미지와 같게 만든 소리 없는 mp4.', ...PROJECT_DIR }),
     },
     { label },
   );
@@ -224,7 +224,7 @@ export default config({
           validation: { pattern: { regex: /^(?:#[0-9a-fA-F]{6})?$/, message: '#22a6aa 모양으로 써 주세요' } },
         }),
         platform: fields.text({ label: '플랫폼', description: '공개 필수. 예: 웹, iOS · Android' }),
-        summary: fields.text({ label: '한 줄 설명', description: '공개 필수. 소개 페이지 카드와 검색 결과에 써요.' }),
+        summary: fields.text({ label: '한 줄 설명', description: '공개 필수. 검색 결과에 써요.' }),
         outcome: fields.text({ label: '결과 한 줄', description: '공개 필수. 목록에 나와요.' }),
         role: fields.text({ label: '역할', description: '공개 필수' }),
         startDate: fields.date({ label: '시작일', description: '공개 필수' }),
@@ -293,7 +293,6 @@ export default config({
         ),
         proof: fields.object({ body: body() }, { label: '확인한 방법', description: '공개 필수' }),
         regrets: fields.object({ body: body() }, { label: '아쉬운 점과 다음에 바꿀 점' }),
-        cardImage: fields.object(picture(), { label: '카드 이미지', description: '소개 페이지 카드용 그림 (선택)' }),
         objectImage: fields.image({
           label: '물체 이미지',
           description: '다음 프로젝트 칸용 (선택). 1280×1280. 없으면 대표색 면을 써요.',

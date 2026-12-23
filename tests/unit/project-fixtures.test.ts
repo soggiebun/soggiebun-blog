@@ -62,7 +62,6 @@ const common = [
   'links',
   ...['web1', 'web2', 'phone1', 'phone2', 'phone3'].flatMap((k) => shot(`screens.${k}`)),
   'heroCaption',
-  ...shot('cardImage'),
   'objectImage',
   'goals.body',
   ...media('approach.diagram'),

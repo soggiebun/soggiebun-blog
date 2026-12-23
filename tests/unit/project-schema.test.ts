@@ -147,7 +147,6 @@ test('첫 화면: 웹앱형은 web1, 모바일앱형은 phone1이 필수', () =>
 test('이미지가 있으면 대체 글 필수', () => {
   const noAlt = { image: '/a.webp', alt: '' };
   expect(paths({ ...full(), screens: { web1: shot, web2: noAlt } })).toEqual(['screens.web2.alt']);
-  expect(paths({ ...full(), cardImage: noAlt })).toEqual(['cardImage.alt']);
   expect(paths({ ...full(), goals: { body: '본문', media: noAlt } })).toEqual(['goals.media.alt']);
   expect(paths({ ...full(), choice1: { body: '본문', diagram: noAlt } })).toEqual(['choice1.diagram.alt']);
 });
@@ -177,7 +176,6 @@ test('편집기가 남긴 null, \'\', {}는 없음으로 본다', () => {
     headline: '   ',
     heroCaption: null,
     objectImage: '',
-    cardImage: { image: null, alt: '' },
     links: [{ label: '', url: '' }],
     screens: { web1: shot, web2: {}, phone1: { image: '', alt: '' } },
     problem: { say: '한 문장', body: '본문', media: { ...shot, video: null, caption: '' } },
@@ -191,7 +189,6 @@ test('편집기가 남긴 null, \'\', {}는 없음으로 본다', () => {
   expect(d.headline).toBeUndefined();
   expect(d.heroCaption).toBeUndefined();
   expect(d.objectImage).toBeUndefined();
-  expect(d.cardImage).toBeUndefined();
   expect(d.links).toEqual([]);
   expect(d.screens).toEqual({ web1: shot });
   expect(d.problem.media).toEqual(shot);
@@ -222,7 +219,6 @@ test('링크', () => {
 
 test.each([
   ['result.media.image', { result: { say: '한 문장', body: '본문', media: { alt: '화면', video: '/a.mp4' } } }],
-  ['cardImage.image', { cardImage: { alt: '화면' } }],
   ['gallery.media.image', { gallery: { media: { video: '/a.mp4' } } }],
   ['choice1.diagram.image', { choice1: { body: '본문', diagram: { alt: '구조' } } }],
 ])('이미지가 빠진 묶음은 공개면 실패, 초안이면 버린다: %s', (path, over) => {
