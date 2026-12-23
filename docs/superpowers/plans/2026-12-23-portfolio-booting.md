@@ -60,7 +60,7 @@
 | 기간 | 2026.11.10 ~ 진행 중 | 첫 커밋 `2bcc130` |
 | 기술 | Supabase, PostgreSQL, TypeScript, Expo(React Native), PGlite, Jest | `package.json`, ADR-0001·0002 |
 | 링크 | `GitHub (비공개)` → `https://github.com/healtheefart/booting` | 사용자 결정. 권한이 없는 사람에게는 404가 나오므로 이름에 비공개라고 밝힌다 |
-| 첫 화면 캡션 | 가족과 함께 하는 목표를 모아 보고 바로 영상을 찍는 첫 화면 | `app/(tabs)/index.tsx` |
+| 첫 화면 캡션 | 앱을 켜면 부팅 로고가 먼저 맞이한다 | 사용자 결정(2026.12.23): 목록과 상세 맨 위의 첫 휴대폰은 로고 첫 화면을 쓴다 |
 
 ## 읽는 사람 기준
 
