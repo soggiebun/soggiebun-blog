@@ -25,14 +25,14 @@ links:
 screens:
   phone1:
     image: /images/portfolio/booting/screens/phone1/image.webp
-    alt: 교환독서와 가족의 오늘 영상이 보이는 챌린지 화면 개선 시안
+    alt: 교환독서와 가족의 오늘 영상이 보이는 챌린지 화면
   phone2:
     image: /images/portfolio/booting/screens/phone2/image.webp
-    alt: 엄마의 쪽지에 가족이 영상으로 답한 채팅 화면 개선 시안
+    alt: 엄마의 쪽지에 가족이 영상으로 답한 채팅 화면
   phone3:
     image: /images/portfolio/booting/screens/phone3/image.webp
-    alt: 가족 네 명이 읽은 쪽수가 보이는 교환독서 상세 화면 개선 시안
-heroCaption: 가족과 함께 하는 목표를 모아 보고 바로 영상을 찍는 첫 화면 (개선 시안)
+    alt: 가족 네 명이 읽은 쪽수가 보이는 교환독서 상세 화면
+heroCaption: 가족과 함께 하는 목표를 모아 보고 바로 영상을 찍는 첫 화면
 objectImage: /images/portfolio/booting/objectImage.webp
 problem:
   say: 전화는 너무 본격적이고, 카톡은 놓치기 쉬웠다.
@@ -43,7 +43,7 @@ problem:
   media:
     image: /images/portfolio/booting/problem/media/image.webp
     alt: 담요 위에 책, 머그컵과 함께 놓인 휴대폰에 챌린지 화면이 보인다
-    caption: 가족과 함께 책을 읽는 '교환독서' 챌린지 (개선 시안)
+    caption: 가족과 함께 책을 읽는 '교환독서' 챌린지
 goals:
   body: |-
     매일 쓰는 앱이라 쉬워야 했다. 앱을 연 뒤 두 번 안에 누르면 영상을 찍을 수 있게 했다. 가족의 영상이 담기므로 같은 방 사람만 볼 수 있어야 했다.
@@ -52,7 +52,7 @@ goals:
   media:
     image: /images/portfolio/booting/goals/media/image.webp
     alt: 점토로 만든 듯한 소품 사이에 놓인 휴대폰에 챌린지 화면이 보인다
-    caption: 챌린지마다 지금까지 얼마나 했는지 첫 화면에서 보인다 (개선 시안)
+    caption: 챌린지마다 지금까지 얼마나 했는지 첫 화면에서 보인다
 approach:
   say: 규칙을 앱에만 맡기지 않고, 데이터베이스가 마지막에 확인하게 했다.
   body: |-
@@ -70,7 +70,7 @@ approach:
   media:
     image: /images/portfolio/booting/approach/media/image.webp
     alt: 창문 그림자가 드리운 면 위에 놓인 휴대폰에 챌린지 화면이 보인다
-    caption: 첫 화면의 [기록하기]에서 바로 영상 기록을 시작한다 (개선 시안)
+    caption: 첫 화면의 [기록하기]에서 바로 영상 기록을 시작한다
 choice1:
   title: 인터넷이 끊긴 곳에서도 찍을 수 있게
   body: |-
@@ -86,7 +86,7 @@ choice1:
   media:
     image: /images/portfolio/booting/choice1/media/image.webp
     alt: 휴대폰 화면을 가까이서 본 모습. 올리기를 기다리고 있다는 안내가 보인다
-    caption: 인터넷이 연결되면 올라갈 기록 (개선 시안)
+    caption: 인터넷이 연결되면 올라갈 기록
 choice2:
   title: 알림은 못 받은 휴대폰에만 다시 보낸다
   body: |-
@@ -102,17 +102,17 @@ choice2:
   media:
     image: /images/portfolio/booting/choice2/media/image.webp
     alt: 서로 기대어 선 휴대폰 세 대. 가운데에 가족 채팅이 보인다
-    caption: 한 사람이 기록하면 다른 가족에게도 소식이 간다 (개선 시안)
+    caption: 한 사람이 기록하면 다른 가족에게도 소식이 간다
 result:
   say: 3초 영상 하나가 가족 채팅의 소식으로 이어진다.
   body: |-
     가족을 방에 초대하고, 함께 할 챌린지를 정하고, 3초 영상으로 기록하는 흐름을 구현했다. 기록하면 가족 채팅에 소식이 올라가고, 가족은 그날 찍은 영상들을 이어서 볼 수 있다.
 
-    아직 출시 전이라 가족의 일상이 얼마나 달라졌는지는 말할 수 없다. 지금 말할 수 있는 결과는 구현한 기능과, 테스트로 확인한 규칙이다. 이 페이지의 앱 화면은 개선 시안이며, 아직 앱에 적용하지 않았다.
+    아직 출시 전이라 가족의 일상이 얼마나 달라졌는지는 말할 수 없다. 지금 말할 수 있는 결과는 구현한 기능과, 테스트로 확인한 규칙이다.
   media:
     image: /images/portfolio/booting/result/media/image.webp
     alt: 가족 채팅이 보이는 휴대폰이 서 있고 바닥에 화면이 비친다
-    caption: 엄마의 쪽지에 영상으로 답한 가족 채팅 (개선 시안)
+    caption: 엄마의 쪽지에 영상으로 답한 가족 채팅
 proof:
   body: |-
     규칙을 어기는 요청을 일부러 보내 보는 자동 테스트를 만들었다. 다른 가족의 방을 볼 수 없는지, 만료일을 바꾼 초대 코드가 거부되는지, 같은 영상을 두 번 보내도 하나만 남는지 확인한다.
