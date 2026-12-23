@@ -22,6 +22,16 @@ describe('떡집 대목 장부', () => {
     expect(data()).toMatchObject({ status: 'draft', kind: 'web', color: '#3182F6', order: 3 });
   });
 
+  it('공개해도 통과한다', () => {
+    const result = projectSchema.safeParse({ ...data(), status: 'published' });
+    expect(result.error?.issues).toBeUndefined();
+  });
+
+  it('정한 네 칸에만 목업이 있다', () => {
+    const d = data();
+    expect(Object.keys(d).filter((key) => d[key]?.media)).toEqual(['goals', 'approach', 'choice1', 'gallery']);
+  });
+
   it('글이 모두 있다', () => {
     const d = data();
     for (const key of ['problem', 'goals', 'approach', 'choice1', 'choice2', 'gallery', 'result', 'proof', 'regrets']) {
