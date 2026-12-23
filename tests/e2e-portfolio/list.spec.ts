@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { expectTextFits } from './text-fit';
 
@@ -159,7 +160,7 @@ test('소개와 연락 보기가 소개 페이지로 간다', async ({ page }) =
 test('화면이 몇 장이든 지면마다 이미지는 하나이고, 정보와 함께 지면 폭을 채운다', async ({ page }) => {
   for (const [slug, device] of Object.entries(DEVICES)) {
     const article = spread(page, slug);
-    await expect(article.locator('img')).toHaveCount(1);
+    await expect(article.locator('img, video')).toHaveCount(1);
     await expect(article.locator('[data-device]')).toHaveCount(1);
     await expect(article.locator('[data-device]')).toHaveAttribute('data-device', device);
     const cells = article.locator('[data-cell]');
@@ -169,7 +170,7 @@ test('화면이 몇 장이든 지면마다 이미지는 하나이고, 정보와 
     expect(Math.abs(plate.width - (inner * 8) / 12)).toBeLessThan(1);
     expect(Math.abs(plate.width + entry.width - inner)).toBeLessThan(1);
   }
-  await expect(spread(page, 'upcoming').locator('img')).toHaveCount(0);
+  await expect(spread(page, 'upcoming').locator('img, video')).toHaveCount(0);
 });
 
 for (const width of [1280, 768, 375]) {
@@ -242,3 +243,52 @@ for (const width of [1280, 1000, 768, 375]) {
     for (const slug of SLUGS) await expectFilled(spread(page, slug));
   });
 }
+
+test.describe('대표 화면 영상', () => {
+  const CLIP = fileURLToPath(new URL('../fixtures/clip.webm', import.meta.url));
+  const state = (page: Page) =>
+    spread(page, 'mobile-full').locator('video').evaluate((v: HTMLVideoElement) => ({ paused: v.paused, time: v.currentTime }));
+  const playing = async (page: Page) => {
+    const { paused, time } = await state(page);
+    return !paused && time > 0;
+  };
+  const still = { paused: true, time: 0 };
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/images/portfolio/fixture.mp4', (r) => r.fulfill({ path: CLIP, contentType: 'video/webm' }));
+  });
+
+  test('지면에 마우스를 올린 동안만 반복하고 벗어나면 정지 화면으로 돌아간다', async ({ page }) => {
+    await page.goto('/portfolio/');
+    await spread(page, 'mobile-full').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    expect(await state(page)).toEqual(still);
+    await expect(spread(page, 'mobile-full').locator('video')).not.toHaveAttribute('src');
+    await expect(spread(page, 'mobile-full').getByRole('button')).toHaveCount(0);
+
+    // 그림이 아닌 글 쪽에 올려도 재생한다
+    await spread(page, 'mobile-full').locator('h2').hover();
+    await expect.poll(() => playing(page)).toBe(true);
+    await expect(spread(page, 'mobile-full').locator('video')).toHaveJSProperty('loop', true);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => state(page)).toEqual(still);
+  });
+
+  test('키보드 초점이 가면 재생하고 떠나면 멈춘다', async ({ page }) => {
+    await page.goto('/portfolio/');
+    const link = spread(page, 'mobile-full').getByRole('link');
+    await page.keyboard.press('Tab');
+    await link.focus();
+    await expect.poll(() => playing(page)).toBe(true);
+    await link.blur();
+    await expect.poll(() => state(page)).toEqual(still);
+  });
+
+  test('"움직임 줄이기"에서는 마우스를 올려도 정지 화면이다', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/portfolio/');
+    await spread(page, 'mobile-full').locator('h2').hover();
+    await page.waitForTimeout(500);
+    expect(await state(page)).toEqual(still);
+  });
+});

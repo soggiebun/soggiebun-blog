@@ -81,8 +81,8 @@ const second = mobile ? screens.phone2 : screens.phone1;
     {
       mobile && main && (
         <>
-          <div class="p1"><DeviceFrame kind="phone" src={main.image} alt={main.alt} loading="eager" /></div>
-          {second && <div class="p2"><DeviceFrame kind="phone" src={second.image} alt={second.alt} /></div>}
+          <div class="p1"><DeviceFrame kind="phone" src={main.image} alt={main.alt} video={main.video} loading="eager" /></div>
+          {second && <div class="p2"><DeviceFrame kind="phone" src={second.image} alt={second.alt} video={second.video} /></div>}
         </>
       )
     }
@@ -90,8 +90,8 @@ const second = mobile ? screens.phone2 : screens.phone1;
   {
     !mobile && main && (
       <figure class="shot">
-        <DeviceFrame kind="web" src={main.image} alt={main.alt} loading="eager" />
-        {second && <div class="over"><DeviceFrame kind="phone" src={second.image} alt={second.alt} loading="eager" /></div>}
+        <DeviceFrame kind="web" src={main.image} alt={main.alt} video={main.video} loading="eager" />
+        {second && <div class="over"><DeviceFrame kind="phone" src={second.image} alt={second.alt} video={second.video} loading="eager" /></div>}
       </figure>
     )
   }
@@ -323,6 +323,13 @@ const second = mobile ? screens.phone2 : screens.phone1;
   }
   .p2 {
     display: none;
+  }
+  /* 기기 옆에 영상 단추를 둘 자리가 없으면 화면 안 오른쪽 아래에 둔다. */
+  @media (max-width: 1000px) {
+    .p1 {
+      --phone-play-right: 20px;
+      --phone-play-bottom: 28px;
+    }
   }
   .hero--mobile.is-bare .top {
     min-height: 0;

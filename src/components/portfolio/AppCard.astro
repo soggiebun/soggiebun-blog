@@ -19,7 +19,7 @@ const { deep } = color ? paletteOf(color) : GRAY_PALETTE;
         {cardImage && <img src={cardImage.image} alt={cardImage.alt} loading="lazy" decoding="async" />}
         {shot && (
           <div class:list={['app__shot', `app__shot--${shot.device}`]}>
-            <DeviceFrame kind={shot.device} src={shot.screen.image} alt={shot.screen.alt} />
+            <DeviceFrame kind={shot.device} src={shot.screen.image} alt={shot.screen.alt} video={shot.screen.video} play="hover" />
           </div>
         )}
       </div>

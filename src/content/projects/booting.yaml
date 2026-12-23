@@ -22,7 +22,8 @@ tech:
 screens:
   phone1:
     image: /images/portfolio/booting/screens/phone1/image.webp
-    alt: 밝은 바탕 가운데에 부팅 로고가 있는, 앱을 켜면 처음 나오는 화면
+    alt: 파란 바탕이 웃는 얼굴이 되고 아래에서 주황 캐릭터가 다가오는, 앱을 켜면 처음 나오는 부팅 화면
+    video: /images/portfolio/booting/screens/phone1/video.mp4
   phone2:
     image: /images/portfolio/booting/screens/phone2/image.webp
     alt: 엄마의 쪽지에 가족이 영상으로 답한 채팅 화면

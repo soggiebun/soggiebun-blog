@@ -49,6 +49,8 @@ const style = [
             kind={shot.device}
             src={shot.screen.image}
             alt={shot.screen.alt}
+            video={shot.screen.video}
+            play="hover"
             loading={number === 1 ? 'eager' : 'lazy'}
           />
         </div>

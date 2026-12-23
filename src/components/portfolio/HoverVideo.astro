@@ -1,0 +1,16 @@
+---
+// 평소에는 정지 화면이고, 카드(가장 가까운 article)에 마우스나 키보드 초점이 있을 때만 반복하는 영상.
+export interface Props {
+  video: string;
+  image: string;
+  alt: string;
+}
+
+const { video, image, alt } = Astro.props;
+---
+
+<video data-hover-src={video} poster={image} role="img" aria-label={alt} muted loop playsinline preload="none"></video>
+
+<script>
+  import '../../scripts/hover-video';
+</script>

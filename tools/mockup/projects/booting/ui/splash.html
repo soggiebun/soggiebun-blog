@@ -1,1 +1,40 @@
-<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>splash</title><link rel="stylesheet" href="app.css"><style>.logo{position:absolute;left:50%;top:50%;width:176px;transform:translate(-50%,-50%)}</style><div class="app hole"><div class="status"><span>9:00</span><span><i style="font-size:16px">&#63025;</i><i style="font-size:20px">&#61831;</i></span></div><div class="main"></div><img class="logo" src="booting-symbol.png" alt=""><div class="gest"></div></div></html>
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>splash</title><link rel="stylesheet" href="app.css">
+<style>
+/* 화면 전체가 파란 친구다. 끝 장면에서 시작해 얼굴만 남았다가 다시 만나는 4.8초 반복. 0초가 정지 화면이다. */
+.app{background:#1c6afb;color:#fff}
+.gest:before{background:#fff}
+.app>.face,.app>.coral,.app>.star,.app>.word{position:absolute;animation:4.8s linear infinite}
+.face{left:48px;top:262px;width:217px;animation-name:face!important}
+.coral{left:-222px;top:248px;width:690px;transform-origin:75% 70%;animation-name:coral!important}
+.star{left:279px;top:384px;width:79px;animation-name:star!important}
+.word{left:133px;top:118px;width:124px;animation-name:word!important}
+.status,.gest{z-index:1}
+@keyframes face{
+  0%,35.4%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}
+  47.9%,60.4%{transform:translate(42px,74px) scale(.7);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  72.9%,100%{transform:none}
+}
+@keyframes coral{
+  0%,35.4%{transform:none;animation-timing-function:cubic-bezier(.6,0,.8,.4)}
+  46%,64.6%{transform:translate(300px,440px) rotate(38deg);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  74.1%{transform:translate(-5px,-9px) rotate(-4deg);animation-timing-function:ease-in-out}
+  78.2%,100%{transform:none}
+}
+@keyframes star{
+  0%,35.4%{opacity:1;transform:none;animation-timing-function:ease-in}
+  39.6%,73.9%{opacity:0;transform:scale(.2) rotate(-50deg);animation-timing-function:ease-out}
+  78.3%{opacity:1;transform:scale(1.18) rotate(6deg)}
+  81.3%,100%{opacity:1;transform:none}
+}
+@keyframes word{
+  0%,35.4%{opacity:1;transform:none;animation-timing-function:ease-in}
+  40.6%,73.9%{opacity:0;transform:translateY(12px);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  80.2%,100%{opacity:1;transform:none}
+}
+</style>
+<div class="app hole">
+<div class="status"><span>9:00</span><span><i style="font-size:16px">&#63025;</i><i style="font-size:20px">&#61831;</i></span></div><div class="main"></div>
+<svg class="coral" viewBox="0 0 704 598"><path fill="#fb7050" d="M552 229C640 229 704 306 704 398C704 512 606 598 486 598C396 598 332 548 332 470C332 344 440 229 552 229Z"/><g fill="#1b2c3d"><ellipse cx="481.5" cy="346" rx="16.5" ry="20.5" transform="rotate(14 481.5 346)"/><ellipse cx="578" cy="375.5" rx="16.5" ry="20.5" transform="rotate(14 578 375.5)"/></g><path d="M489 392.5C492 424 528 428 543.5 408" fill="none" stroke="#1b2c3d" stroke-width="20" stroke-linecap="round"/></svg>
+<svg class="face" viewBox="205 262 172 136" fill="#1b2c3d"><ellipse cx="232.5" cy="328" rx="19.8" ry="24.4" transform="rotate(-6 232.5 328)"/><ellipse cx="349.5" cy="293" rx="19.8" ry="24.4" transform="rotate(-6 349.5 293)"/><path d="M271.5 366.5C290 387 331 386 338.5 347.5" fill="none" stroke="#1b2c3d" stroke-width="23" stroke-linecap="round"/></svg>
+<img class="star" src="booting-star.png" alt=""><img class="word" src="booting-word.png" alt="">
+<div class="gest"></div></div></html>

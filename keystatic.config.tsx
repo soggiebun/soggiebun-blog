@@ -32,7 +32,14 @@ const picture = (size?: string) => ({
   image: fields.image({ label: '이미지', description: size, ...PROJECT_DIR }),
   alt: fields.text({ label: '대체 글', description: '이미지를 넣었으면 꼭 써 주세요.' }),
 });
-const screen = (label: string) => fields.object(picture(), { label });
+const screen = (label: string) =>
+  fields.object(
+    {
+      ...picture('영상을 넣으면 재생 전 정지 화면으로 써요.'),
+      video: fields.file({ label: '영상 (mp4)', description: '선택. 상세에서는 계속 반복되고, 목록과 소개 카드에서는 마우스를 올릴 때만 재생돼요. 첫 장면을 이미지와 같게 만든 소리 없는 mp4.', ...PROJECT_DIR }),
+    },
+    { label },
+  );
 const diagram = () =>
   fields.object(
     { ...picture('SVG나 PNG, 폭 880px'), caption: fields.text({ label: '캡션', description: '화면에는 나오지 않고 화면 낭독기가 구조도 이름으로 읽어요.' }) },

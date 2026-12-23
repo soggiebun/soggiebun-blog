@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { parse } from 'yaml';
 import { projectSchema, type ProjectData } from '../../src/lib/project-schema';
@@ -91,12 +91,14 @@ test.each([
 });
 
 test.each([
-  ['phone1', '밝은 바탕 가운데에 부팅 로고가 있는, 앱을 켜면 처음 나오는 화면'],
+  ['phone1', '파란 바탕이 웃는 얼굴이 되고 아래에서 주황 캐릭터가 다가오는, 앱을 켜면 처음 나오는 부팅 화면'],
   ['phone2', '엄마의 쪽지에 가족이 영상으로 답한 채팅 화면'],
   ['phone3', '가족 네 명이 읽은 쪽수가 보이는 교환독서 상세 화면'],
 ] as const)('%s 화면', (key, alt) => {
   const image = `/images/portfolio/booting/screens/${key}/image.webp`;
-  expect(data().screens[key]).toEqual({ image, alt });
+  const video = key === 'phone1' ? { video: '/images/portfolio/booting/screens/phone1/video.mp4' } : {};
+  expect(data().screens[key]).toEqual({ image, alt, ...video });
+  if (video.video) expect(existsSync(`public${video.video}`)).toBe(true);
 
   expect(webpSize(image)).toEqual([1170, 2532]);
 });

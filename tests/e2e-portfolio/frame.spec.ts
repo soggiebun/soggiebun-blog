@@ -9,7 +9,7 @@ for (const width of [1280, 768, 375]) {
       const phones = await page.locator('[data-device="phone"]:visible').evaluateAll((els) =>
         els.map((el) => {
           const box = el.getBoundingClientRect();
-          const screen = el.querySelector('img')!.getBoundingClientRect();
+          const screen = el.querySelector('img, video')!.getBoundingClientRect();
           // 버튼은 틀 오른쪽 밖에 있다. 틀을 담은 칸(넘침을 자르는 가장 가까운 상자)과 화면 안에 있어야 한다.
           let clip = el as Element | null;
           while (clip && getComputedStyle(clip).overflowX === 'visible') clip = clip.parentElement;
@@ -57,7 +57,7 @@ for (const width of [1440, 768, 375]) {
           );
         const lines = await screens.evaluateAll((els) =>
           els.map((el) =>
-            [el, el.querySelector('img')!].map((box) => {
+            [el, el.querySelector('img, video')!].map((box) => {
               const s = getComputedStyle(box);
               return [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth, s.outlineStyle, s.boxShadow].join(' ');
             }),

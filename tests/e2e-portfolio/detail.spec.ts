@@ -61,7 +61,7 @@ test('정보: 이름(영문 이름이 제목과 다를 때만), 역할, 기간, 
 test('이미지 캡션은 자료에 있어도 보이지 않는다', async ({ page }) => {
   for (const slug of ['web-full', 'mobile-full']) {
     await page.goto(`/portfolio/${slug}/`);
-    await expect(page.locator('main img').first()).toBeVisible();
+    await expect(page.locator('main :is(img, video)').first()).toBeVisible();
     await expect(page.locator('main figcaption')).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText('캡션');
   }
@@ -301,6 +301,23 @@ test.describe('영상', () => {
     await expect.poll(() => paused(page)).toBe(true);
     await video(page).scrollIntoViewIfNeeded();
     await expect.poll(() => playing(page)).toBe(true);
+  });
+
+  test('첫 화면의 휴대폰 영상은 열자마자 반복 재생하고 멈출 수 있다', async ({ page }) => {
+    await serve(page);
+    await open(page, 'mobile-full');
+    const hero = page.locator('[data-hero]');
+    const first = hero.locator('video');
+    await expect(first).toHaveJSProperty('loop', true);
+    await expect.poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0)).toBe(true);
+    // 끝까지 가도 처음부터 이어진다
+    await first.evaluate((v: HTMLVideoElement) => (v.currentTime = v.duration - 0.05));
+    await page.waitForTimeout(600);
+    expect(await first.evaluate((v: HTMLVideoElement) => !v.paused && !v.ended)).toBe(true);
+    await expect(hero.getByRole('img', { name: '예시 휴대폰 화면 1' })).toHaveCount(1);
+    await page.setViewportSize({ width: 375, height: 800 });
+    await hero.getByRole('button', { name: '영상 멈춤' }).click();
+    expect(await first.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
   });
 
   test('직접 멈춘 영상은 다시 들어와도 멈춘 채다', async ({ page }) => {

@@ -30,6 +30,7 @@ screens:
   phone1:
     image: /apple-touch-icon.png
     alt: 예시 휴대폰 화면 1
+    video: /images/portfolio/fixture.mp4
   phone2:
     image: /apple-touch-icon.png
     alt: 예시 휴대폰 화면 2

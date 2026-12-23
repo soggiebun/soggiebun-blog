@@ -4,7 +4,7 @@ import type { Hex } from './project-colors';
 
 export type Media = { image: string; alt: string; caption?: string; video?: string };
 export type Diagram = { image: string; alt: string; caption?: string };
-export type Screen = { image: string; alt: string };
+export type Screen = { image: string; alt: string; video?: string };
 
 export type ProjectData = {
   title: string;
@@ -24,7 +24,7 @@ export type ProjectData = {
   links: { label: string; url: string }[];
   screens: { web1?: Screen; web2?: Screen; phone1?: Screen; phone2?: Screen; phone3?: Screen };
   heroCaption?: string;
-  cardImage?: Screen;
+  cardImage?: Omit<Screen, 'video'>;
   objectImage?: string;
   problem: { say?: string; body?: string; media?: Media };
   goals: { body?: string; media?: Media };
@@ -65,7 +65,7 @@ function fields(lenient: boolean) {
   const image = z.string({ error: '이미지를 넣어 주세요' });
   // 이미지가 빠진 묶음은 초안·공개 예정이면 버려지고, 공개면 오류다. 완전히 빈 묶음은 clean이 이미 지웠다.
   const picture = <T extends z.ZodRawShape>(extra: T) => optional(z.object({ image, alt, ...extra }));
-  const screen = picture({});
+  const screen = picture({ video: text });
   const diagram = picture({ caption: text });
   const media = picture({ caption: text, video: text });
   const group = <T extends z.ZodRawShape>(shape: T) => orElse(z.object(shape), {} as never).default({} as never);
@@ -96,7 +96,7 @@ function fields(lenient: boolean) {
     ),
     screens: group({ web1: screen, web2: screen, phone1: screen, phone2: screen, phone3: screen }),
     heroCaption: text,
-    cardImage: screen,
+    cardImage: picture({}),
     objectImage: text,
     problem: group({ say: text, body: text, media }),
     goals: group({ body: text, media }),

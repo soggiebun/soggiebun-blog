@@ -1,18 +1,28 @@
 ---
-// 앱 화면 하나. 크기는 바깥에서 CSS 변수 --w(기기 폭)로 정한다.
+// 앱 화면 하나. 영상이 있으면 이미지는 재생 전 정지 화면이다. 크기는 바깥에서 CSS 변수 --w(기기 폭)로 정한다.
+import HoverVideo from './HoverVideo.astro';
+import LoopVideo from './LoopVideo.astro';
+
 export interface Props {
   kind: 'web' | 'phone';
   src: string;
   alt: string;
+  video?: string;
+  /** loop: 보이는 동안 계속 반복. hover: 카드에 마우스나 초점이 있을 때만 */
+  play?: 'loop' | 'hover';
   /** 처음 화면에 보이는 큰 화면만 eager로 준다. */
   loading?: 'eager' | 'lazy';
 }
 
-const { kind, src, alt, loading = 'lazy' } = Astro.props;
+const { kind, src, alt, video, play = 'loop', loading = 'lazy' } = Astro.props;
+// 화면 이미지 경로는 앱과 칸마다 달라 id로 쓸 수 있다.
+const altId = `screen${src.replace(/[^a-zA-Z0-9]+/g, '-')}`;
 ---
 
 <div class:list={['device', `device--${kind}`]} data-device={kind}>
-  <img src={src} alt={alt} loading={loading} decoding="async" />
+  {video && play === 'hover' && <HoverVideo video={video} image={src} alt={alt} />}
+  {video && play === 'loop' && <LoopVideo video={video} image={src} alt={alt} altId={altId} />}
+  {!video && <img src={src} alt={alt} loading={loading} decoding="async" />}
 </div>
 
 <style>
@@ -20,7 +30,8 @@ const { kind, src, alt, loading = 'lazy' } = Astro.props;
     flex: none;
     width: var(--w);
   }
-  .device img {
+  .device img,
+  .device :global(video) {
     display: block;
     width: 100%;
     height: 100%;
@@ -38,6 +49,9 @@ const { kind, src, alt, loading = 'lazy' } = Astro.props;
     --rim: calc(var(--w) * 0.011);
     --bezel: calc(var(--w) * 0.021);
     --screen-r: calc(var(--w) * 0.106);
+    /* 영상 멈춤 단추는 화면을 가리지 않게 기기 오른쪽에 둔다. */
+    --play-right: var(--phone-play-right, -60px);
+    --play-bottom: var(--phone-play-bottom, 0px);
     position: relative;
     padding: calc(var(--rim) + var(--bezel));
     border-radius: calc(var(--screen-r) + var(--rim) + var(--bezel));
@@ -47,7 +61,8 @@ const { kind, src, alt, loading = 'lazy' } = Astro.props;
       0 calc(var(--w) * 0.008) calc(var(--w) * 0.014) rgb(12 16 30 / 0.28),
       0 calc(var(--w) * 0.04) calc(var(--w) * 0.07) calc(var(--w) * -0.012) rgb(12 16 30 / 0.34);
   }
-  .device--phone img {
+  .device--phone img,
+  .device--phone :global(video) {
     height: auto;
     aspect-ratio: 390 / 844;
     border-radius: var(--screen-r);
