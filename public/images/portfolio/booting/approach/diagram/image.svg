@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 236" width="880" height="236" role="img">
+  <title>앱의 저장 요청을 데이터베이스가 확인하고, 규칙에 맞는 기록만 저장돼 가족 채팅에 소식으로 올라간다</title>
+  <rect width="880" height="236" fill="#FDDFD7"/>
+  <g font-family="SUIT, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="17" fill="#121212" text-anchor="middle">
+    <rect x="36.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="106" y="97.5" font-weight="700">앱에서</text>
+    <text x="106" y="122.5" font-weight="700">기록하기</text>
+    <path d="M179 104H200M193 99L200 104L193 109" fill="none" stroke="#121212"/>
+    <rect x="203.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="273" y="110" font-weight="700">저장 요청</text>
+    <path d="M346 104H367M360 99L367 104L360 109" fill="none" stroke="#121212"/>
+    <rect x="370.5" y="56.5" width="139" height="95" fill="#F0603F" stroke="#121212"/>
+    <text x="440" y="97.5" font-weight="700">데이터베이스가</text>
+    <text x="440" y="122.5" font-weight="700">규칙 확인</text>
+    <path d="M513 104H534M527 99L534 104L527 109" fill="none" stroke="#121212"/>
+    <rect x="537.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="607" y="110" font-weight="700">기록 저장</text>
+    <path d="M680 104H701M694 99L701 104L694 109" fill="none" stroke="#121212"/>
+    <rect x="704.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="774" y="97.5" font-weight="700">가족 채팅에</text>
+    <text x="774" y="122.5" font-weight="700">소식</text>
+    <path d="M440 152V172" stroke="#121212"/>
+    <text x="440" y="194" font-weight="500">참여자인가 · 기간 안인가 · 횟수가 남았나</text>
+  </g>
+</svg>
