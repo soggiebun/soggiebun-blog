@@ -164,6 +164,19 @@ describe('섞는 규칙', () => {
   test('다섯 가지보다 적으면 알려 준다', () => {
     expect(mix(['material', 'object', 'material', 'object', 'macro', 'object', 'macro'])).toContain('3가지');
   });
+  test('목업이 다섯 장보다 적으면 유형이 모두 달라야 한다', () => {
+    const four = (...types: string[]) =>
+      mixProblems('web', {
+        ...Object.fromEntries(['goals', 'approach', 'choice1', 'gallery'].map((slot, i) => [slot, { type: types[i] }])),
+        objectImage: { type: 'object' },
+      });
+    expect(four('shadow', 'lineup', 'clay', 'exploded')).toEqual([]);
+    expect(four('shadow', 'lineup', 'shadow', 'exploded').join()).toMatch(/3가지.*4가지 이상/);
+  });
+  test('다섯 장이면 다섯 가지, 일곱 장이어도 다섯 가지면 된다', () => {
+    expect(mix(['material', 'object', 'exploded', 'macro', 'object'])).toMatch(/4가지.*5가지 이상/);
+    expect(mix(['material', 'object', 'exploded', 'macro', 'lineup', 'macro', 'object'])).toBe('');
+  });
   test('다음 프로젝트용 이미지는 세지 않는다', () => {
     expect(mixProblems('web', { ...good().shots, result: { type: 'object' } })).toEqual([]);
   });

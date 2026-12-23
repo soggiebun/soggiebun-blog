@@ -17,9 +17,6 @@ screens:
 problem:
   say: 예시 과제 한 문장
   body: 예시 과제 본문입니다.
-  media:
-    image: /apple-touch-icon.png
-    alt: 예시 과제 화면
 approach:
   say: 예시 접근 한 문장
   body: 예시 접근 본문입니다.

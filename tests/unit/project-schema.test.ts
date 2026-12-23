@@ -110,7 +110,6 @@ test.each([
   'tech',
   'problem.say',
   'problem.body',
-  'problem.media',
   'approach.say',
   'approach.body',
   'result.say',
@@ -118,6 +117,13 @@ test.each([
   'proof.body',
 ])('공개는 필수 칸이 비면 실패: %s', (path) => {
   expect(paths(without(path))).toContain(path);
+});
+
+test('과제는 목업이 없어도 통과하고, 넣었으면 이미지와 대체 글이 모두 있어야 한다', () => {
+  expect(parse(without('problem.media')).success).toBe(true);
+  const media = (m: object) => ({ ...full(), problem: { say: '한 문장', body: '본문', media: m } });
+  expect(paths(media({ image: '/a.webp' }))).toEqual(['problem.media.alt']);
+  expect(paths(media({ alt: '화면' }))).toEqual(['problem.media.image']);
 });
 
 test('없어진 요약문(deck)은 남아 있어도 오류 없이 버린다', () => {

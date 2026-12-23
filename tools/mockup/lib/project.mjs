@@ -51,7 +51,8 @@ export function mixProblems(kind, shots) {
   const clay = order.filter((s) => shots[s].type === 'clay');
   if (clay.length > 1) out.push(`점토 세트는 한 번만 써요: ${clay.join(', ')}`);
   const n = new Set(types).size;
-  if (n < 5) out.push(`유형이 ${n}가지예요. 5가지 이상 써요`);
+  const least = Math.min(5, order.length);
+  if (n < least) out.push(`유형이 ${n}가지예요. 목업이 ${order.length}장이면 ${least}가지 이상 써요`);
   return out;
 }
 
