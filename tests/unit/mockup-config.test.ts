@@ -235,6 +235,18 @@ describe('설정 검사', () => {
     expect(errors((p) => (p.shots.goals.shadow = 'leaves'))).toMatch(/goals.*shadow.*object/);
     expect(errors((p) => (p.shots.choice2.focus = [2000, 10]))).toMatch(/choice2.*focus.*화면 밖/);
   });
+  test('화면 분해에서 띄울 조각을 고르면 받침 번호도 맞춰 옮긴다', () => {
+    const p = good();
+    p.lifts['web-1'].push({ kind: 'box', x: 200, y: 10, w: 100, h: 50, z: 12 }, { kind: 'dome', x: 210, y: 20, w: 20, h: 20, z: 40, on: 1 });
+    p.shots.approach = { type: 'exploded', pieces: { 'web-1': [1, 2] } };
+    expect(checkProject(p, SCREENS)).toEqual([]);
+    expect(sceneOf(p, 'approach').lifts['web-1'].map((l: any) => [l.x, l.on])).toEqual([[200, undefined], [210, 0]]);
+    expect(sceneOf(p, 'result').lifts['web-1']).toHaveLength(3);
+    p.shots.approach.pieces = { 'web-1': [2] };
+    expect(checkProject(p, SCREENS).join()).toMatch(/approach.*2번.*받침 1번/);
+    p.shots.approach.pieces = { 'web-1': [9] };
+    expect(checkProject(p, SCREENS).join()).toMatch(/approach.*9번/);
+  });
   test('영상은 6~10.2초이고, 화면 분해가 아니면 두 장이 필요하다', () => {
     expect(errors((p) => (p.play.problem = ['web-1']))).toContain('두 장');
     expect(errors((p) => (p.play.problem = ['web-1', { screen: 'web-2', seconds: 9 }]))).toContain('10.2');

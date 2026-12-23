@@ -55,9 +55,9 @@ export function mixProblems(kind, shots) {
   return out;
 }
 
-const SHOT_KEYS = ['type', 'surface', 'props', 'shadow', 'screens', 'arrange', 'focus'];
+const SHOT_KEYS = ['type', 'surface', 'props', 'shadow', 'screens', 'arrange', 'focus', 'pieces'];
 /** 특정 유형에서만 쓰는 항목. */
-const ONLY = { surface: 'material', props: 'material', shadow: 'shadow', arrange: 'lineup', focus: 'macro' };
+const ONLY = { surface: 'material', props: 'material', shadow: 'shadow', arrange: 'lineup', focus: 'macro', pieces: 'exploded' };
 const LIFT_KEYS = ['kind', 'x', 'y', 'w', 'h', 'r', 'z', 'on', 'tap', 'sample', 'bar'];
 
 /** 설정의 잘못을 모두 모아 돌려준다. 비어 있으면 통과. */
@@ -118,6 +118,13 @@ export function checkProject(p, screens) {
     for (const x of new Set([...(s.screens ?? []), ...used])) has(x, at);
     for (const [k, type] of Object.entries(ONLY))
       if (s[k] !== undefined && s.type !== type && TYPES.includes(s.type)) out.push(`${at}: ${k}는 ${type}에서만 써요 (지금 ${s.type})`);
+    for (const [name, picked] of Object.entries(s.pieces ?? {})) {
+      const list = p.lifts?.[name] ?? [];
+      for (const i of picked) {
+        if (!list[i]) out.push(`${at}: pieces의 ${name} ${i}번 조각이 lifts에 없어요`);
+        else if (list[i].on !== undefined && !picked.includes(list[i].on)) out.push(`${at}: ${name} ${i}번을 띄우려면 받침 ${list[i].on}번도 pieces에 적어요`);
+      }
+    }
     if (s.focus) {
       const [W, H] = SCREEN[kindOf(used[0])] ?? [0, 0];
       if (!(s.focus[0] >= 0 && s.focus[0] <= W && s.focus[1] >= 0 && s.focus[1] <= H)) out.push(`${at}: focus가 화면 밖이에요 → ${s.focus}`);
