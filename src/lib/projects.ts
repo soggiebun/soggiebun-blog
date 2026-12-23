@@ -30,21 +30,21 @@ const SECTIONS: SectionKey[] = [
 // "스타일 기준"의 칸별 폭과 비율. 없는 칸은 목업 자리가 없다.
 const SHOTS: Record<Project['kind'], Partial<Record<SectionKey, ShotLayout>>> = {
   web: {
-    problem: { width: 'full', ratio: '16 / 9', mobileRatio: '1 / 1' },
+    problem: { width: 'full', ratio: '16 / 9', mobileRatio: '4 / 3' },
     goals: { width: 'mid', ratio: '1 / 1' },
-    approach: { width: 'full', ratio: '16 / 9', mobileRatio: '16 / 10' },
+    approach: { width: 'full', ratio: '16 / 9' },
     choice1: { width: 'mid', ratio: '4 / 5' },
     choice2: { width: 'wide', ratio: '4 / 3' },
-    gallery: { width: 'full', ratio: '12 / 5', mobileRatio: '6 / 5' },
-    result: { width: 'full', ratio: '16 / 9', mobileRatio: '5 / 4' },
+    gallery: { width: 'full', ratio: '12 / 5' },
+    result: { width: 'full', ratio: '16 / 9', mobileRatio: '16 / 10' },
   },
   mobile: {
     problem: { width: 'mid', ratio: '4 / 5' },
-    goals: { width: 'full', ratio: '16 / 9', mobileRatio: '1 / 1' },
+    goals: { width: 'full', ratio: '16 / 9', mobileRatio: '4 / 3' },
     approach: { width: 'mid', ratio: '4 / 5' },
     choice1: { width: 'wide', ratio: '4 / 3' },
-    choice2: { width: 'full', ratio: '16 / 9', mobileRatio: '5 / 4' },
-    result: { width: 'full', ratio: '16 / 9', mobileRatio: '5 / 4' },
+    choice2: { width: 'full', ratio: '16 / 9', mobileRatio: '16 / 10' },
+    result: { width: 'full', ratio: '16 / 9', mobileRatio: '16 / 10' },
   },
 };
 
