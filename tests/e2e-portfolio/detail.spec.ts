@@ -58,12 +58,20 @@ test('정보: 이름(영문 이름이 제목과 다를 때만), 역할, 기간, 
   await expect(spec.locator('dd').nth(0)).toHaveText('예시 모바일앱 최소');
 });
 
-test('위쪽: 틀에 맞는 기기와 캡션이 보인다', async ({ page }) => {
+test('이미지 캡션은 자료에 있어도 보이지 않는다', async ({ page }) => {
+  for (const slug of ['web-full', 'mobile-full']) {
+    await page.goto(`/portfolio/${slug}/`);
+    await expect(page.locator('main img').first()).toBeVisible();
+    await expect(page.locator('main figcaption')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText('캡션');
+  }
+});
+
+test('위쪽: 틀에 맞는 기기가 보인다', async ({ page }) => {
   await open(page, 'web-full');
   const hero = page.locator('[data-hero]');
   await expect(hero.locator('[data-device="web"]')).toHaveCount(1);
   await expect(hero.locator('[data-device="phone"]')).toHaveCount(1);
-  await expect(hero.getByText('예시 첫 화면 캡션')).toBeVisible();
   await open(page, 'web-min');
   await expect(hero.locator('[data-device]')).toHaveCount(1);
 
