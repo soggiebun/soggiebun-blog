@@ -25,3 +25,8 @@ export function distPagePaths(): string[] {
 export function distPostCount(): number {
   return distPagePaths().filter((p) => /^\/posts\/[^/]+\/$/.test(p)).length;
 }
+
+/** 공개된 앱 수 = dist/portfolio/<slug>/index.html 개수. */
+export function distProjectCount(): number {
+  return distPagePaths().filter((p) => /^\/portfolio\/[^/]+\/$/.test(p)).length;
+}
