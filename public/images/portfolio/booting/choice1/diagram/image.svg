@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 208" width="880" height="208" role="img">
+  <title>찍은 영상을 휴대폰에 먼저 저장했다가 연결되면 올리고, 이미 받은 번호인지 확인해 하나만 저장한다</title>
+  <rect width="880" height="208" fill="#FDDFD7"/>
+  <g font-family="SUIT, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="17" fill="#121212" text-anchor="middle">
+    <rect x="36.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="106" y="110" font-weight="700">영상 촬영</text>
+    <path d="M179 104H200M193 99L200 104L193 109" fill="none" stroke="#121212"/>
+    <rect x="203.5" y="56.5" width="139" height="95" fill="#F0603F" stroke="#121212"/>
+    <text x="273" y="97.5" font-weight="700">휴대폰에</text>
+    <text x="273" y="122.5" font-weight="700">먼저 저장</text>
+    <path d="M346 104H367M360 99L367 104L360 109" fill="none" stroke="#121212"/>
+    <rect x="370.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="440" y="97.5" font-weight="700">연결되면</text>
+    <text x="440" y="122.5" font-weight="700">올리기</text>
+    <path d="M513 104H534M527 99L534 104L527 109" fill="none" stroke="#121212"/>
+    <rect x="537.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="607" y="97.5" font-weight="700">이미 받은</text>
+    <text x="607" y="122.5" font-weight="700">번호인지 확인</text>
+    <path d="M680 104H701M694 99L701 104L694 109" fill="none" stroke="#121212"/>
+    <rect x="704.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="774" y="97.5" font-weight="700">기록 하나</text>
+    <text x="774" y="122.5" font-weight="700">저장</text>
+  </g>
+</svg>
