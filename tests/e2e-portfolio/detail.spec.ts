@@ -201,6 +201,20 @@ test('맨 위: 영문 이름(없으면 제목)이 유일한 h1이고 표제는 �
   }
 });
 
+test('heroFill이면 위쪽 전체가 대표색이고 이름과 표제는 흰색, 아니면 미색 바탕이다', async ({ page }) => {
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, 'mobile-full');
+    const top = page.locator('[data-hero] > header');
+    await expect(top).toHaveCSS('background-color', 'rgb(240, 96, 63)');
+    await expect(top).toHaveCSS('color', 'rgb(18, 18, 18)');
+    expect((await top.boundingBox())!.width).toBe(await page.evaluate(() => document.documentElement.clientWidth));
+    for (const text of ['h1', 'h1 + p']) await expect(page.locator(`main ${text}`)).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await open(page, 'mobile-min');
+    await expect(top).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  }
+});
+
 for (const width of [1280, 768, 375]) {
   test(`글자 크기: ${width}px에서 앱 이름 > 표제`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

@@ -214,6 +214,10 @@ export default config({
           defaultValue: 'web',
         }),
         order: fields.integer({ label: '순서', description: '작은 숫자가 먼저 나와요.' }),
+        heroFill: fields.checkbox({
+          label: '상세 위쪽 전체를 대표색으로',
+          description: '모바일앱형만. 끄면 휴대폰 뒤쪽만 대표색이에요.',
+        }),
         color: fields.text({
           label: '대표색',
           description: '공개 필수. 앱의 브랜드 색 코드 (예: #22A6AA)',

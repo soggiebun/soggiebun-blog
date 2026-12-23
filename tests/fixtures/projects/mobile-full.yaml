@@ -4,6 +4,7 @@ status: published
 kind: mobile
 order: 2
 color: "#F0603F"
+heroFill: true
 platform: 예시 iOS · Android
 headline: 예시 표제를 한 줄로 아주 길게 써서 넓은 화면에서도 두 줄로 나뉘는지 보는 글
 summary: 예시 한 줄 설명

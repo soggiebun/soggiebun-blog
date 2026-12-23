@@ -4,10 +4,11 @@ status: published
 kind: mobile
 order: 0
 color: "#F0603F"
+heroFill: true
 platform: iOS · Android (출시 전)
 headline: |-
-  3초씩 나누고
-  하루 종일 같이
+  전화나 메시지 대신
+  3초 영상으로 안부를 묻다
 summary: 떨어져 사는 가족이 3초 영상을 바로바로 나누며 하루를 함께 보내는 앱
 outcome: 3초 영상을 찍으면 가족 채팅에 소식이 올라가는 흐름을 구현
 role: 개인 프로젝트. 기획, 데이터·보안 설계 결정, 검증 (구현은 AI 코딩 도구 활용)

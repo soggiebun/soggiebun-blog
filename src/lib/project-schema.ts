@@ -13,6 +13,7 @@ export type ProjectData = {
   order?: number;
   kind: 'web' | 'mobile';
   color?: Hex;
+  heroFill?: boolean; // 모바일앱형 상세 위쪽 전체를 대표색으로 채운다
   platform?: string;
   headline?: string; // 표제. 영문 이름 바로 아래
   summary?: string; // 한 줄 설명
@@ -78,6 +79,7 @@ function fields(lenient: boolean) {
     order: optional(z.number().int()),
     kind: z.enum(['web', 'mobile']).default('web'),
     color: optional(z.string().regex(/^#[0-9a-fA-F]{6}$/, '대표색은 #22a6aa 모양으로 써 주세요')),
+    heroFill: optional(z.boolean()),
     platform: text,
     headline: text,
     summary: text,

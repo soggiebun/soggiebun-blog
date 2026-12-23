@@ -90,6 +90,11 @@ test.each([
   expect(svg.replace('http://www.w3.org/2000/svg', '')).not.toMatch(/<script|<image|https?:\/\//);
 });
 
+test('첫 화면은 대표색으로 채우고 표제는 두 줄이다', () => {
+  expect(data().heroFill).toBe(true);
+  expect(data().headline).toBe('전화나 메시지 대신\n3초 영상으로 안부를 묻다');
+});
+
 test.each([
   ['phone1', '파란 바탕이 웃는 얼굴이 되고 아래에서 주황 캐릭터가 다가오는, 앱을 켜면 처음 나오는 부팅 화면'],
   ['phone2', '엄마의 쪽지에 가족이 영상으로 답한 채팅 화면'],

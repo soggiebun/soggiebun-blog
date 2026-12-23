@@ -75,7 +75,7 @@ const common = [
   'regrets.body',
 ];
 
-// 영상 칸: 웹앱형은 과제·선택 1, 모바일앱형은 첫 휴대폰 화면·목표와 제약·접근.
+// 대표색 채우기는 모바일앱형에만 있다. 영상 칸: 웹앱형은 과제·선택 1, 모바일앱형은 첫 휴대폰 화면·목표와 제약·접근.
 test.each([
   [
     'web-full',
@@ -95,6 +95,7 @@ test.each([
     'mobile-full',
     [
       ...common,
+      'heroFill',
       'screens.phone1.video',
       ...media('problem.media'),
       ...media('goals.media', true),

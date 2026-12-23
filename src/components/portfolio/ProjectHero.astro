@@ -1,8 +1,9 @@
 ---
 // 상세 위쪽. 앱 이름, 표제, 정보 표 순서이고 크기는 앱 이름 > 표제.
-// 웹앱형은 대표색 면 위에 글, 모바일앱형은 미색 위 글과 오른쪽 대표색 면.
+// 웹앱형은 대표색 면 위에 글, 모바일앱형은 미색 위 글과 오른쪽 대표색 면. heroFill이면 모바일앱형도 전체가 대표색이다.
 import DeviceFrame from './DeviceFrame.astro';
 import { formatDate } from '../../lib/format';
+import { contrast } from '../../lib/project-colors';
 import {
   displayName,
   fitText,
@@ -20,13 +21,16 @@ export interface Props {
 const { project } = Astro.props;
 const { screens, startDate, endDate } = project;
 const mobile = project.kind === 'mobile';
+const filled = mobile && project.heroFill && project.color;
+// 이름과 표제는 큰 글자라 흰색 대비가 3:1이면 된다. 더 밝은 대표색에서는 본문 글자색을 쓴다.
+const fillTitle = filled && (contrast('#ffffff', filled) >= 3 ? '#ffffff' : 'var(--on-deep)');
 
 const name = fitText([displayName(project)]);
 const lines = headlineLines(project);
 const headline = lines.length > 0 ? fitText(lines) : null;
 const emsStyle = (key: string, fit: FitText) =>
   `--${key}-ems:${fit.ems.toFixed(2)};--${key}-wide-ems:${fit.wideEms.toFixed(2)};--${key}-two-ems:${fit.twoEms.toFixed(2)}`;
-const style = [emsStyle('name', name), headline && emsStyle('head', headline)].filter(Boolean).join(';');
+const style = [emsStyle('name', name), headline && emsStyle('head', headline), fillTitle && `--fill-title:${fillTitle}`].filter(Boolean).join(';');
 
 const period = startDate && `${formatDate(startDate)} ~ ${endDate ? formatDate(endDate) : '진행 중'}`;
 const spec = [
@@ -42,7 +46,7 @@ const second = mobile ? screens.phone2 : screens.phone1;
 ---
 
 <div
-  class:list={['hero', mobile ? 'hero--mobile' : 'hero--web', { 'has-headline': headline, 'is-bare': !main, 'is-solo': !second }]}
+  class:list={['hero', mobile ? 'hero--mobile' : 'hero--web', { 'has-headline': headline, 'is-bare': !main, 'is-solo': !second, 'is-filled': filled }]}
   style={style}
   data-hero
 >
@@ -309,6 +313,16 @@ const second = mobile ? screens.phone2 : screens.phone1;
   }
   .hero--mobile .fit {
     color: var(--title);
+  }
+  .hero--mobile.is-filled .top {
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .hero--mobile.is-filled .top::before {
+    display: none;
+  }
+  .hero--mobile.is-filled .fit {
+    color: var(--fill-title);
   }
   .hero--mobile .spec {
     width: calc(var(--hero-u) * 46);
