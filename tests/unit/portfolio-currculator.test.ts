@@ -13,6 +13,11 @@ describe('Currculator 포트폴리오 글', () => {
     expect(data).not.toHaveProperty('deck');
   });
 
+  it('공개 상태이고 필수 칸이 모두 차 있다', () => {
+    expect(raw().status).toBe('published');
+    expect(projectSchema.safeParse(raw()).success).toBe(true);
+  });
+
   it('책 이야기가 과제부터 결과까지 있다', () => {
     const data = projectSchema.parse(raw());
     for (const body of [data.problem.body, data.goals.body, data.approach.body, data.choice1.body, data.choice2.body, data.gallery.body, data.result.body]) {

@@ -243,9 +243,9 @@ it('대표색과 틀', () => {
 
 ### Task 5: 전체 확인과 공개
 
-- [ ] **Step 1:** 테스트에 "같은 내용을 `status: 'published'`로 바꿔도 `projectSchema`를 통과한다"를 더한다 → PASS. 빈 필수 칸이 있으면 여기서 드러난다.
-- [ ] **Step 2:** `npm test`, 타입 검사(공통 틀 계획의 명령), `npm run build`, `E2E_PORT=4400 npm run test:e2e` → PASS. `draft`라서 빌드 결과에 `/portfolio/currculator/`가 없어야 한다.
-- [ ] **Step 3:** `verifier`에게 dev 화면을 1280·768·375px로 맡긴다. 확인할 것: 가로 넘침 없음, 구간 순서, 링크 2개.
-- [ ] **Step 4:** 사용자에게 로컬 페이지를 보여 주고 글, 특히 만든 이유와 아쉬운 점을 확인받는다.
-- [ ] **Step 5:** 그 사이 책 기능이 배포됐는지 `https://currculator.vercel.app`에서 확인한다. 배포됐으면 "배포 전" 문구, 캡션, 테스트를 함께 고친다.
+- [x] **Step 1:** 테스트에 "같은 내용을 `status: 'published'`로 바꿔도 `projectSchema`를 통과한다"를 더한다 → PASS. 빈 필수 칸이 있으면 여기서 드러난다.
+- [x] **Step 2:** `npm test`, 타입 검사(공통 틀 계획의 명령), `npm run build`, `E2E_PORT=4400 npm run test:e2e` → PASS. `draft`라서 빌드 결과에 `/portfolio/currculator/`가 없어야 한다.
+- [x] **Step 3:** `verifier`에게 dev 화면을 1280·768·375px로 맡긴다. 확인할 것: 가로 넘침 없음, 구간 순서, 링크 2개.
+- [x] **Step 4:** 사용자에게 로컬 페이지를 보여 주고 글, 특히 만든 이유와 아쉬운 점을 확인받는다.
+- [x] **Step 5:** 그 사이 책 기능이 배포됐는지 `https://currculator.vercel.app`에서 확인한다. 배포됐으면 "배포 전" 문구, 캡션, 테스트를 함께 고친다.
 - [ ] **Step 6:** 공개(`status: published`), 커밋, `main` 병합, push를 각각 확인받는다. push하면 바로 배포된다.
