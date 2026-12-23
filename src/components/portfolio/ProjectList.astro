@@ -1,7 +1,5 @@
 ---
 import ProjectSpread from './ProjectSpread.astro';
-import { PROFILE } from '../../content/about';
-import { SITE } from '../../site.config';
 import type { Project } from '../../lib/projects';
 import { aboutPath } from '../../lib/urls';
 
@@ -14,10 +12,7 @@ const { projects } = Astro.props;
 
 <main class="portfolio">
   <div class="portfolio__inner">
-    <div class="portfolio__intro">
-      <h1>{SITE.title}</h1>
-      <p>{PROFILE.job}</p>
-    </div>
+    <h1 class="portfolio__title">포트폴리오</h1>
     {projects.map((project, i) => <ProjectSpread project={project} number={i + 1} />)}
     <p class="portfolio__about">
       <a href={aboutPath()}>
@@ -42,28 +37,14 @@ const { projects } = Astro.props;
   .portfolio__inner {
     container-type: inline-size;
   }
-  .portfolio__intro {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 20px;
-    padding: 30px 0 26px;
-  }
-  .portfolio__intro h1,
-  .portfolio__intro p {
+  .portfolio__title {
     margin: 0;
+    padding: 30px 0 26px;
     font-family: var(--serif);
-  }
-  .portfolio__intro h1 {
     font-size: 72px;
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.04em;
-  }
-  .portfolio__intro p {
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
   }
   .portfolio__about {
     margin: 64px 0 0;
@@ -86,7 +67,7 @@ const { projects } = Astro.props;
     outline-offset: 3px;
   }
   @media (max-width: 1100px) {
-    .portfolio__intro h1 {
+    .portfolio__title {
       font-size: 60px;
     }
   }
@@ -94,11 +75,8 @@ const { projects } = Astro.props;
     .portfolio {
       padding: 0 16px;
     }
-    .portfolio__intro h1 {
+    .portfolio__title {
       font-size: 48px;
-    }
-    .portfolio__intro p {
-      font-size: 22px;
     }
   }
 </style>

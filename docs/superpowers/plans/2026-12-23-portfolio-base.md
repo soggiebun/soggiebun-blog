@@ -307,14 +307,14 @@ export const portfolioPath = (slug?: string): string; // '/portfolio/' 또는 `/
 - Modify: `src/components/SiteHeader.astro`, `src/layouts/BaseLayout.astro`, `package.json`(스크립트 `test:e2e:portfolio`)
 
 **Interfaces:**
-- Consumes: `getProjects`, `portfolioPath`, `paletteOf`, `PROFILE.job`
+- Consumes: `getProjects`, `portfolioPath`, `paletteOf`
 - Produces: `DeviceFrame` props `{ kind: 'web' | 'phone'; src: string; alt: string }`. `activeNav`에 `'portfolio'` 추가. 지면 최상위 요소에 `--deep --pale --on-deep --title`을 넣는다. 예시 자료로 도는 dev 서버용 Playwright 설정(포트 4410, `PORTFOLIO_FIXTURES=1`).
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다.**
   - `portfolio-empty.spec.ts`(일반 빌드): dist에 `/portfolio/`가 없으면 메뉴에 "포트폴리오"가 없고, 주소는 404이며, 사이트맵에도 없다. dist에 있으면 셋 다 있다.
-  - `list.spec.ts`(예시 자료): 메뉴 순서가 `글, 시리즈, 포트폴리오, 소개`. `h1` 1개는 `soggiebun`이고 직군이 보인다. 지면이 순서대로이고 번호가 `No.1`부터 이어진다. 역할·연도·결과가 보인다. 공개 예정에는 링크가 없고 "공개 예정"이 있다. "소개와 연락 보기"가 `/about/`으로 간다. `web-min`에 `[data-device="phone"]`이 0개이고 남은 칸의 폭 합이 지면 폭과 같다. 1280·768·375px에서 `scrollWidth <= clientWidth`.
+  - `list.spec.ts`(예시 자료): 메뉴 순서가 `글, 시리즈, 포트폴리오, 소개`. `h1` 1개는 `포트폴리오`이고[제안] 직군은 없다[결정, 2026.12.23]. 공개 지면마다 이미지가 1개이고 면 안에 다 보인다[결정, 2026.12.23]. 지면이 순서대로이고 번호가 `No.1`부터 이어진다. 역할·연도·결과가 보인다. 공개 예정에는 링크가 없고 "공개 예정"이 있다. "소개와 연락 보기"가 `/about/`으로 간다. `web-min`에 `[data-device="phone"]`이 0개이고 남은 칸의 폭 합이 지면 폭과 같다. 1280·768·375px에서 `scrollWidth <= clientWidth`.
 - [ ] **Step 2: 실패 확인.** `npm run test:e2e:portfolio` → FAIL
-- [ ] **Step 3: 구현한다.** 배치는 `2026-12-23-portfolio-mockups/list.html`의 `.s1`(웹앱형), `.s2`(모바일앱형), `.s3`(공개 예정)을 따른다. 시안의 역량, 한 줄 소개, 소개·연락 구역은 만들지 않는다. `getStaticPaths`는 공개가 있을 때만 `{ slug: undefined }`(목록)와 공개된 slug를 돌려준다.
+- [ ] **Step 3: 구현한다.** 배치는 `2026-12-23-portfolio-mockups/list.html`의 `.s1`(웹앱형), `.s2`(모바일앱형), `.s3`(공개 예정)을 따른다. 단, 앱마다 이미지는 하나만 두고 두 틀이 같은 격자를 쓴다[결정, 2026.12.23]. 이미지는 `web1`·`phone1`이다[제안]. 자세한 것은 스펙의 "목록 페이지"에 있다. 시안의 역량, 한 줄 소개, 소개·연락 구역은 만들지 않는다. `getStaticPaths`는 공개가 있을 때만 `{ slug: undefined }`(목록)와 공개된 slug를 돌려준다.
 - [ ] **Step 4: 통과 확인.** `npm run test:e2e:portfolio` → PASS. `npm run build` 뒤 `E2E_PORT=4400 npm run test:e2e` → 기존 테스트까지 PASS
 - [ ] **Step 5: 커밋.** `feat: 포트폴리오 목록 화면`
 

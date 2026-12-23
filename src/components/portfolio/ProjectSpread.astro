@@ -1,5 +1,5 @@
 ---
-// 목록의 지면 하나. 12칸 격자이고, 없는 화면의 칸은 접혀 옆 칸이 그 자리를 채운다.
+// 목록의 지면 하나. 왼쪽 8칸에 앱 화면 하나, 오른쪽 4칸에 정보를 둔다. 화면이 없으면 정보가 전체 폭을 쓴다.
 import DeviceFrame from './DeviceFrame.astro';
 import { GRAY_PALETTE, paletteOf } from '../../lib/project-colors';
 import { spreadLayout, type Area, type SpreadLayout } from '../../lib/project-layout';
@@ -19,14 +19,9 @@ const palette = project.color && !upcoming ? paletteOf(project.color) : GRAY_PAL
 const areaStyle = (area: Area) => `--area:${area.join(' / ')}`;
 
 // 공개 예정은 이름 옆에 "공개 예정" 면과 빈 면만 둔다.
-const upcomingLayout: SpreadLayout = {
-  entryArea: [1, 1, 2, 5],
-  entryLeft: true,
-  small: [],
-  rows: ['minmax(calc(var(--u) * 3), auto)'],
-};
-const kind = project.kind;
-const layout = upcoming ? upcomingLayout : spreadLayout(kind, project.screens);
+const { shot, entryArea }: SpreadLayout = upcoming
+  ? { entryArea: [1, 1, 2, 5] }
+  : spreadLayout(project.kind, project.screens);
 
 const facts = upcoming
   ? []
@@ -41,21 +36,18 @@ const style = [
   `--pale:${palette.pale}`,
   `--on-deep:${palette.onDeep}`,
   `--title:${palette.title}`,
-  `--rows:${layout.rows.join(' ')}`,
-]
-  .filter(Boolean)
-  .join(';');
+].join(';');
 ---
 
-<article class:list={['spread', `spread--${upcoming ? 'upcoming' : kind}`]} data-project={project.slug} style={style}>
+<article class="spread" data-project={project.slug} style={style}>
   {
-    layout.cut && layout.cutArea && (
-      <div class="plate plate--deep plate--big" data-cell style={areaStyle(layout.cutArea)}>
-        <div class="cut" data-cut>
+    shot && (
+      <div class="plate plate--deep plate--shot" data-cell style={areaStyle(shot.area)}>
+        <div class="shot" data-shot>
           <DeviceFrame
-            kind={kind === 'web' ? 'web' : 'phone'}
-            src={layout.cut.image}
-            alt={layout.cut.alt}
+            kind={shot.device}
+            src={shot.screen.image}
+            alt={shot.screen.alt}
             loading={number === 1 ? 'eager' : 'lazy'}
           />
         </div>
@@ -63,9 +55,9 @@ const style = [
     )
   }
   <div
-    class:list={['entry', { 'entry--left': layout.entryLeft }]}
+    class:list={['entry', { 'entry--left': !shot }]}
     data-cell
-    style={areaStyle(layout.entryArea)}
+    style={areaStyle(entryArea)}
   >
     <div>
       <h2>{upcoming ? project.title : <a href={portfolioPath(project.slug)}>{project.title}</a>}</h2>
@@ -95,17 +87,6 @@ const style = [
     }
   </div>
   {
-    layout.small.map((cell) => (
-      <div
-        class:list={['plate', `plate--${cell.tone}`, `plate--${cell.device}`, { 'plate--half': cell.size === 'half', 'plate--row': cell.size === 'row' }]}
-        data-cell
-        style={areaStyle(cell.area)}
-      >
-        <DeviceFrame kind={cell.device} src={cell.screen.image} alt={cell.screen.alt} />
-      </div>
-    ))
-  }
-  {
     upcoming && (
       <>
         <div class="plate plate--pale plate--soon" data-cell style={areaStyle([1, 5, 2, 10])}>
@@ -123,7 +104,6 @@ const style = [
     position: relative;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: var(--rows);
     border-top: 1px solid var(--ink);
     border-bottom: 1px solid var(--ink);
   }
@@ -150,35 +130,15 @@ const style = [
     color: var(--ink);
   }
 
-  /* 화면 */
-  .cut {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    transform-origin: 0 0;
+  /* 화면: 벽에 건 작품처럼 전체가 보이게 면 가운데에 둔다. 면 높이는 웹과 휴대폰이 같다. */
+  .plate--shot {
+    min-height: calc(var(--u) * 5.4);
   }
-  .plate--web {
-    --w: calc(var(--u) * 5);
-    border-top: 1px solid var(--deep);
+  .shot:has([data-device='web']) {
+    --w: calc(var(--u) * 6.8);
   }
-  .plate--web.plate--row {
-    --w: calc(var(--u) * 8);
-  }
-  .plate--phone {
-    --w: calc(var(--u) * 1.6);
-  }
-  .spread--mobile .plate--phone {
-    --w: calc(var(--u) * 1.85);
-  }
-  .spread--web .plate--big {
-    --w: calc(var(--u) * 14);
-    --x: calc(var(--u) * 0.7);
-    --y: calc(var(--u) * 0.7);
-  }
-  .spread--mobile .plate--big {
-    --w: calc(var(--u) * 4.8);
-    --x: calc(var(--u) * 0.6);
-    --y: calc(var(--u) * 0.7);
+  .shot:has([data-device='phone']) {
+    --w: calc(var(--u) * 2.25);
   }
 
   /* 정보 */
@@ -260,13 +220,13 @@ const style = [
     text-underline-offset: 5px;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .cut {
+    .shot {
       transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .entry__go svg {
       transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .spread:has(h2 a:hover) .cut {
+    .spread:has(h2 a:hover) .shot {
       transform: scale(1.04);
     }
     .spread:has(h2 a:hover) .entry__go svg {
@@ -276,6 +236,7 @@ const style = [
 
   /* 공개 예정 */
   .plate--soon {
+    min-height: calc(var(--u) * 3);
     place-items: end start;
     padding: 22px 26px;
   }
@@ -300,11 +261,8 @@ const style = [
     }
   }
 
-  /* 태블릿과 휴대폰: 큰 화면, 정보, 작은 화면 순서로 쌓는다. --u는 여전히 전체 폭의 1/12이다. */
+  /* 태블릿과 휴대폰: 이미지 면, 정보 순서로 쌓는다. --u는 여전히 전체 폭의 1/12이다. */
   @media (max-width: 900px) {
-    .spread {
-      grid-template-rows: none;
-    }
     .plate,
     .entry {
       grid-area: auto / 1 / auto / 13;
@@ -313,32 +271,14 @@ const style = [
       gap: 20px;
       padding: 24px 0 34px;
     }
-    .plate--half {
-      grid-area: auto / auto / auto / span 6;
+    .plate--shot {
+      min-height: calc(var(--u) * 8.6);
     }
-    .plate--phone {
-      height: calc(var(--u) * 11);
+    .shot:has([data-device='web']) {
+      --w: calc(var(--u) * 10.4);
     }
-    .plate--phone,
-    .spread--mobile .plate--phone {
-      --w: calc(var(--u) * 4.2);
-    }
-    .plate--web {
-      height: calc(var(--u) * 8);
-    }
-    .plate--web,
-    .plate--web.plate--row {
-      --w: calc(var(--u) * 10.6);
-    }
-    .spread--web .plate--big {
-      --w: calc(var(--u) * 21);
-      height: calc(var(--u) * 9);
-    }
-    .spread--mobile .plate--big {
-      --w: calc(var(--u) * 9);
-      --x: calc(var(--u) * 1.5);
-      --y: calc(var(--u) * 1);
-      height: calc(var(--u) * 13);
+    .shot:has([data-device='phone']) {
+      --w: calc(var(--u) * 3.6);
     }
     .plate--soon {
       grid-area: auto / 1 / auto / 9;
@@ -350,6 +290,15 @@ const style = [
     }
   }
   @media (max-width: 640px) {
+    .plate--shot {
+      min-height: calc(var(--u) * 11);
+    }
+    .shot:has([data-device='web']) {
+      --w: calc(var(--u) * 10.8);
+    }
+    .shot:has([data-device='phone']) {
+      --w: calc(var(--u) * 4.6);
+    }
     .entry h2 {
       font-size: 32px;
     }
