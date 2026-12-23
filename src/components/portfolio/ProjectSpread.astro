@@ -3,7 +3,7 @@
 import DeviceFrame from './DeviceFrame.astro';
 import { GRAY_PALETTE, paletteOf } from '../../lib/project-colors';
 import { spreadLayout, type Area, type SpreadLayout } from '../../lib/project-layout';
-import { projectYear, type Project } from '../../lib/projects';
+import { displayName, projectYear, type Project } from '../../lib/projects';
 import { portfolioPath } from '../../lib/urls';
 
 export interface Props {
@@ -13,6 +13,7 @@ export interface Props {
 
 const { project, number } = Astro.props;
 const upcoming = project.status === 'upcoming';
+const name = displayName(project);
 
 const palette = project.color && !upcoming ? paletteOf(project.color) : GRAY_PALETTE;
 
@@ -60,7 +61,7 @@ const style = [
     style={areaStyle(entryArea)}
   >
     <div>
-      <h2>{upcoming ? project.title : <a href={portfolioPath(project.slug)}>{project.title}</a>}</h2>
+      <h2>{upcoming ? name : <a href={portfolioPath(project.slug)}>{name}</a>}</h2>
       <p class="entry__kind" data-fact="kind">{[`No.${number}`, project.platform].filter(Boolean).join(', ')}</p>
     </div>
     {
@@ -104,8 +105,7 @@ const style = [
     position: relative;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    border-top: 1px solid var(--ink);
-    border-bottom: 1px solid var(--ink);
+    border: 1px solid var(--ink);
   }
   .spread + .spread {
     margin-top: 64px;
@@ -147,10 +147,10 @@ const style = [
     flex-direction: column;
     justify-content: space-between;
     gap: 28px;
-    padding: 26px 0 28px 30px;
+    padding: 26px 30px 28px;
   }
   .entry--left {
-    padding: 26px 40px 32px 0;
+    padding: 26px 40px 32px 30px;
   }
   .entry h2 {
     margin: 0;
@@ -164,11 +164,11 @@ const style = [
   .entry h2 a {
     text-decoration: none;
   }
-  /* 링크는 제목 하나이고, 누르는 자리는 지면 전체다. */
+  /* 링크는 제목 하나이고, 누르는 자리는 테두리까지 지면 전체다. */
   .entry h2 a::after {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: -1px;
     z-index: 2;
   }
   .entry h2 a:focus-visible {
@@ -254,7 +254,7 @@ const style = [
       font-size: 32px;
     }
     .entry:not(.entry--left) {
-      padding-left: 24px;
+      padding-inline: 24px;
     }
     .facts div {
       padding: 6px 0;
@@ -269,7 +269,7 @@ const style = [
     }
     .entry {
       gap: 20px;
-      padding: 24px 0 34px;
+      padding: 24px 24px 34px;
     }
     .plate--shot {
       min-height: calc(var(--u) * 8.6);
@@ -298,6 +298,9 @@ const style = [
     }
     .shot:has([data-device='phone']) {
       --w: calc(var(--u) * 4.6);
+    }
+    .entry {
+      padding-inline: 18px;
     }
     .entry h2 {
       font-size: 32px;

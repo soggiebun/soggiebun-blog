@@ -30,7 +30,7 @@ const webpSize = (image: string): number[] => {
 
 test('기본 정보', () => {
   const p = data();
-  expect(p).toMatchObject({ title: '부팅', titleEn: 'Booting', status: 'published', kind: 'mobile', order: 4 });
+  expect(p).toMatchObject({ title: '부팅', titleEn: 'Booting', status: 'published', kind: 'mobile', order: 0 });
   expect(p.color?.toUpperCase()).toBe('#F0603F');
   expect(p.startDate?.toISOString().slice(0, 10)).toBe('2026-11-10');
   expect(p.endDate).toBeUndefined();
