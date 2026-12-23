@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 252" width="880" height="252" role="img">
+  <title>가족의 새 소식이 보낼 알림 목록을 거쳐 휴대폰으로 가고, 실패한 기기만 목록으로 돌아가 최대 10번 시도한다</title>
+  <rect width="880" height="252" fill="#FDDFD7"/>
+  <g font-family="SUIT, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="17" fill="#121212" text-anchor="middle">
+    <rect x="36.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="106" y="97.5" font-weight="700">가족의</text>
+    <text x="106" y="122.5" font-weight="700">새 소식</text>
+    <path d="M179 104H200M193 99L200 104L193 109" fill="none" stroke="#121212"/>
+    <rect x="203.5" y="56.5" width="139" height="95" fill="#F0603F" stroke="#121212"/>
+    <text x="273" y="97.5" font-weight="700">보낼</text>
+    <text x="273" y="122.5" font-weight="700">알림 목록</text>
+    <path d="M346 104H367M360 99L367 104L360 109" fill="none" stroke="#121212"/>
+    <rect x="370.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="440" y="110" font-weight="700">알림 보내기</text>
+    <path d="M513 104H534M527 99L534 104L527 109" fill="none" stroke="#121212"/>
+    <rect x="537.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="607" y="97.5" font-weight="700">외부 알림</text>
+    <text x="607" y="122.5" font-weight="700">서비스</text>
+    <path d="M680 104H701M694 99L701 104L694 109" fill="none" stroke="#121212"/>
+    <rect x="704.5" y="56.5" width="139" height="95" fill="#FFFFFF" stroke="#121212"/>
+    <text x="774" y="97.5" font-weight="700">가족의</text>
+    <text x="774" y="122.5" font-weight="700">휴대폰</text>
+    <path d="M607 155V186H273V155M268 162L273 155L278 162" fill="none" stroke="#121212" stroke-dasharray="none"/>
+    <text x="440" y="212" font-weight="500">실패한 기기만 · 최대 10번</text>
+  </g>
+</svg>
