@@ -3,6 +3,7 @@ import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { postSchemaFor } from './lib/schema';
 import { projectSchema } from './lib/project-schema';
+import { projectsDir } from './lib/project-source';
 
 export { postSchemaFor };
 
@@ -20,14 +21,8 @@ const series = defineCollection({
   }),
 });
 
-// 화면 확인·E2E용: PORTFOLIO_FIXTURES=1이면 예시 프로젝트를 읽는다. 배포 빌드에서는 켤 수 없다.
-const useFixtures = process.env.PORTFOLIO_FIXTURES === '1';
-if (useFixtures && process.env.WORKERS_CI) {
-  throw new Error('PORTFOLIO_FIXTURES=1은 배포 빌드(WORKERS_CI)에서 쓸 수 없어요');
-}
-
 const projects = defineCollection({
-  loader: glob({ pattern: '*.yaml', base: useFixtures ? './tests/fixtures/projects' : './src/content/projects' }),
+  loader: glob({ pattern: '*.yaml', base: projectsDir(process.env, process.argv) }),
   schema: projectSchema,
 });
 
